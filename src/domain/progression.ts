@@ -51,7 +51,8 @@ export function computeReadingDelayMs(
   if (typeof setting === 'number') {
     return Math.max(0, Math.min(10, setting)) * 1000;
   }
-  const words = countWords(item.text) + countWords(item.question);
+  // A riddle opens with only its first clue on screen.
+  const words = countWords(item.clues?.[0] ?? item.text) + countWords(item.question);
   const seconds = Math.max(2, Math.min(10, Math.round(words * 0.3)));
   return seconds * 1000;
 }
@@ -84,28 +85,33 @@ export function detectSuspectedGuess(
   return false;
 }
 
+const DIFFICULTY_ORDER: Difficulty[] = ['easy', 'medium', 'hard'];
+
+/**
+ * Judges only the current run at one difficulty, so a child who levels up
+ * gets several items at the new level before moving again.
+ */
 export function computeAdaptiveDifficulty(
   attempts: AttemptRecord[],
-  fallback: Difficulty = 'easy',
+  fallback: Difficulty = 'medium',
 ): Difficulty {
-  const recent = attempts.slice(-10);
-  if (recent.length < 5) return fallback;
+  // Story chapters keep their own order and do not reflect the chosen level.
+  const relevant = attempts.filter((a) => a.skill !== 'story');
+  const current = relevant[relevant.length - 1]?.difficulty;
+  if (!current) return fallback;
 
-  const firstTryRate =
-    recent.filter((a) => a.firstTryCorrect).length / recent.length;
-  const lastDifficulty = recent[recent.length - 1]?.difficulty ?? fallback;
+  const run: AttemptRecord[] = [];
+  for (let i = relevant.length - 1; i >= 0 && run.length < 10; i--) {
+    if (relevant[i]!.difficulty !== current) break;
+    run.push(relevant[i]!);
+  }
+  if (run.length < 4) return current;
 
-  if (firstTryRate >= 0.85) {
-    if (lastDifficulty === 'easy') return 'medium';
-    if (lastDifficulty === 'medium') return 'hard';
-    return 'hard';
-  }
-  if (firstTryRate <= 0.5) {
-    if (lastDifficulty === 'hard') return 'medium';
-    if (lastDifficulty === 'medium') return 'easy';
-    return 'easy';
-  }
-  return lastDifficulty;
+  const rate = run.filter((a) => a.firstTryCorrect).length / run.length;
+  const index = DIFFICULTY_ORDER.indexOf(current);
+  if (rate >= 0.8) return DIFFICULTY_ORDER[Math.min(2, index + 1)]!;
+  if (rate <= 0.5) return DIFFICULTY_ORDER[Math.max(0, index - 1)]!;
+  return current;
 }
 
 export function updateReviewQueue(
@@ -171,64 +177,91 @@ export function shuffleArray<T>(items: T[], rng: () => number = Math.random): T[
   return copy;
 }
 
+function countAttempts(attempts: AttemptRecord[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const a of attempts) {
+    counts.set(a.questionId, (counts.get(a.questionId) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** The next chapter of each story, with a story already in progress first. */
+export function getNextStoryParts(
+  items: ContentItem[],
+  attempts: AttemptRecord[],
+): ContentItem[] {
+  const counts = countAttempts(attempts);
+  const groups = new Map<string, ContentItem[]>();
+  for (const item of items) {
+    if (!item.storyGroupId) continue;
+    groups.set(item.storyGroupId, [...(groups.get(item.storyGroupId) ?? []), item]);
+  }
+  return Array.from(groups.values())
+    .map((group) => {
+      const parts = [...group].sort((a, b) => (a.storyOrder ?? 0) - (b.storyOrder ?? 0));
+      const partCounts = parts.map((p) => counts.get(p.id) ?? 0);
+      const min = Math.min(...partCounts);
+      const index = partCounts.indexOf(min);
+      return { part: parts[index]!, inProgress: index > 0, reads: min };
+    })
+    .sort((a, b) => Number(b.inProgress) - Number(a.inProgress) || a.reads - b.reads)
+    .map((entry) => entry.part);
+}
+
+function isWordGame(item: ContentItem): boolean {
+  return item.type === 'match_pairs' || item.type === 'order_words' || item.clues !== undefined;
+}
+
 export function selectNextItem(
   allItems: ContentItem[],
   state: GameState,
   modeOverride?: ActivityMode,
   now: Date = new Date(),
 ): ContentItem | null {
-  const hidden = new Set(state.settings.hiddenQuestionIds);
-  const mode = modeOverride ?? state.settings.activityMode;
+  const { settings, attempts } = state;
+  const hidden = new Set(settings.hiddenQuestionIds);
+  const reviewed = new Set(settings.reviewedQuestionIds);
+  const mode = modeOverride ?? settings.activityMode;
+  const available = allItems.filter(
+    (item) => !hidden.has(item.id) && (!settings.reviewedOnly || reviewed.has(item.id)),
+  );
 
-  let pool = allItems.filter((item) => !hidden.has(item.id));
-  if (mode === 'reading_mcq') {
-    pool = pool.filter((item) => item.type === 'reading_mcq');
-  } else if (mode === 'read_and_do') {
-    pool = pool.filter((item) => item.type === 'read_and_do');
-  } else if (mode === 'story') {
-    pool = pool.filter((item) => item.type === 'story_part');
-  }
+  const storyParts = getNextStoryParts(available, attempts);
+  if (mode === 'story') return storyParts[0] ?? null;
 
-  if (pool.length === 0) {
-    pool = allItems.filter((item) => !hidden.has(item.id));
+  const lastId = attempts[attempts.length - 1]?.questionId;
+  let pool = available.filter((item) => item.type !== 'story_part');
+  if (mode === 'mixed') {
+    // Chapters are only offered in order, never at random.
+    pool = [...pool, ...storyParts.slice(0, 1)];
+  } else {
+    pool = pool.filter((item) => (mode === 'word_games' ? isWordGame(item) : item.type === mode));
   }
+  // Never show the item that was just answered while there is any alternative.
+  const withoutLast = pool.filter((item) => item.id !== lastId);
+  if (withoutLast.length > 0) pool = withoutLast;
   if (pool.length === 0) return null;
 
-  // If in story mode, pick the next uncompleted story part in order
-  if (mode === 'story') {
-    const answeredIds = new Set(state.attempts.map((a) => a.questionId));
-    const ordered = [...pool].sort(
-      (a, b) => (a.storyOrder ?? 0) - (b.storyOrder ?? 0),
-    );
-    const nextUnanswered = ordered.find((item) => !answeredIds.has(item.id));
-    return nextUnanswered ?? ordered[0] ?? null;
+  let target: Difficulty | null = settings.difficulty === 'mixed' ? null : settings.difficulty;
+  if (target === null && settings.adaptiveDifficulty) {
+    target = computeAdaptiveDifficulty(attempts);
   }
+  const byDifficulty = target
+    ? pool.filter((i) => i.difficulty === target || i.type === 'story_part')
+    : pool;
+  const active = byDifficulty.length > 0 ? byDifficulty : pool;
 
-  // Check spaced repetition due skills
+  // Like a deck of cards: nothing repeats until everything was seen equally often.
+  const counts = countAttempts(attempts);
+  const fewest = Math.min(...active.map((i) => counts.get(i.id) ?? 0));
+  const fresh = active.filter((i) => (counts.get(i.id) ?? 0) === fewest);
+
   const dueSkills = new Set(
     state.progress.reviewQueue
       .filter((r) => new Date(r.nextDueAt).getTime() <= now.getTime())
       .map((r) => r.skill),
   );
-
-  // Filter by difficulty
-  let targetDifficulty: Difficulty | null =
-    state.settings.difficulty === 'mixed' ? null : state.settings.difficulty;
-  if (targetDifficulty === null && state.settings.adaptiveDifficulty) {
-    targetDifficulty = computeAdaptiveDifficulty(state.attempts, 'easy');
-  }
-
-  const byDifficulty = targetDifficulty
-    ? pool.filter((i) => i.difficulty === targetDifficulty)
-    : pool;
-  const activePool = byDifficulty.length > 0 ? byDifficulty : pool;
-
-  const recentIds = new Set(state.attempts.slice(-8).map((a) => a.questionId));
-  const fresh = activePool.filter((i) => !recentIds.has(i.id));
-  const candidates = fresh.length > 0 ? fresh : activePool;
-
-  const dueCandidate = candidates.find((c) => dueSkills.has(c.skill));
-  if (dueCandidate) return dueCandidate;
-
+  const due = fresh.filter((i) => dueSkills.has(i.skill));
+  const candidates = due.length > 0 ? due : fresh;
   return candidates[Math.floor(Math.random() * candidates.length)] ?? null;
 }

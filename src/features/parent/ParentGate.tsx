@@ -25,35 +25,28 @@ export function ParentGate({ onUnlock, onCancel }: ParentGateProps) {
   }
 
   return (
-    <section className="card parent-area">
-      <h2>אזור הורים</h2>
-      <p>לכניסה להגדרות וליומן המעקב, פתרו את התרגיל:</p>
-      <form onSubmit={handleSubmit} className="gate-form">
-        <label htmlFor="gate-input" className="gate-problem">
-          {challenge.a} × {challenge.b} = ?
+    <div className="parent gate">
+      <h1>אזור הורים</h1>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="gate-input" className="gate-sum">
+          {challenge.a} × {challenge.b}
         </label>
         <input
           id="gate-input"
-          type="number"
+          className="name-input"
           inputMode="numeric"
+          autoComplete="off"
           value={value}
           onChange={(e) => {
             setValue(e.target.value);
             setError(false);
           }}
-          className="text-input"
           autoFocus
         />
-        {error && <p className="error-text">תשובה לא נכונה, נסו שוב.</p>}
-        <div className="btn-row">
-          <button type="submit" className="btn-primary">
-            כניסה
-          </button>
-          <button type="button" className="btn-secondary" onClick={onCancel}>
-            ביטול
-          </button>
-        </div>
+        {error && <p className="error-text" role="alert">לא מדויק, נסו שוב</p>}
+        <button type="submit" className="big-btn">כניסה</button>
+        <button type="button" className="soft-btn" onClick={onCancel}>חזרה למשחק</button>
       </form>
-    </section>
+    </div>
   );
 }

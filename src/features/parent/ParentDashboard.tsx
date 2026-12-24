@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import type {
-  ActivityMode,
   ContentItem,
-  DifficultySetting,
   GameState,
-  GenderAddressing,
   ParentSettings,
   ReadingSkill,
 } from '../../domain/types';
+import { SettingsPanel } from './SettingsPanel';
+import { formatPetText } from '../../content';
+import { Bar } from '../../ui/widgets';
+import { Art } from '../../ui/Art';
+import { Icon } from '../../ui/Icon';
 import { getWalletSummary } from '../../domain/wallet';
 import {
   exportGameStateJson,
@@ -19,6 +21,7 @@ interface ParentDashboardProps {
   allItems: ContentItem[];
   storageWarning: string | null;
   onUpdateSettings: (settings: ParentSettings) => void;
+  onRename: (name: string) => void;
   onImportState: (nextState: GameState) => void;
   onClose: () => void;
 }
@@ -32,20 +35,27 @@ const SKILL_LABELS: Record<ReadingSkill, string> = {
   true_false: 'נכון / לא נכון',
   instruction: 'קרא ועשה',
   story: 'מיני-סיפור',
+  matching: 'התאמת מילים לתמונות',
+  word_order: 'סידור משפט',
 };
+
+const DIFFICULTY_LABELS = { easy: 'קל', medium: 'בינוני', hard: 'מאתגר' };
 
 export function ParentDashboard({
   state,
   allItems,
   storageWarning,
   onUpdateSettings,
+  onRename,
   onImportState,
   onClose,
 }: ParentDashboardProps) {
+  const fill = (text: string) => formatPetText(text, state.pet.name);
   const [tab, setTab] = useState<'overview' | 'log' | 'settings' | 'questions' | 'backup'>('overview');
   const [onlyErrors, setOnlyErrors] = useState(false);
   const [onlyGuesses, setOnlyGuesses] = useState(false);
   const [skillFilter, setSkillFilter] = useState<string>('all');
+  const [onlyUnreviewed, setOnlyUnreviewed] = useState(true);
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
   const [pendingImport, setPendingImport] = useState<GameState | null>(null);
@@ -103,6 +113,13 @@ export function ParentDashboard({
     patchSettings({ hiddenQuestionIds: next });
   }
 
+  function toggleReviewed(id: string) {
+    const ids = state.settings.reviewedQuestionIds;
+    patchSettings({
+      reviewedQuestionIds: ids.includes(id) ? ids.filter((q) => q !== id) : [...ids, id],
+    });
+  }
+
   function exportCsv() {
     const header = 'date,questionId,skill,difficulty,durationSec,firstTry,suspectedGuess,decodedWords\n';
     const rows = state.attempts
@@ -151,30 +168,30 @@ export function ParentDashboard({
   }
 
   return (
-    <section className="card parent-area">
-      <div className="stage-header">
-        <h2>אזור הורים</h2>
-        <button type="button" className="btn-secondary" onClick={onClose}>
-          סגירה
+    <div className="parent">
+      <header className="screen-head">
+        <h1>אזור הורים</h1>
+        <button type="button" className="round-btn" onClick={onClose} aria-label="סגירה">
+          <Icon name="close" />
         </button>
-      </div>
+      </header>
 
       {storageWarning && <div className="warning-box">{storageWarning}</div>}
 
-      <div className="chip-row">
+      <div className="chips chips-scroll parent-tabs">
         {(
           [
-            ['overview', 'סקירה ומיומנויות'],
-            ['log', 'יומן שאלות'],
+            ['overview', 'סקירה'],
+            ['log', 'יומן'],
             ['settings', 'הגדרות'],
-            ['questions', 'ניהול שאלות'],
-            ['backup', 'גיבוי וארנק'],
+            ['questions', 'שאלות'],
+            ['backup', 'גיבוי'],
           ] as const
         ).map(([id, label]) => (
           <button
             key={id}
             type="button"
-            className={`btn-chip ${tab === id ? 'active' : ''}`}
+            className={`chip ${tab === id ? 'active' : ''}`}
             onClick={() => setTab(id)}
           >
             {label}
@@ -183,50 +200,32 @@ export function ParentDashboard({
       </div>
 
       {tab === 'overview' && (
-        <div className="parent-section">
-          <div className="kpi-grid">
-            <div className="kpi-card">
-              <span>הצלחה בניסיון ראשון</span>
-              <strong>{kpis.firstTryPct}%</strong>
-            </div>
-            <div className="kpi-card">
-              <span>ממוצע זמן לשאלה</span>
-              <strong>{kpis.avgSec} שנ׳</strong>
-            </div>
-            <div className="kpi-card">
-              <span>סך שאלות</span>
-              <strong>{kpis.total}</strong>
-            </div>
-            <div className="kpi-card">
-              <span>חשד לניחוש</span>
-              <strong>{kpis.guesses}</strong>
-            </div>
+        <>
+          <div className="kpis">
+            <div className="kpi"><strong>{kpis.firstTryPct}%</strong>הצלחה בניסיון ראשון</div>
+            <div className="kpi"><strong>{kpis.total}</strong>שאלות שנפתרו</div>
+            <div className="kpi"><strong>{kpis.avgSec} שנ׳</strong>זמן ממוצע לשאלה</div>
+            <div className="kpi"><strong>{kpis.guesses}</strong>חשד לניחוש</div>
           </div>
-
-          <h3>ניתוח לפי מיומנות קריאה</h3>
-          {skillStats.length === 0 ? (
-            <p className="muted-text">עדיין אין ניסיונות מתועדים.</p>
-          ) : (
-            <div className="skill-list">
-              {skillStats.map((s) => (
-                <div
-                  key={s.skill}
-                  className={`skill-row ${s.pct < 65 ? 'skill-weak' : ''}`}
-                >
-                  <span>{SKILL_LABELS[s.skill]}</span>
-                  <span>
-                    {s.pct}% ({s.total} שאלות)
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+          <section className="panel">
+            <h2>הצלחה ראשונה לפי מיומנות</h2>
+            {skillStats.length === 0 && <p className="muted-text">הנתונים יופיעו אחרי השאלה הראשונה.</p>}
+            {skillStats.map((s) => (
+              <div key={s.skill} className={`skill ${s.pct < 65 ? 'weak' : ''}`}>
+                <span className="set-split">
+                  {SKILL_LABELS[s.skill]}
+                  <span className="muted-text">{s.pct}% מתוך {s.total}</span>
+                </span>
+                <Bar value={s.pct / 100} label={SKILL_LABELS[s.skill]} />
+              </div>
+            ))}
+          </section>
+        </>
       )}
 
       {tab === 'log' && (
-        <div className="parent-section">
-          <div className="chip-row">
+        <div className="panel">
+          <div className="row-actions">
             <label>
               <input
                 type="checkbox"
@@ -254,7 +253,7 @@ export function ParentDashboard({
                 </option>
               ))}
             </select>
-            <button type="button" className="btn-secondary" onClick={exportCsv}>
+            <button type="button" className="soft-btn" onClick={exportCsv}>
               ייצוא CSV
             </button>
           </div>
@@ -263,19 +262,19 @@ export function ParentDashboard({
             {filteredAttempts.map((a) => (
               <div key={a.id} className="log-row">
                 <div>
-                  <strong>{a.questionText}</strong>
+                  <strong>{fill(a.questionText)}</strong>
                   <div className="muted-text">
                     {new Date(a.ts).toLocaleString('he-IL')} •{' '}
                     {SKILL_LABELS[a.skill]} • {(a.activeDurationMs / 1000).toFixed(1)} שנ׳ •{' '}
                     {a.firstTryCorrect ? 'הצלחה ראשונה' : `${a.clickSequence.length} לחיצות`}
-                    {a.suspectedGuess && ' • ⚠️ חשד לניחוש'}
+                    {a.suspectedGuess && ' • חשד לניחוש'}
                     {a.decodedWords.length > 0 &&
                       ` • פענוח: ${a.decodedWords.join(', ')}`}
                   </div>
                 </div>
                 <button
                   type="button"
-                  className="btn-chip"
+                  className="chip"
                   onClick={() => toggleHiddenQuestion(a.questionId)}
                 >
                   {state.settings.hiddenQuestionIds.includes(a.questionId)
@@ -289,182 +288,74 @@ export function ParentDashboard({
       )}
 
       {tab === 'settings' && (
-        <div className="parent-section settings-list">
-          <label>
-            סוג פעילות:
-            <select
-              value={state.settings.activityMode}
-              onChange={(e) =>
-                patchSettings({ activityMode: e.target.value as ActivityMode })
-              }
-            >
-              <option value="mixed">משולב (הכול)</option>
-              <option value="reading_mcq">קריאה ושאלה בלבד (פשוט)</option>
-              <option value="read_and_do">קרא ועשה בלבד</option>
-              <option value="story">סיפור בהמשכים</option>
-            </select>
-          </label>
-
-          <label>
-            רמת קושי:
-            <select
-              value={state.settings.difficulty}
-              onChange={(e) =>
-                patchSettings({ difficulty: e.target.value as DifficultySetting })
-              }
-            >
-              <option value="mixed">משולב / מסתגל</option>
-              <option value="easy">קל</option>
-              <option value="medium">בינוני</option>
-              <option value="hard">מאתגר</option>
-            </select>
-          </label>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={state.settings.adaptiveDifficulty}
-              onChange={(e) =>
-                patchSettings({ adaptiveDifficulty: e.target.checked })
-              }
-            />{' '}
-            רמה מסתגלת אוטומטית (יעד ~80%)
-          </label>
-
-          <label>
-            השהיית קריאה:{' '}
-            {state.settings.readingDelaySeconds === 'auto'
-              ? 'אוטומטית לפי אורך הטקסט'
-              : `${state.settings.readingDelaySeconds} שניות`}
-            <div className="chip-row">
-              <button
-                type="button"
-                className={`btn-chip ${
-                  state.settings.readingDelaySeconds === 'auto' ? 'active' : ''
-                }`}
-                onClick={() => patchSettings({ readingDelaySeconds: 'auto' })}
-              >
-                אוטומטי
-              </button>
-              <input
-                type="range"
-                min={0}
-                max={10}
-                value={
-                  state.settings.readingDelaySeconds === 'auto'
-                    ? 5
-                    : state.settings.readingDelaySeconds
-                }
-                onChange={(e) =>
-                  patchSettings({ readingDelaySeconds: Number(e.target.value) })
-                }
-              />
-            </div>
-          </label>
-
-          <label>
-            לשון פנייה לילד:
-            <select
-              value={state.settings.addressing}
-              onChange={(e) =>
-                patchSettings({ addressing: e.target.value as GenderAddressing })
-              }
-            >
-              <option value="male">זכר (קרא קודם)</option>
-              <option value="female">נקבה (קראי קודם)</option>
-            </select>
-          </label>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={state.settings.decodingHelperEnabled}
-              onChange={(e) =>
-                patchSettings({ decodingHelperEnabled: e.target.checked })
-              }
-            />{' '}
-            עזרת פענוח הברות למילים ארוכות
-          </label>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={state.settings.soundEnabled}
-              onChange={(e) => patchSettings({ soundEnabled: e.target.checked })}
-            />{' '}
-            צלילים פעילים
-          </label>
-
-          <label>
-            גודל גופן ({Math.round(state.settings.fontScale * 100)}%):
-            <input
-              type="range"
-              min={0.85}
-              max={1.4}
-              step={0.05}
-              value={state.settings.fontScale}
-              onChange={(e) =>
-                patchSettings({ fontScale: Number(e.target.value) })
-              }
-            />
-          </label>
-
-          <label>
-            מרווח שורות ({state.settings.lineHeight}):
-            <input
-              type="range"
-              min={1.8}
-              max={2.4}
-              step={0.1}
-              value={state.settings.lineHeight}
-              onChange={(e) =>
-                patchSettings({ lineHeight: Number(e.target.value) })
-              }
-            />
-          </label>
-        </div>
+        <SettingsPanel settings={state.settings} petName={state.pet.name} onChange={patchSettings} onRename={onRename} />
       )}
 
       {tab === 'questions' && (
-        <div className="parent-section log-list">
-          {allItems.map((item) => {
-            const isHidden = state.settings.hiddenQuestionIds.includes(item.id);
-            return (
-              <div key={item.id} className="log-row">
-                <div>
-                  <strong>{item.id}</strong> ({item.difficulty} • {SKILL_LABELS[item.skill]})
-                  <div className="muted-text">{item.question}</div>
-                </div>
-                <button
-                  type="button"
-                  className="btn-chip"
-                  onClick={() => toggleHiddenQuestion(item.id)}
-                >
-                  {isHidden ? 'מוסתר (החזר)' : 'פעיל (הסתר)'}
-                </button>
-              </div>
-            );
-          })}
-        </div>
+        <>
+          <p className="muted-text">
+            אישרתם {state.settings.reviewedQuestionIds.length} מתוך {allItems.length}. הניקוד נבדק אוטומטית, אבל רק קריאה שלכם מוודאת שהוא נכון.
+          </p>
+          <label className="set-card set-row">
+            להציג רק שאלות שטרם אושרו
+            <input type="checkbox" role="switch" className="switch" checked={onlyUnreviewed} onChange={(e) => setOnlyUnreviewed(e.target.checked)} />
+          </label>
+          <div className="log-list">
+            {allItems
+              .filter((item) => !onlyUnreviewed || !state.settings.reviewedQuestionIds.includes(item.id))
+              .map((item) => {
+                const isHidden = state.settings.hiddenQuestionIds.includes(item.id);
+                const isReviewed = state.settings.reviewedQuestionIds.includes(item.id);
+                return (
+                  <article key={item.id} className={`log-row ${isHidden ? 'hidden-item' : ''}`}>
+                    <span className="muted-text">
+                      {DIFFICULTY_LABELS[item.difficulty]}, {SKILL_LABELS[item.skill]}
+                    </span>
+                    <p className="item-text">{fill(item.text)}</p>
+                    <p className="item-text"><strong>{fill(item.question)}</strong></p>
+                    <p className="item-text">
+                      {item.starter && `${item.starter} `}
+                      {item.options.map((o, i) => (
+                        <span key={o.id}>
+                          {i > 0 && (item.starter ? ' ' : ' | ')}
+                          {o.isCorrect && !item.starter && '✓ '}
+                          {o.picture && <Art name={o.picture} />} {fill(o.text)}
+                        </span>
+                      ))}
+                    </p>
+                    <p className="muted-text item-text">{fill(item.explanation ?? '')}</p>
+                    <div className="row-actions">
+                      <button type="button" className={`chip ${isReviewed ? 'active' : ''}`} onClick={() => toggleReviewed(item.id)}>
+                        {isReviewed ? 'מאושר' : 'אישור'}
+                      </button>
+                      <button type="button" className="chip" onClick={() => toggleHiddenQuestion(item.id)}>
+                        {isHidden ? 'להחזיר למשחק' : 'להסתיר'}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+          </div>
+        </>
       )}
 
       {tab === 'backup' && (
-        <div className="parent-section">
-          <h3>אימות ארנק (Ledger)</h3>
+        <div className="panel">
+          <h3>ארנק</h3>
           <p>
             סך הכנסות ({walletSummary.totalEarned}) − סך הוצאות (
             {walletSummary.totalSpent}) = יתרה ({walletSummary.balance}){' '}
-            {walletSummary.isConsistent ? '✅ תקין' : '⚠️ אי-התאמה'}
+            {walletSummary.isConsistent ? 'תקין' : 'אי-התאמה'}
           </p>
 
           <h3>גיבוי ושחזור</h3>
-          <div className="btn-row">
-            <button type="button" className="btn-primary" onClick={downloadBackup}>
+          <div className="row-actions">
+            <button type="button" className="soft-btn" onClick={downloadBackup}>
               הורדת קובץ גיבוי (.json)
             </button>
             <button
               type="button"
-              className="btn-secondary"
+              className="soft-btn"
               onClick={() => {
                 void navigator.clipboard?.writeText(exportGameStateJson(state));
               }}
@@ -478,15 +369,14 @@ export function ParentDashboard({
             placeholder="הדביקו כאן קוד גיבוי JSON לשחזור..."
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
-            className="text-input"
-          />
+            />
           {importError && <p className="error-text">{importError}</p>}
-          <button type="button" className="btn-secondary" onClick={handlePrepareImport}>
+          <button type="button" className="soft-btn" onClick={handlePrepareImport}>
             בדיקת קוד גיבוי
           </button>
 
           {pendingImport && (
-            <div className="hint-box">
+            <div className="warning-box">
               <p>
                 נמצא גיבוי תקין: ארנב בשם {pendingImport.pet.name}, יתרה{' '}
                 {pendingImport.wallet.balance} מטבעות,{' '}
@@ -494,7 +384,7 @@ export function ParentDashboard({
               </p>
               <button
                 type="button"
-                className="btn-primary"
+                className="soft-btn"
                 onClick={() => {
                   onImportState(pendingImport);
                   setPendingImport(null);
@@ -507,6 +397,6 @@ export function ParentDashboard({
           )}
         </div>
       )}
-    </section>
+    </div>
   );
 }

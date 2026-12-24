@@ -1,36 +1,24 @@
 import type { GameState } from '../../domain/types';
 import { STICKERS } from '../../content/shopCatalog';
+import { Art } from '../../ui/Art';
+import { ScreenHead } from '../../ui/widgets';
 
-interface StickersViewProps {
-  state: GameState;
-  onBack: () => void;
-}
-
-export function StickersView({ state, onBack }: StickersViewProps) {
+export function StickersView({ state }: { state: GameState }) {
   return (
-    <section className="card">
-      <div className="stage-header">
-        <h2>אַלְבּוֹם הַמַּדְבֵּקוֹת</h2>
-        <button type="button" className="btn-secondary" onClick={onBack}>
-          חֲזָרָה
-        </button>
-      </div>
-
-      <div className="shop-grid">
-        {STICKERS.map((sticker) => {
-          const unlocked = state.inventory.unlockedStickers.includes(sticker.id);
+    <div className="page">
+      <ScreenHead title="הַמַּדְבֵּקוֹת שֶׁלִּי" />
+      <div className="tiles">
+        {STICKERS.map((s) => {
+          const has = state.inventory.unlockedStickers.includes(s.id);
           return (
-            <div
-              key={sticker.id}
-              className={`shop-item-card ${unlocked ? '' : 'locked-card'}`}
-            >
-              <div className="shop-emoji">{unlocked ? sticker.emoji : '🔒'}</div>
-              <strong>{sticker.title}</strong>
-              <p className="muted-text">{sticker.description}</p>
+            <div key={s.id} className={`tile sticker ${has ? 'has' : ''}`}>
+              <span className="tile-pic" aria-hidden="true"><Art name={s.art} /></span>
+              <span className="tile-name">{s.title}</span>
+              <span className="tile-note">{s.description}</span>
             </div>
           );
         })}
       </div>
-    </section>
+    </div>
   );
 }

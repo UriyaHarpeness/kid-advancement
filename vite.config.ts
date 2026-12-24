@@ -7,23 +7,21 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'אַרְנַב הַקְּרִיאָה',
         short_name: 'אַרְנַב הַקְּרִיאָה',
         description: 'משחק טמגוצ׳י קריאה מנוקד לגיל 6',
-        theme_color: '#f6efe6',
-        background_color: '#f6efe6',
+        theme_color: '#eaf6ff',
+        background_color: '#eaf6ff',
         display: 'standalone',
         dir: 'rtl',
         lang: 'he',
         icons: [
-          {
-            src: 'icon.svg',
-            sizes: 'any',
-            type: 'image/svg+xml',
-            purpose: 'any maskable',
-          },
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' },
         ],
       },
       workbox: {
