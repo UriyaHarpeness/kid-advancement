@@ -66,7 +66,7 @@ export function ParentDashboard({
   onReset,
   onClose,
 }: ParentDashboardProps) {
-  const fill = (text: string) => formatPetText(text, state.pet.name);
+  const fill = (text: string) => formatPetText(text, state.pet.name, state.settings.petGender);
   const [tab, setTab] = useState<'overview' | 'log' | 'settings' | 'questions' | 'backup'>('overview');
   const [onlyErrors, setOnlyErrors] = useState(false);
   const [onlyGuesses, setOnlyGuesses] = useState(false);
