@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { EquippedItems, PetAppearance } from '../domain/types';
 import { computeFurPalette } from './colorUtils';
 
@@ -22,6 +23,7 @@ export function RabbitSvg({
   onNoseTap,
   onEarTap,
 }: RabbitSvgProps) {
+  const furId = `fur${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const palette = computeFurPalette(appearance.furColor);
   const leftEarLop = appearance.earStyle === 'lop';
   const rightEarLop = appearance.earStyle === 'lop' || appearance.earStyle === 'half_lop';
@@ -36,7 +38,7 @@ export function RabbitSvg({
       aria-label="דמות הארנב"
     >
       <defs>
-        <radialGradient id="furGrad" cx="40%" cy="30%" r="70%">
+        <radialGradient id={furId} cx="40%" cy="30%" r="70%">
           <stop offset="0%" stopColor={palette.highlight} />
           <stop offset="65%" stopColor={appearance.furColor} />
           <stop offset="100%" stopColor={palette.shade} />
@@ -92,6 +94,11 @@ export function RabbitSvg({
         />
       )}
 
+      {/* Stage 4: adventurer's backpack */}
+      {level === 4 && !equipped.body && (
+        <rect x="62" y="132" width="116" height="56" rx="22" fill="#c9743a" stroke="#7a3f18" strokeWidth="3.5" />
+      )}
+
       {/* Fluffy tail */}
       <circle
         cx="166"
@@ -109,7 +116,7 @@ export function RabbitSvg({
           cy="162"
           rx="44"
           ry="46"
-          fill="url(#furGrad)"
+          fill={`url(#${furId})`}
           stroke={palette.outline}
           strokeWidth="4"
         />
@@ -160,8 +167,8 @@ export function RabbitSvg({
       </g>
 
       {/* Feet */}
-      <ellipse cx="96" cy="204" rx="18" ry="10" fill="url(#furGrad)" stroke={palette.outline} strokeWidth="3.5" />
-      <ellipse cx="144" cy="204" rx="18" ry="10" fill="url(#furGrad)" stroke={palette.outline} strokeWidth="3.5" />
+      <ellipse cx="96" cy="204" rx="18" ry="10" fill={`url(#${furId})`} stroke={palette.outline} strokeWidth="3.5" />
+      <ellipse cx="144" cy="204" rx="18" ry="10" fill={`url(#${furId})`} stroke={palette.outline} strokeWidth="3.5" />
 
       {/* Ears */}
       <g onClick={onEarTap} style={{ cursor: onEarTap ? 'pointer' : 'default' }}>
@@ -169,7 +176,7 @@ export function RabbitSvg({
           transform={leftEarLop ? 'rotate(-130 94 78)' : 'rotate(-10 94 78)'}
           className="rabbit-ear-left"
         >
-          <ellipse cx="94" cy="48" rx="15" ry="36" fill="url(#furGrad)" stroke={palette.outline} strokeWidth="4" />
+          <ellipse cx="94" cy="48" rx="15" ry="36" fill={`url(#${furId})`} stroke={palette.outline} strokeWidth="4" />
           <ellipse cx="94" cy="52" rx="7" ry="23" fill={appearance.innerEarColor} />
           {appearance.furPattern === 'ear_tips' && (
             <ellipse cx="94" cy="20" rx="11" ry="10" fill={appearance.secondaryColor} />
@@ -180,7 +187,7 @@ export function RabbitSvg({
           transform={rightEarLop ? 'rotate(130 146 78)' : 'rotate(10 146 78)'}
           className="rabbit-ear-right"
         >
-          <ellipse cx="146" cy="48" rx="15" ry="36" fill="url(#furGrad)" stroke={palette.outline} strokeWidth="4" />
+          <ellipse cx="146" cy="48" rx="15" ry="36" fill={`url(#${furId})`} stroke={palette.outline} strokeWidth="4" />
           <ellipse cx="146" cy="52" rx="7" ry="23" fill={appearance.innerEarColor} />
           {appearance.furPattern === 'ear_tips' && (
             <ellipse cx="146" cy="20" rx="11" ry="10" fill={appearance.secondaryColor} />
@@ -193,7 +200,7 @@ export function RabbitSvg({
         cx="120"
         cy="98"
         r="44"
-        fill="url(#furGrad)"
+        fill={`url(#${furId})`}
         stroke={palette.outline}
         strokeWidth="4"
         onClick={onPet}
@@ -285,13 +292,45 @@ export function RabbitSvg({
       )}
 
       {/* Front paws + hand item */}
-      <ellipse cx="94" cy="154" rx="12" ry="9" fill="url(#furGrad)" stroke={palette.outline} strokeWidth="3" />
-      <ellipse cx="146" cy="154" rx="12" ry="9" fill="url(#furGrad)" stroke={palette.outline} strokeWidth="3" />
+      <ellipse cx="94" cy="154" rx="12" ry="9" fill={`url(#${furId})`} stroke={palette.outline} strokeWidth="3" />
+      <ellipse cx="146" cy="154" rx="12" ry="9" fill={`url(#${furId})`} stroke={palette.outline} strokeWidth="3" />
 
       {equipped.hand === 'golden_carrot_wand' && (
         <g transform="translate(154, 128) rotate(20)">
           <line x1="0" y1="30" x2="0" y2="0" stroke="#9e6d2b" strokeWidth="4" strokeLinecap="round" />
           <polygon points="0,-10 7,4 -7,4" fill="#f5b82e" stroke="#9e740b" strokeWidth="2" />
+        </g>
+      )}
+
+      {/* Stage 1: the baby sits in a basket */}
+      {level === 1 && (
+        <g stroke="#8a5a2b" strokeWidth="3.5" strokeLinejoin="round">
+          <path d="M58 178 H182 L170 218 Q120 228 70 218 Z" fill="#d9a261" />
+          <path d="M64 196 Q120 206 176 196 M90 180 L96 221 M120 180 V224 M150 180 L144 221" fill="none" strokeWidth="2.5" />
+          <rect x="52" y="172" width="136" height="12" rx="6" fill="#e8b878" />
+        </g>
+      )}
+      {/* Stage 5: forest guard's leaf crown */}
+      {level === 5 && !equipped.hat && (
+        <g fill="#4fae5a" stroke="#28703a" strokeWidth="2">
+          {[-34, -17, 0, 17, 34].map((a) => (
+            <ellipse key={a} cx="120" cy="54" rx="7" ry="13" transform={`rotate(${a} 120 100)`} />
+          ))}
+        </g>
+      )}
+      {/* Stage 6 and up: magic sparkles */}
+      {level >= 6 && (
+        <g fill="#ffcf3f">
+          {[[36, 96], [206, 82], [48, 176], [198, 168], [120, 6]].slice(0, level - 3).map(([x, y]) => (
+            <path key={x} d={`M${x} ${y! - 9}l3 6 6 3-6 3-3 6-3-6-6-3 6-3z`} className="twinkle" />
+          ))}
+        </g>
+      )}
+      {/* Stage 7 and up: royal medal */}
+      {level >= 7 && !equipped.body && (
+        <g stroke="#9e740b" strokeWidth="2.5">
+          <path d="M92 136 Q120 160 148 136" fill="none" stroke="#f5c542" strokeWidth="6" />
+          <circle cx="120" cy="156" r="9" fill="#f5c542" />
         </g>
       )}
 

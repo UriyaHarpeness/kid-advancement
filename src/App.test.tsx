@@ -1,0 +1,141 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { App } from './App';
+import { ALL_CONTENT_ITEMS, formatPetText } from './content';
+import { createDefaultGameState } from './domain/defaults';
+import { loadGameState, saveActiveSession, saveGameState } from './storage/storage';
+
+/** Solves the picture task on screen, tapping its steps in order. */
+function solveCurrentTask(): string {
+  const prompt = document.querySelector('.question-prompt')?.textContent;
+  const item = ALL_CONTENT_ITEMS.find(
+    (i) => i.type === 'read_and_do' && formatPetText(i.question, 'קְפִיצִי') === prompt,
+  );
+  if (!item) throw new Error(`No task matches: ${prompt}`);
+  const steps = item.sequence ?? item.options.filter((o) => o.isCorrect).map((o) => o.id);
+  for (const id of steps) {
+    const label = item.options.find((o) => o.id === id)!.text;
+    fireEvent.click(screen.getByRole('button', { name: label }));
+  }
+  return item.id;
+}
+
+describe('read-and-do round', () => {
+  beforeEach(async () => {
+    saveActiveSession(null);
+    const state = createDefaultGameState();
+    state.settings.readingDelaySeconds = 0;
+    state.settings.soundEnabled = false;
+    state.pet.nameChosen = true;
+    await saveGameState(state);
+    // Always pick the first candidate: the worst case for repeating an item.
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('advances to a different task after every correct answer and ends the round', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /קְרָא וַעֲשֵׂה/ }));
+
+    const seen: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      seen.push(solveCurrentTask());
+      fireEvent.click(screen.getByRole('button', { name: 'הָלְאָה' }));
+    }
+
+    expect(new Set(seen).size).toBe(3);
+    expect(screen.getByRole('button', { name: 'עוֹד סֶבֶב' })).toBeInTheDocument();
+  });
+
+  it('keeps the reward even if the child leaves without pressing next', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /קְרָא וַעֲשֵׂה/ }));
+    solveCurrentTask();
+    await waitFor(async () => expect((await loadGameState()).state.wallet.balance).toBe(15));
+  });
+
+  it('asks for a name on first launch and saves it', async () => {
+    await saveGameState(createDefaultGameState());
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText('שם הארנב'), { target: { value: 'פִּיצִי' } });
+    fireEvent.click(screen.getByRole('button', { name: 'זֶה הַשֵּׁם!' }));
+    await waitFor(async () => expect((await loadGameState()).state.pet.name).toBe('פִּיצִי'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('word games and the rabbit at home', () => {
+  const only = async (id: string) => {
+    saveActiveSession(null);
+    const state = createDefaultGameState();
+    state.settings.readingDelaySeconds = 0;
+    state.settings.soundEnabled = false;
+    state.settings.reviewedOnly = true;
+    state.settings.reviewedQuestionIds = [id];
+    state.pet.nameChosen = true;
+    await saveGameState(state);
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /מִשְׂחֲקֵי מִלִּים/ }));
+    return ALL_CONTENT_ITEMS.find((i) => i.id === id)!;
+  };
+  const tap = (selector: string) => fireEvent.click(document.querySelector(selector)!);
+
+  beforeEach(() => saveActiveSession(null));
+  afterEach(cleanup);
+
+  it('matches every word with its picture', async () => {
+    const item = await only('g_match_mem');
+    // A wrong pair is not accepted.
+    tap('.match-words [data-option="map"]');
+    tap('.match-pictures [data-option="key"]');
+    expect(document.querySelectorAll('.match .right')).toHaveLength(0);
+    for (const o of item.options) {
+      expect(screen.queryByRole('button', { name: 'הָלְאָה' })).not.toBeInTheDocument();
+      tap(`.match-pictures [data-option="${o.id}"]`);
+      tap(`.match-words [data-option="${o.id}"]`);
+    }
+    expect(screen.getByRole('button', { name: 'הָלְאָה' })).toBeInTheDocument();
+  });
+
+  it('builds a sentence in order', async () => {
+    const item = await only('g_order_bear');
+    for (const o of item.options) fireEvent.click(screen.getByRole('button', { name: o.text }));
+    expect(document.querySelector('.sentence')).toHaveTextContent('הַדֹּביָשֵׁןכָּלהַחֹרֶףבַּמְּעָרָה.');
+    expect(screen.getByRole('button', { name: 'הָלְאָה' })).toBeInTheDocument();
+  });
+
+  it('opens riddle clues one by one, and another one after a mistake', async () => {
+    await only('g_who_bat');
+    const open = () => document.querySelectorAll('.clues li:not(.clue-closed)').length;
+    expect(open()).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: 'עוֹד רֶמֶז' }));
+    expect(open()).toBe(2);
+    fireEvent.click(screen.getByRole('button', { name: 'יַנְשׁוּף' }));
+    expect(open()).toBe(3);
+  });
+
+  it('feeds the rabbit from the bowl', async () => {
+    const state = createDefaultGameState();
+    state.settings.soundEnabled = false;
+    state.pet.nameChosen = true;
+    await saveGameState(state);
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'קערת אוכל: 2' }));
+    fireEvent.click(screen.getByRole('button', { name: /גֶּזֶר טָרִי/ }));
+    await waitFor(async () => expect((await loadGameState()).state.inventory.pantry.food_carrot).toBe(1));
+  });
+
+  it('adds nikud at the caret when naming the rabbit', async () => {
+    await saveGameState(createDefaultGameState());
+    render(<App />);
+    const input = (await screen.findByLabelText('שם הארנב')) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'גד' } });
+    input.setSelectionRange(1, 1);
+    fireEvent.click(screen.getByRole('button', { name: 'קמץ' }));
+    expect(input.value).toBe('ג\u05B8ד');
+  });
+});

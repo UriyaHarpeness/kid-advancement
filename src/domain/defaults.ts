@@ -16,6 +16,7 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       fullness: 80,
       energy: 100,
       lastPlayedAt: iso,
+      nameChosen: false,
     },
     appearance: {
       furColor: '#f4f1ea',
@@ -37,6 +38,7 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       ownedItems: ['sunny_garden'],
       unlockedStoryIds: [],
       unlockedStickers: [],
+      pantry: { food_carrot: 2 },
     },
     wallet: {
       balance: 0,
@@ -49,10 +51,13 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       readingDelaySeconds: 'auto',
       decodingHelperEnabled: true,
       soundEnabled: true,
+      wordAudioEnabled: true,
       fontScale: 1.0,
       lineHeight: 2.0,
       addressing: 'male',
       hiddenQuestionIds: [],
+      reviewedQuestionIds: [],
+      reviewedOnly: false,
     },
     progress: {
       shuffleBags: { easy: [], medium: [], hard: [] },
@@ -98,6 +103,7 @@ export function mergeWithDefaults(partial: unknown): GameState {
       unlockedStickers: Array.isArray(raw.inventory?.unlockedStickers)
         ? raw.inventory.unlockedStickers
         : base.inventory.unlockedStickers,
+      pantry: { ...(raw.inventory?.pantry ?? base.inventory.pantry) },
     },
     wallet: {
       balance:
@@ -114,6 +120,9 @@ export function mergeWithDefaults(partial: unknown): GameState {
       hiddenQuestionIds: Array.isArray(raw.settings?.hiddenQuestionIds)
         ? raw.settings.hiddenQuestionIds
         : base.settings.hiddenQuestionIds,
+      reviewedQuestionIds: Array.isArray(raw.settings?.reviewedQuestionIds)
+        ? raw.settings.reviewedQuestionIds
+        : base.settings.reviewedQuestionIds,
     },
     progress: {
       shuffleBags: {

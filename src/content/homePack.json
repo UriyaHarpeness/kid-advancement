@@ -1,7 +1,7 @@
 [
   {
     "id": "q_home_paw_01",
-    "status": "approved",
+    "status": "draft",
     "difficulty": "easy",
     "type": "reading_mcq",
     "skill": "comprehension",
@@ -12,15 +12,27 @@
     "hintSentence": "הֵם רָאוּ חֲתַלְתּוּל שֶׁטִּפֵּס עַל עֵץ גָּבוֹהַּ.",
     "explanation": "חֲתַלְתּוּל טִפֵּס עַל הָעֵץ.",
     "options": [
-      { "id": "a", "text": "חֲתַלְתּוּל", "isCorrect": true },
-      { "id": "b", "text": "פִּיל", "isCorrect": false },
-      { "id": "c", "text": "דָּג", "isCorrect": false }
+      {
+        "id": "a",
+        "text": "חֲתַלְתּוּל",
+        "isCorrect": true
+      },
+      {
+        "id": "b",
+        "text": "פִּיל",
+        "isCorrect": false
+      },
+      {
+        "id": "c",
+        "text": "דָּג",
+        "isCorrect": false
+      }
     ]
   },
   {
     "id": "q_home_paw_02",
-    "status": "approved",
-    "difficulty": "medium",
+    "status": "draft",
+    "difficulty": "easy",
     "type": "reading_mcq",
     "skill": "detail",
     "world": "rescue_pups",
@@ -30,14 +42,26 @@
     "hintSentence": "כֶּלֶב הַכַּבָּאוּת הֵבִיא סֻלָּם אָרֹךְ.",
     "explanation": "הוּא הֵבִיא סֻלָּם אָרֹךְ.",
     "options": [
-      { "id": "a", "text": "סֻלָּם אָרֹךְ", "isCorrect": true },
-      { "id": "b", "text": "סִירָה", "isCorrect": false },
-      { "id": "c", "text": "תֹּף", "isCorrect": false }
+      {
+        "id": "a",
+        "text": "סֻלָּם אָרֹךְ",
+        "isCorrect": true
+      },
+      {
+        "id": "b",
+        "text": "סִירָה",
+        "isCorrect": false
+      },
+      {
+        "id": "c",
+        "text": "תֹּף",
+        "isCorrect": false
+      }
     ]
   },
   {
     "id": "q_home_min_01",
-    "status": "approved",
+    "status": "draft",
     "difficulty": "easy",
     "type": "reading_mcq",
     "skill": "comprehension",
@@ -48,15 +72,27 @@
     "hintSentence": "שְׁנֵי יְצוּרִים צְהֻבִּים מְצַחֲקִים בָּנוּ מְכוֹנָה שֶׁמְּקַלֶּפֶת בָּנָנוֹת.",
     "explanation": "הַמְּכוֹנָה מְקַלֶּפֶת בָּנָנוֹת.",
     "options": [
-      { "id": "a", "text": "בָּנָנוֹת", "isCorrect": true },
-      { "id": "b", "text": "גְּזָרִים", "isCorrect": false },
-      { "id": "c", "text": "אֲבָנִים", "isCorrect": false }
+      {
+        "id": "a",
+        "text": "בָּנָנוֹת",
+        "isCorrect": true
+      },
+      {
+        "id": "b",
+        "text": "גְּזָרִים",
+        "isCorrect": false
+      },
+      {
+        "id": "c",
+        "text": "אֲבָנִים",
+        "isCorrect": false
+      }
     ]
   },
   {
     "id": "q_home_fam_01",
-    "status": "approved",
-    "difficulty": "medium",
+    "status": "draft",
+    "difficulty": "easy",
     "type": "reading_mcq",
     "skill": "detail",
     "world": "family_adventure",
@@ -66,15 +102,27 @@
     "hintSentence": "מִיצִי הַחֲתוּלָה וְנֶמוֹ הַכֶּלֶב חִפְּשׂוּ שֶׁבֶר שֶׁל קְרִיסְטַל הַזְּמַן.",
     "explanation": "הֵם חִפְּשׂוּ שֶׁבֶר שֶׁל קְרִיסְטַל הַזְּמַן.",
     "options": [
-      { "id": "a", "text": "שֶׁבֶר שֶׁל קְרִיסְטַל הַזְּמַן", "isCorrect": true },
-      { "id": "b", "text": "מִטְרִיָּה אֲדֻמָּה", "isCorrect": false },
-      { "id": "c", "text": "נַעֲלֵי סְפּוֹרְט", "isCorrect": false }
+      {
+        "id": "a",
+        "text": "שֶׁבֶר שֶׁל קְרִיסְטַל הַזְּמַן",
+        "isCorrect": true
+      },
+      {
+        "id": "b",
+        "text": "מִטְרִיָּה אֲדֻמָּה",
+        "isCorrect": false
+      },
+      {
+        "id": "c",
+        "text": "נַעֲלֵי סְפּוֹרְט",
+        "isCorrect": false
+      }
     ]
   },
   {
     "id": "q_home_fam_02",
-    "status": "approved",
-    "difficulty": "hard",
+    "status": "draft",
+    "difficulty": "medium",
     "type": "reading_mcq",
     "skill": "comprehension",
     "world": "family_adventure",
@@ -84,9 +132,21 @@
     "hintSentence": "בֶּלָּה הָאַרְנֶבֶת הֵכִינָה לְכֻלָּם פִּיצַת \"אֵשׁ גָּלַקְטִית\" לַחֲגִיגָה.",
     "explanation": "בֶּלָּה הֵכִינָה פִּיצַת \"אֵשׁ גָּלַקְטִית\".",
     "options": [
-      { "id": "a", "text": "פִּיצַת \"אֵשׁ גָּלַקְטִית\"", "isCorrect": true },
-      { "id": "b", "text": "מְרַק יְרָקוֹת", "isCorrect": false },
-      { "id": "c", "text": "עוּגַת תַּפּוּחִים", "isCorrect": false }
+      {
+        "id": "a",
+        "text": "פִּיצַת \"אֵשׁ גָּלַקְטִית\"",
+        "isCorrect": true
+      },
+      {
+        "id": "b",
+        "text": "מְרַק יְרָקוֹת",
+        "isCorrect": false
+      },
+      {
+        "id": "c",
+        "text": "עֻגַּת תַּפּוּחִים",
+        "isCorrect": false
+      }
     ]
   }
 ]

@@ -4,8 +4,10 @@ import {
   computeLevel,
   computeReadingDelayMs,
   detectSuspectedGuess,
+  selectNextItem,
   updateReviewQueue,
 } from './progression';
+import { createDefaultGameState } from './defaults';
 import type { AttemptRecord, ContentItem } from './types';
 
 const sampleItem: ContentItem = {
@@ -61,6 +63,39 @@ describe('progression', () => {
 
     const low = Array.from({ length: 10 }, () => makeAttempt(false, 'medium'));
     expect(computeAdaptiveDifficulty(low, 'medium')).toBe('easy');
+  });
+
+  it('stays at a new level until there are enough answers at that level', () => {
+    const at = (difficulty: 'easy' | 'medium' | 'hard') =>
+      ({ questionId: 'q', skill: 'detail', difficulty, firstTryCorrect: true }) as AttemptRecord;
+    const easy = Array.from({ length: 10 }, () => at('easy'));
+    expect(computeAdaptiveDifficulty([...easy, at('medium')])).toBe('medium');
+    expect(computeAdaptiveDifficulty([...easy, ...Array(4).fill(at('medium'))])).toBe('hard');
+    expect(computeAdaptiveDifficulty([])).toBe('medium');
+  });
+
+  it('keeps story chapters in order and starts another story when one is finished', () => {
+    const part = (group: string, order: number) =>
+      ({ ...sampleItem, id: `${group}${order}`, type: 'story_part', skill: 'story', storyGroupId: group, storyOrder: order }) as ContentItem;
+    const items = [part('b', 2), part('a', 2), part('a', 1), part('b', 1)];
+    const state = createDefaultGameState();
+    const order: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      const next = selectNextItem(items, state, 'story')!;
+      order.push(next.id);
+      state.attempts.push({ questionId: next.id, skill: 'story' } as AttemptRecord);
+    }
+    expect(order).toEqual(['b1', 'b2', 'a1', 'a2']);
+  });
+
+  it('shows every item once before repeating any', () => {
+    const items = ['1', '2', '3', '4'].map((id) => ({ ...sampleItem, id }));
+    const state = createDefaultGameState();
+    for (let i = 0; i < 4; i++) {
+      const next = selectNextItem(items, state, 'reading_mcq')!;
+      state.attempts.push({ questionId: next.id, skill: 'detail', difficulty: 'easy' } as AttemptRecord);
+    }
+    expect(new Set(state.attempts.map((a) => a.questionId)).size).toBe(4);
   });
 
   it('schedules spaced repetition intervals (1d -> 3d -> 7d -> cleared)', () => {

@@ -1,0 +1,127 @@
+import { useRef, useState, type ReactNode } from 'react';
+import type { ParentSettings } from '../../domain/types';
+import { NikudBar } from '../../ui/NikudBar';
+
+interface SettingsPanelProps {
+  settings: ParentSettings;
+  petName: string;
+  onChange: (part: Partial<ParentSettings>) => void;
+  onRename: (name: string) => void;
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="set-group">
+      <h3>{title}</h3>
+      <div className="set-card">{children}</div>
+    </section>
+  );
+}
+
+function Toggle({ label, note, checked, onChange }: { label: string; note?: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="set-row">
+      <span>
+        {label}
+        {note && <small>{note}</small>}
+      </span>
+      <input type="checkbox" role="switch" className="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    </label>
+  );
+}
+
+function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  return (
+    <div className="set-row stacked" role="group" aria-label={label}>
+      <span>{label}</span>
+      <div className="segmented">
+        {options.map(([id, text]) => (
+          <button key={id} type="button" className={id === value ? 'active' : ''} aria-pressed={id === value} onClick={() => onChange(id)}>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Slider({ label, value, text, min, max, step, onChange }: { label: string; value: number; text: string; min: number; max: number; step: number; onChange: (v: number) => void }) {
+  return (
+    <label className="set-row stacked">
+      <span className="set-split">
+        {label}
+        <b>{text}</b>
+      </span>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </label>
+  );
+}
+
+export function SettingsPanel({ settings, petName, onChange, onRename }: SettingsPanelProps) {
+  const [name, setName] = useState(petName);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const auto = settings.readingDelaySeconds === 'auto';
+
+  function commitName(next: string) {
+    setName(next);
+    if (next.trim()) onRename(next.trim());
+  }
+
+  return (
+    <div className="settings">
+      <Group title="הארנב והילד">
+        <div className="set-row stacked">
+          <label className="set-split">
+            <span>שם הארנב</span>
+            <input
+              ref={nameRef}
+              className="set-input"
+              value={name}
+              maxLength={32}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => (name.trim() ? onRename(name.trim()) : setName(petName))}
+            />
+          </label>
+          <NikudBar inputRef={nameRef} value={name} onChange={commitName} />
+        </div>
+        <Choice label="לשון פנייה" value={settings.addressing} options={[['male', 'זכר'], ['female', 'נקבה']]} onChange={(addressing) => onChange({ addressing })} />
+      </Group>
+
+      <Group title="קושי">
+        <Choice
+          label="רמת השאלות"
+          value={settings.difficulty}
+          options={[['mixed', 'אוטומטי'], ['easy', 'קל'], ['medium', 'בינוני'], ['hard', 'מאתגר']]}
+          onChange={(difficulty) => onChange({ difficulty })}
+        />
+        {settings.difficulty === 'mixed' && (
+          <Toggle
+            label="התאמה לפי הצלחה"
+            note="מתחילים בבינוני. הרמה עולה אחרי 4 תשובות לפחות עם 80% הצלחה, ויורדת כשקשה."
+            checked={settings.adaptiveDifficulty}
+            onChange={(adaptiveDifficulty) => onChange({ adaptiveDifficulty })}
+          />
+        )}
+      </Group>
+
+      <Group title="קריאה">
+        <Toggle label="זמן קריאה לפי אורך הטקסט" note="התשובות נפתחות אחרי זמן קריאה קצר." checked={auto} onChange={(on) => onChange({ readingDelaySeconds: on ? 'auto' : 5 })} />
+        {!auto && (
+          <Slider label="זמן קריאה" value={Number(settings.readingDelaySeconds)} text={`${settings.readingDelaySeconds} שנ׳`} min={0} max={10} step={1} onChange={(readingDelaySeconds) => onChange({ readingDelaySeconds })} />
+        )}
+        <Toggle label="פירוק מילים ארוכות להברות" checked={settings.decodingHelperEnabled} onChange={(decodingHelperEnabled) => onChange({ decodingHelperEnabled })} />
+        <Toggle label="הקראת מילה בלחיצה" note="בלחיצה על מילה בטקסט אפשר לשמוע אותה, אם במכשיר יש קול בעברית." checked={settings.wordAudioEnabled} onChange={(wordAudioEnabled) => onChange({ wordAudioEnabled })} />
+        <Slider label="גודל טקסט" value={settings.fontScale} text={`${Math.round(settings.fontScale * 100)}%`} min={0.85} max={1.4} step={0.05} onChange={(fontScale) => onChange({ fontScale })} />
+        <Slider label="מרווח שורות" value={settings.lineHeight} text={settings.lineHeight.toFixed(1)} min={1.8} max={2.4} step={0.1} onChange={(lineHeight) => onChange({ lineHeight })} />
+        <p className="set-sample" style={{ fontSize: `${1.4 * settings.fontScale}rem`, lineHeight: settings.lineHeight }}>
+          הָאַרְנָב קָפַץ אֶל הַגִּנָּה וּמָצָא שָׁם הַפְתָּעָה קְטַנָּה וּמְתוּקָה.
+        </p>
+      </Group>
+
+      <Group title="כללי">
+        <Toggle label="צלילים" checked={settings.soundEnabled} onChange={(soundEnabled) => onChange({ soundEnabled })} />
+        <Toggle label="רק שאלות שאישרתי" note="שאלות מאשרים בלשונית השאלות." checked={settings.reviewedOnly} onChange={(reviewedOnly) => onChange({ reviewedOnly })} />
+      </Group>
+    </div>
+  );
+}

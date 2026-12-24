@@ -1,166 +1,98 @@
+import { useState } from 'react';
 import type { EarStyle, FurPattern, GameState, PetAppearance } from '../../domain/types';
 import { RabbitSvg } from '../../pet/RabbitSvg';
+import { Icon } from '../../ui/Icon';
+import { ScreenHead } from '../../ui/widgets';
 
 interface CustomizeViewProps {
   state: GameState;
   onUpdateAppearance: (appearance: PetAppearance) => void;
-  onUpdateName: (name: string) => void;
-  onBack: () => void;
+  onOpenName: () => void;
 }
 
-const PRESET_NAMES = ['קְפִיצִי', 'בֶּלָּה', 'שֶׁלֶג', 'גֶּזֶר', 'כּוֹכָב', 'חוּמִי'];
-const PRESET_COLORS = ['#f4f1ea', '#ffffff', '#222222', '#c79b73', '#a6a6b8', '#f5cba7', '#d8b4f8'];
+type ColorKey = 'furColor' | 'secondaryColor' | 'innerEarColor' | 'eyeColor';
 
-export function CustomizeView({
-  state,
-  onUpdateAppearance,
-  onUpdateName,
-  onBack,
-}: CustomizeViewProps) {
+const LAYERS: { key: ColorKey; label: string; colors: string[] }[] = [
+  { key: 'furColor', label: 'פַּרְוָה', colors: ['#f4f1ea', '#ffffff', '#2b2b30', '#c79b73', '#a6a6b8', '#f5cba7', '#d8b4f8', '#9fd8ff'] },
+  { key: 'secondaryColor', label: 'בֶּטֶן', colors: ['#ffffff', '#fff1cf', '#ffd6e0', '#cfeaff', '#e3d4ff', '#8a6a52'] },
+  { key: 'innerEarColor', label: 'אָזְנַיִם', colors: ['#f7b2c4', '#ff8fab', '#ffb37a', '#c9a0ff', '#8fd3c8'] },
+  { key: 'eyeColor', label: 'עֵינַיִם', colors: ['#3d2c2e', '#2463b4', '#2f8a4e', '#8a4fd0', '#a3541c'] },
+];
+
+const EARS: [EarStyle, string][] = [
+  ['upright', 'זְקוּפוֹת'],
+  ['lop', 'שְׁמוּטוֹת'],
+  ['half_lop', 'אַחַת לְמַטָּה'],
+];
+
+const PATTERNS: [FurPattern, string][] = [
+  ['solid', 'חָלָק'],
+  ['belly', 'בֶּטֶן בְּהִירָה'],
+  ['spotted', 'נְקֻדּוֹת'],
+  ['ear_tips', 'קְצוֹת אָזְנַיִם'],
+  ['sparkles', 'נִצְנוּצִים'],
+];
+
+export function CustomizeView({ state, onUpdateAppearance, onOpenName }: CustomizeViewProps) {
   const { appearance } = state;
-
-  function patch(partial: Partial<PetAppearance>) {
-    onUpdateAppearance({ ...appearance, ...partial });
-  }
+  const [layerIndex, setLayerIndex] = useState(0);
+  const layer = LAYERS[layerIndex]!;
+  const patch = (part: Partial<PetAppearance>) => onUpdateAppearance({ ...appearance, ...part });
 
   return (
-    <section className="card">
-      <div className="stage-header">
-        <h2>עִצּוּב הָאַרְנָב (בְּחִנָּם!)</h2>
-        <button type="button" className="btn-secondary" onClick={onBack}>
-          חֲזָרָה
+    <div className="page">
+      <ScreenHead title="הָעִצּוּב שֶׁלִּי" />
+      <div className="design-stage">
+        <RabbitSvg appearance={appearance} equipped={state.equipped} level={state.pet.level} mood="idle" />
+        <button type="button" className="name-tag static" onClick={onOpenName} aria-label="שינוי שם הארנב">
+          {state.pet.name}
+          <Icon name="pencil" size={18} />
         </button>
       </div>
 
-      <div className="customize-grid">
-        <div className="rabbit-wrap-medium">
-          <RabbitSvg
-            appearance={appearance}
-            equipped={state.equipped}
-            level={state.pet.level}
-            mood="idle"
-          />
+      <div className="panel">
+        <div className="segmented">
+          {LAYERS.map((l, i) => (
+            <button key={l.key} type="button" className={i === layerIndex ? 'active' : ''} onClick={() => setLayerIndex(i)}>
+              {l.label}
+            </button>
+          ))}
         </div>
-
-        <div className="customize-controls">
-          <div className="control-group">
-            <label htmlFor="pet-name">שֵׁם הָאַרְנָב:</label>
-            <input
-              id="pet-name"
-              type="text"
-              value={state.pet.name}
-              onChange={(e) => onUpdateName(e.target.value)}
-              className="text-input"
+        <div className="swatches">
+          {layer.colors.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={appearance[layer.key] === c ? 'active' : ''}
+              style={{ background: c }}
+              onClick={() => patch({ [layer.key]: c })}
+              aria-label={`צבע ${c}`}
             />
-            <div className="chip-row">
-              {PRESET_NAMES.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  className="btn-chip"
-                  onClick={() => onUpdateName(n)}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="control-group">
-            <label>צֶבַע פַּרְוָה רָאשִׁי:</label>
-            <div className="color-row">
-              <input
-                type="color"
-                value={appearance.furColor}
-                onChange={(e) => patch({ furColor: e.target.value })}
-              />
-              {PRESET_COLORS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className="color-swatch"
-                  style={{ backgroundColor: c }}
-                  onClick={() => patch({ furColor: c })}
-                  aria-label={c}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="control-group color-pickers-inline">
-            <label>
-              צֶבַע בֶּטֶן/דֻּגְמָה:
-              <input
-                type="color"
-                value={appearance.secondaryColor}
-                onChange={(e) => patch({ secondaryColor: e.target.value })}
-              />
-            </label>
-            <label>
-              פְּנִים אֹזְנַיִם וְאַף:
-              <input
-                type="color"
-                value={appearance.innerEarColor}
-                onChange={(e) => patch({ innerEarColor: e.target.value })}
-              />
-            </label>
-            <label>
-              צֶבַע עֵינַיִם:
-              <input
-                type="color"
-                value={appearance.eyeColor}
-                onChange={(e) => patch({ eyeColor: e.target.value })}
-              />
-            </label>
-          </div>
-
-          <div className="control-group">
-            <label>צֻרַת אֹזְנַיִם:</label>
-            <div className="chip-row">
-              {(
-                [
-                  ['upright', 'זְקוּפוֹת'],
-                  ['lop', 'שְׁמוּטוֹת'],
-                  ['half_lop', 'חֲצִי שְׁמוּטָה'],
-                ] as [EarStyle, string][]
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`btn-chip ${appearance.earStyle === id ? 'active' : ''}`}
-                  onClick={() => patch({ earStyle: id })}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="control-group">
-            <label>דֻּגְמַת פַּרְוָה:</label>
-            <div className="chip-row">
-              {(
-                [
-                  ['solid', 'חֲלָקָה'],
-                  ['belly', 'בֶּטֶן בְּהִירָה'],
-                  ['spotted', 'מְנֻקֶּדֶת'],
-                  ['ear_tips', 'קְצוֹת אֹזְנַיִם'],
-                  ['sparkles', 'נִצְנוּץ'],
-                ] as [FurPattern, string][]
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`btn-chip ${appearance.furPattern === id ? 'active' : ''}`}
-                  onClick={() => patch({ furPattern: id })}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
+          ))}
+          <label className="any-color">
+            <input type="color" value={appearance[layer.key]} onChange={(e) => patch({ [layer.key]: e.target.value })} aria-label="צבע אחר" />
+          </label>
         </div>
       </div>
-    </section>
+
+      <div className="panel">
+        <h2>אָזְנַיִם</h2>
+        <div className="chips">
+          {EARS.map(([id, label]) => (
+            <button key={id} type="button" className={`chip ${appearance.earStyle === id ? 'active' : ''}`} onClick={() => patch({ earStyle: id })}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <h2>דֻּגְמָה</h2>
+        <div className="chips">
+          {PATTERNS.map(([id, label]) => (
+            <button key={id} type="button" className={`chip ${appearance.furPattern === id ? 'active' : ''}`} onClick={() => patch({ furPattern: id })}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

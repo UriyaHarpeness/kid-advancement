@@ -19,3 +19,6 @@ npm-debug.log*
 
 # Test coverage
 coverage/
+
+# TypeScript build cache
+*.tsbuildinfo

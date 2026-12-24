@@ -1,89 +1,194 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import type {
-  ActivityMode,
-  AttemptRecord,
-  ContentItem,
-  GameState,
-  ParentSettings,
-  PetAppearance,
-} from './domain/types';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ActivityMode, ContentItem, GameState } from './domain/types';
 import { createDefaultGameState } from './domain/defaults';
 import { recordTransaction } from './domain/wallet';
-import {
-  computeLevel,
-  getNextStage,
-  selectNextItem,
-  updateReviewQueue,
-} from './domain/progression';
-import {
-  loadActiveSession,
-  loadGameState,
-  saveActiveSession,
-  saveGameState,
-} from './storage/storage';
-import { getApprovedContent, getStoryGroups } from './content';
-import { SHOP_CATALOG, type ShopItem } from './content/shopCatalog';
-import { RabbitSvg, type RabbitMood } from './pet/RabbitSvg';
-import { ReadingSessionView } from './features/reading/ReadingSessionView';
+import { computeLevel, selectNextItem, updateReviewQueue } from './domain/progression';
+import { loadActiveSession, loadGameState, saveActiveSession, saveGameState } from './storage/storage';
+import { getContent, getStoryGroups } from './content';
+import type { ShopItem } from './content/shopCatalog';
+import type { RabbitMood } from './pet/RabbitSvg';
+import { ReadingSessionView, type CompletedItem } from './features/reading/ReadingSessionView';
+import { RoomView } from './features/room/RoomView';
+import { FoodSheet, GrowthSheet, NameSheet } from './features/room/sheets';
 import { LibraryView } from './features/library/LibraryView';
 import { CustomizeView } from './features/customize/CustomizeView';
 import { ShopView } from './features/shop/ShopView';
 import { StickersView } from './features/stickers/StickersView';
 import { ParentGate } from './features/parent/ParentGate';
 import { ParentDashboard } from './features/parent/ParentDashboard';
-import { playSound } from './audio/soundEngine';
+import { RabbitSvg } from './pet/RabbitSvg';
+import { Icon, type IconName } from './ui/Icon';
+import { Sheet } from './ui/widgets';
+import { Art, type ArtName } from './ui/Art';
+import { Confetti } from './ui/Confetti';
+import { playSound, type SoundKind } from './audio/soundEngine';
 
-type Screen =
-  | 'room'
-  | 'reading'
-  | 'round_done'
-  | 'customize'
-  | 'shop'
-  | 'library'
-  | 'stickers'
-  | 'parent_gate'
-  | 'parent_dashboard';
+type Tab = 'room' | 'shop' | 'library' | 'stickers' | 'customize';
+type Screen = Tab | 'reading' | 'round_done' | 'parent_gate' | 'parent_dashboard';
+
+interface Round {
+  mode: ActivityMode;
+  item: ContentItem;
+  index: number;
+  target: number;
+}
 
 const ROUND_TARGET = 3;
 
+const TABS: { id: Tab; label: string; icon: IconName }[] = [
+  { id: 'room', label: 'הַבַּיִת', icon: 'home' },
+  { id: 'library', label: 'סִפּוּרִים', icon: 'book' },
+  { id: 'shop', label: 'חֲנוּת', icon: 'shop' },
+  { id: 'customize', label: 'עִצּוּב', icon: 'brush' },
+  { id: 'stickers', label: 'מַדְבֵּקוֹת', icon: 'star' },
+];
+
+const today = () => new Date().toISOString().slice(0, 10);
+const withItem = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
+
+function applyCompletedItem(prev: GameState, result: CompletedItem, items: ContentItem[]): GameState {
+  const { attempt } = result;
+  const xp = prev.pet.xp + result.xp;
+  const attempts = [...prev.attempts, attempt];
+  const answered = new Set(attempts.map((a) => a.questionId));
+  const streak = prev.progress.streak + 1;
+  const daily =
+    prev.progress.dailyMission.date === today()
+      ? prev.progress.dailyMission
+      : { date: today(), completed: 0, target: 3, claimed: false };
+
+  let { unlockedStoryIds, unlockedStickers } = prev.inventory;
+  const story = getStoryGroups(items).find((s) => s.id === result.storyGroupId);
+  if (story?.parts.every((p) => answered.has(p.id))) {
+    unlockedStoryIds = withItem(unlockedStoryIds, story.id);
+  }
+  unlockedStickers = withItem(unlockedStickers, 'first_read');
+  if (streak >= 3) unlockedStickers = withItem(unlockedStickers, 'streak_3');
+  if (unlockedStoryIds.length > 0) unlockedStickers = withItem(unlockedStickers, 'story_hero');
+
+  return {
+    ...prev,
+    pet: {
+      ...prev.pet,
+      xp,
+      level: computeLevel(xp).level,
+      happiness: Math.min(100, prev.pet.happiness + 5),
+      lastPlayedAt: attempt.ts,
+    },
+    wallet: recordTransaction(prev.wallet, {
+      id: `tx_${attempt.id}`,
+      ts: attempt.ts,
+      amount: result.coins,
+      reason: `השלמת שאלה: ${attempt.questionId}`,
+    }),
+    inventory: { ...prev.inventory, unlockedStoryIds, unlockedStickers },
+    progress: {
+      ...prev.progress,
+      dailyMission: { ...daily, completed: daily.completed + 1 },
+      streak,
+      reviewQueue: updateReviewQueue(prev.progress.reviewQueue, attempt.skill, attempt.firstTryCorrect),
+    },
+    attempts,
+  };
+}
+
+function applyShopItem(prev: GameState, item: ShopItem): GameState {
+  const ts = new Date().toISOString();
+  if (item.category === 'food') {
+    const { pantry } = prev.inventory;
+    return {
+      ...prev,
+      inventory: { ...prev.inventory, pantry: { ...pantry, [item.id]: (pantry[item.id] ?? 0) + 1 } },
+      wallet: recordTransaction(prev.wallet, {
+        id: `tx_food_${item.id}_${Date.now()}`, ts, amount: -item.price, reason: `מזון: ${item.id}`,
+      }),
+    };
+  }
+
+  const owned = prev.inventory.ownedItems.includes(item.id);
+  const equipped = { ...prev.equipped };
+  if (item.category === 'toy') {
+    equipped.roomToys = equipped.roomToys.includes(item.id)
+      ? equipped.roomToys.filter((t) => t !== item.id)
+      : [...equipped.roomToys, item.id];
+  } else if (item.category === 'background') {
+    equipped.background = item.id;
+  } else {
+    equipped[item.category] = equipped[item.category] === item.id ? null : item.id;
+  }
+
+  return {
+    ...prev,
+    equipped,
+    wallet: owned
+      ? prev.wallet
+      : recordTransaction(prev.wallet, {
+          id: `tx_buy_${item.id}`, ts, amount: -item.price, reason: `קנייה: ${item.id}`,
+        }),
+    inventory: {
+      ...prev.inventory,
+      ownedItems: withItem(prev.inventory.ownedItems, item.id),
+      unlockedStickers: withItem(prev.inventory.unlockedStickers, 'fashion_star'),
+    },
+  };
+}
+
+function applyFeeding(prev: GameState, item: ShopItem): GameState {
+  const left = (prev.inventory.pantry[item.id] ?? 0) - 1;
+  if (left < 0) return prev;
+  return {
+    ...prev,
+    pet: {
+      ...prev.pet,
+      fullness: Math.min(100, prev.pet.fullness + 15),
+      happiness: Math.min(100, prev.pet.happiness + 10),
+    },
+    inventory: { ...prev.inventory, pantry: { ...prev.inventory.pantry, [item.id]: left } },
+  };
+}
+
 export function App() {
-  const allItems = useMemo(() => getApprovedContent(true), []);
+  const allItems = useMemo(() => getContent(), []);
   const [state, setState] = useState<GameState>(() => createDefaultGameState());
+  // Always the latest state, so choosing the next item never uses stale answers.
+  const stateRef = useRef(state);
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [screen, setScreen] = useState<Screen>('room');
-  const [activeMode, setActiveMode] = useState<ActivityMode>('mixed');
-  const [currentItem, setCurrentItem] = useState<ContentItem | null>(null);
-  const [roundIndex, setRoundIndex] = useState(0);
+  const [round, setRound] = useState<Round | null>(null);
+  const [sheet, setSheet] = useState<'name' | 'growth' | 'food' | null>(null);
+  const [feeding, setFeeding] = useState<ArtName | null>(null);
+  const [levelUp, setLevelUp] = useState(false);
   const [mood, setMood] = useState<RabbitMood>('idle');
-  const [roomToast, setRoomToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const moodTimer = useRef<number | undefined>(undefined);
+  const feedTimer = useRef<number | undefined>(undefined);
 
-  const persistState = useCallback((updater: (prev: GameState) => GameState) => {
-    setState((prev) => {
-      const next = updater(prev);
-      void saveGameState(next).then((res) => {
-        if (res.storageWarning) setStorageWarning(res.storageWarning);
-      });
-      return next;
-    });
+  const update = useCallback((change: (prev: GameState) => GameState) => {
+    const next = change(stateRef.current);
+    stateRef.current = next;
+    setState(next);
+    void saveGameState(next).then((res) => setStorageWarning(res.storageWarning));
   }, []);
 
   useEffect(() => {
     let active = true;
-    loadGameState().then(({ state: loaded, storageWarning: warn }) => {
+    void loadGameState().then(({ state: loaded, storageWarning: warning }) => {
       if (!active) return;
+      stateRef.current = loaded;
       setState(loaded);
-      setStorageWarning(warn);
-      setActiveMode(loaded.settings.activityMode);
-
-      // Restore active reading session if user rotated or reloaded mid-question
-      const savedSession = loadActiveSession();
-      if (savedSession) {
-        const found = allItems.find((i) => i.id === savedSession.questionId);
-        if (found) {
-          setCurrentItem(found);
-          setScreen('reading');
-        }
+      setStorageWarning(warning);
+      // Return to the open question after a rotation or a reload.
+      const saved = loadActiveSession();
+      const item = saved && allItems.find((i) => i.id === saved.questionId);
+      if (saved && item) {
+        setRound({
+          mode: saved.mode ?? 'mixed',
+          item,
+          index: saved.roundIndex ?? 0,
+          target: saved.roundTarget ?? ROUND_TARGET,
+        });
+        setScreen('reading');
       }
       setLoading(false);
     });
@@ -92,541 +197,239 @@ export function App() {
     };
   }, [allItems]);
 
-  function triggerMood(nextMood: RabbitMood, message?: string) {
+  useEffect(
+    () => () => {
+      window.clearTimeout(moodTimer.current);
+      window.clearTimeout(feedTimer.current);
+    },
+    [],
+  );
+
+  const sound = (kind: Parameters<typeof playSound>[0]) => playSound(kind, stateRef.current.settings.soundEnabled);
+
+  function react(nextMood: RabbitMood, message: string, kind?: SoundKind) {
+    sound(kind ?? (nextMood === 'sneeze' ? 'sneeze' : nextMood === 'eating' ? 'eat' : 'click'));
     setMood(nextMood);
-    if (message) setRoomToast(message);
-    window.setTimeout(() => {
+    setToast(message);
+    window.clearTimeout(moodTimer.current);
+    moodTimer.current = window.setTimeout(() => {
       setMood('idle');
-    }, 1200);
+      setToast(null);
+    }, 1800);
   }
 
-  function startReading(mode?: ActivityMode) {
-    const chosen = mode ?? state.settings.activityMode;
-    setActiveMode(chosen);
-    const next = selectNextItem(allItems, state, chosen);
-    if (!next) return;
+  function startRound(mode: ActivityMode) {
+    const item = selectNextItem(allItems, stateRef.current, mode);
+    if (!item) {
+      setScreen('room');
+      react('idle', 'אֵין כָּאן מְשִׂימוֹת כָּרֶגַע');
+      return;
+    }
     saveActiveSession(null);
-    setCurrentItem(next);
-    setRoundIndex(0);
+    let target = ROUND_TARGET;
+    if (mode === 'story') {
+      // A story round runs to the end of the story.
+      const parts = getStoryGroups(allItems).find((s) => s.id === item.storyGroupId)?.parts ?? [];
+      target = Math.max(1, parts.length - parts.findIndex((p) => p.id === item.id));
+    }
+    setRound({ mode, item, index: 0, target });
     setScreen('reading');
   }
 
-  function handleCompleteItem(result: {
-    attempt: AttemptRecord;
-    coins: number;
-    xp: number;
-    storyGroupId?: string | null;
-  }) {
-    const today = new Date().toISOString().slice(0, 10);
-    let leveledUp = false;
-
-    persistState((prev) => {
-      const nextXp = prev.pet.xp + result.xp;
-      const nextStage = computeLevel(nextXp);
-      if (nextStage.level > prev.pet.level) {
-        leveledUp = true;
-      }
-
-      const nextWallet = recordTransaction(prev.wallet, {
-        id: `tx_${result.attempt.id}`,
-        ts: result.attempt.ts,
-        amount: result.coins,
-        reason: `השלמת שאלה: ${result.attempt.questionId}`,
-      });
-
-      const nextAttempts = [...prev.attempts, result.attempt];
-      const nextReviewQueue = updateReviewQueue(
-        prev.progress.reviewQueue,
-        result.attempt.skill,
-        result.attempt.firstTryCorrect,
-      );
-
-      const sameDay = prev.progress.dailyMission.date === today;
-      const nextMission = sameDay
-        ? {
-            ...prev.progress.dailyMission,
-            completed: prev.progress.dailyMission.completed + 1,
-          }
-        : { date: today, completed: 1, target: 3, claimed: false };
-
-      const nextStreak = prev.progress.streak + 1;
-
-      // Unlock story if all parts of storyGroupId have been completed
-      const unlockedStoryIds = [...prev.inventory.unlockedStoryIds];
-      if (result.storyGroupId && !unlockedStoryIds.includes(result.storyGroupId)) {
-        const story = getStoryGroups(allItems).find(
-          (s) => s.id === result.storyGroupId,
-        );
-        const answeredIds = new Set(nextAttempts.map((a) => a.questionId));
-        if (story && story.parts.every((p) => answeredIds.has(p.id))) {
-          unlockedStoryIds.push(result.storyGroupId);
-        }
-      }
-
-      // Unlock stickers
-      const unlockedStickers = [...prev.inventory.unlockedStickers];
-      if (!unlockedStickers.includes('first_read')) {
-        unlockedStickers.push('first_read');
-      }
-      if (nextStreak >= 3 && !unlockedStickers.includes('streak_3')) {
-        unlockedStickers.push('streak_3');
-      }
-      if (
-        unlockedStoryIds.length > 0 &&
-        !unlockedStickers.includes('story_hero')
-      ) {
-        unlockedStickers.push('story_hero');
-      }
-
-      return {
-        ...prev,
-        pet: {
-          ...prev.pet,
-          xp: nextXp,
-          level: nextStage.level,
-          happiness: Math.min(100, prev.pet.happiness + 5),
-          lastPlayedAt: result.attempt.ts,
-        },
-        wallet: nextWallet,
-        inventory: {
-          ...prev.inventory,
-          unlockedStoryIds,
-          unlockedStickers,
-        },
-        progress: {
-          ...prev.progress,
-          dailyMission: nextMission,
-          streak: nextStreak,
-          reviewQueue: nextReviewQueue,
-        },
-        attempts: nextAttempts,
-      };
-    });
-
-    if (leveledUp) {
-      playSound('levelUp', state.settings.soundEnabled);
-    }
-
-    const nextIdx = roundIndex + 1;
-    if (nextIdx >= ROUND_TARGET) {
-      setRoundIndex(nextIdx);
-      setCurrentItem(null);
-      setScreen('round_done');
-    } else {
-      const next = selectNextItem(allItems, state, activeMode);
-      setRoundIndex(nextIdx);
-      setCurrentItem(next);
-      if (!next) setScreen('round_done');
-    }
+  function handleSolved(result: CompletedItem) {
+    const before = computeLevel(stateRef.current.pet.xp).level;
+    update((prev) => applyCompletedItem(prev, result, allItems));
+    if (computeLevel(stateRef.current.pet.xp).level > before) setLevelUp(true);
   }
 
-  function handleClaimDailyMission() {
-    if (
-      state.progress.dailyMission.claimed ||
-      state.progress.dailyMission.completed < state.progress.dailyMission.target
-    ) {
+  function handleNext() {
+    if (!round) return;
+    const index = round.index + 1;
+    const item = index < round.target ? selectNextItem(allItems, stateRef.current, round.mode) : null;
+    if (!item) {
+      setScreen('round_done');
+      sound(levelUp ? 'levelUp' : 'success');
       return;
     }
-    playSound('levelUp', state.settings.soundEnabled);
-    persistState((prev) => ({
+    setRound({ ...round, item, index });
+  }
+
+  function handleShop(item: ShopItem) {
+    const { wallet, inventory } = stateRef.current;
+    const owned = item.category !== 'food' && inventory.ownedItems.includes(item.id);
+    if (!owned && wallet.balance < item.price) return;
+    update((prev) => applyShopItem(prev, item));
+    sound(item.category === 'food' ? 'bubble' : 'click');
+  }
+
+  function feed(item: ShopItem) {
+    setSheet(null);
+    if (feedTimer.current !== undefined) return;
+    update((prev) => applyFeeding(prev, item));
+    setFeeding(item.art);
+    // The rabbit starts chewing when the food reaches its mouth.
+    feedTimer.current = window.setTimeout(() => {
+      feedTimer.current = undefined;
+      setFeeding(null);
+      react('eating', 'יָאמִי!');
+    }, 750);
+  }
+
+  function claimDaily() {
+    const daily = stateRef.current.progress.dailyMission;
+    if (daily.claimed || daily.completed < daily.target) return;
+    update((prev) => ({
       ...prev,
       wallet: recordTransaction(prev.wallet, {
-        id: `tx_daily_${prev.progress.dailyMission.date}`,
-        ts: new Date().toISOString(),
-        amount: 20,
-        reason: 'תיבת משימה יומית',
+        id: `tx_daily_${daily.date}`, ts: new Date().toISOString(), amount: 20, reason: 'תיבת משימה יומית',
       }),
-      progress: {
-        ...prev.progress,
-        dailyMission: { ...prev.progress.dailyMission, claimed: true },
-      },
+      progress: { ...prev.progress, dailyMission: { ...daily, claimed: true } },
     }));
-    triggerMood('happy', 'פָּתַחְתָּ אֶת תֵּבַת הָאוֹצָר! +20 מַטְבְּעוֹת!');
+    react('happy', 'מָצָאתָ 20 מַטְבְּעוֹת!');
   }
 
-  function handleBuyOrEquip(item: ShopItem) {
-    if (item.category === 'food') {
-      if (state.wallet.balance < item.price) return;
-      playSound('eat', state.settings.soundEnabled);
-      persistState((prev) => ({
-        ...prev,
-        pet: {
-          ...prev.pet,
-          fullness: Math.min(100, prev.pet.fullness + 15),
-          happiness: Math.min(100, prev.pet.happiness + 10),
-        },
-        wallet: recordTransaction(prev.wallet, {
-          id: `tx_food_${item.id}_${Date.now()}`,
-          ts: new Date().toISOString(),
-          amount: -item.price,
-          reason: `מזון: ${item.id}`,
-        }),
-      }));
-      setScreen('room');
-      triggerMood('eating', `יָאמִי! ${state.pet.name} אָהַב אֶת זֶה!`);
-      return;
-    }
-
-    const owned = state.inventory.ownedItems.includes(item.id);
-    if (!owned && state.wallet.balance < item.price) return;
-
-    playSound('click', state.settings.soundEnabled);
-    persistState((prev) => {
-      const nextWallet = owned
-        ? prev.wallet
-        : recordTransaction(prev.wallet, {
-            id: `tx_buy_${item.id}`,
-            ts: new Date().toISOString(),
-            amount: -item.price,
-            reason: `קנייה: ${item.id}`,
-          });
-
-      const nextOwned = owned
-        ? prev.inventory.ownedItems
-        : [...prev.inventory.ownedItems, item.id];
-
-      const nextStickers = prev.inventory.unlockedStickers.includes('fashion_star')
-        ? prev.inventory.unlockedStickers
-        : [...prev.inventory.unlockedStickers, 'fashion_star'];
-
-      const nextEquipped = { ...prev.equipped };
-      if (item.category === 'hat') {
-        nextEquipped.hat = prev.equipped.hat === item.id ? null : item.id;
-      } else if (item.category === 'face') {
-        nextEquipped.face = prev.equipped.face === item.id ? null : item.id;
-      } else if (item.category === 'body') {
-        nextEquipped.body = prev.equipped.body === item.id ? null : item.id;
-      } else if (item.category === 'hand') {
-        nextEquipped.hand = prev.equipped.hand === item.id ? null : item.id;
-      } else if (item.category === 'background') {
-        nextEquipped.background = item.id;
-      } else if (item.category === 'toy') {
-        nextEquipped.roomToys = prev.equipped.roomToys.includes(item.id)
-          ? prev.equipped.roomToys.filter((t) => t !== item.id)
-          : [...prev.equipped.roomToys, item.id];
-      }
-
-      return {
-        ...prev,
-        wallet: nextWallet,
-        inventory: {
-          ...prev.inventory,
-          ownedItems: nextOwned,
-          unlockedStickers: nextStickers,
-        },
-        equipped: nextEquipped,
-      };
-    });
-  }
-
-  function handleToggleFullscreen() {
-    if (!document.fullscreenElement) {
-      void document.documentElement.requestFullscreen?.().catch(() => {});
-    } else {
-      void document.exitFullscreen?.().catch(() => {});
-    }
+  function rename(name: string) {
+    update((prev) => ({ ...prev, pet: { ...prev.pet, name, nameChosen: true } }));
   }
 
   if (loading) {
-    return (
-      <main className="app-shell">
-        <section className="card">
-          <h1>אַרְנַב הַקְּרִיאָה</h1>
-          <p>טוֹעֵן...</p>
-        </section>
-      </main>
-    );
+    return <main className="app splash">אַרְנַב הַקְּרִיאָה</main>;
   }
 
-  const stage = computeLevel(state.pet.level ? state.pet.xp : 0);
-  const nextStage = getNextStage(stage.level);
-  const bgItem = SHOP_CATALOG.find((i) => i.id === state.equipped.background);
-  const roomBg = bgItem?.bgColor ?? '#e9f6e5';
+  const isTab = TABS.some((t) => t.id === screen);
+  const stage = computeLevel(state.pet.xp);
 
   return (
-    <main className="app-shell">
-      <header className="top-bar">
-        <div className="brand-title">
-          <strong>{state.pet.name}</strong>
-          <span className="pill">
-            שָׁלָב {stage.level}: {stage.title}
-          </span>
-        </div>
-        <div className="top-actions">
-          <span className="pill">💰 {state.wallet.balance}</span>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="השתקה"
-            onClick={() =>
-              persistState((prev) => ({
+    <main className={`app ${isTab ? 'with-tabs' : ''}`}>
+      <div className="screen">
+        {screen === 'room' && (
+          <RoomView
+            state={state}
+            mood={mood}
+            toast={toast}
+            feeding={feeding}
+            onReact={react}
+            onOpenFood={() => setSheet('food')}
+            onPlay={startRound}
+            onOpenGrowth={() => setSheet('growth')}
+            onOpenName={() => setSheet('name')}
+            onOpenParents={() => setScreen('parent_gate')}
+            onToggleSound={() =>
+              update((prev) => ({
                 ...prev,
-                settings: {
-                  ...prev.settings,
-                  soundEnabled: !prev.settings.soundEnabled,
-                },
+                settings: { ...prev.settings, soundEnabled: !prev.settings.soundEnabled },
               }))
             }
-          >
-            {state.settings.soundEnabled ? '🔊' : '🔇'}
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="מסך מלא"
-            onClick={handleToggleFullscreen}
-          >
-            ⛶
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => setScreen('parent_gate')}
-          >
-            הוֹרִים
-          </button>
-        </div>
-      </header>
+            onClaimDaily={claimDaily}
+          />
+        )}
 
-      {screen === 'room' && (
-        <>
-          <section className="card room-stage" style={{ backgroundColor: roomBg }}>
-            <div className="xp-row">
-              <span>⭐ {state.pet.xp} XP</span>
-              {nextStage && (
-                <span className="muted-text">
-                  עוֹד {Math.max(0, nextStage.minXp - state.pet.xp)} לַשָּׁלָב הַבָּא
-                </span>
-              )}
+        {screen === 'reading' && round && (
+          <ReadingSessionView
+            key={`${round.item.id}-${round.index}`}
+            state={state}
+            item={round.item}
+            mode={round.mode}
+            roundIndex={round.index}
+            roundTarget={round.target}
+            onSolved={handleSolved}
+            onNext={handleNext}
+            onExit={() => {
+              saveActiveSession(null);
+              setScreen('room');
+            }}
+          />
+        )}
+
+        {screen === 'round_done' && round && (
+          <div className="round-end">
+            <div className="done-rays" aria-hidden="true" />
+            <Confetti />
+            <h1>{levelUp ? 'הָאַרְנָב גָּדַל!' : 'סִיַּמְתָּ סֶבֶב!'}</h1>
+            {levelUp && <p className="done-stage">{stage.title}</p>}
+            <div className="done-rabbit">
+              <RabbitSvg appearance={state.appearance} equipped={state.equipped} level={stage.level} mood="happy" />
             </div>
-
-            <div className="rabbit-wrap-large">
-              <RabbitSvg
-                appearance={state.appearance}
-                equipped={state.equipped}
-                level={stage.level}
-                mood={mood}
-                onPet={() => {
-                  playSound('click', state.settings.soundEnabled);
-                  triggerMood('petted', `${state.pet.name} אוֹהֵב לִטּוּפִים!`);
-                }}
-                onNoseTap={() => {
-                  playSound('sneeze', state.settings.soundEnabled);
-                  triggerMood('sneeze', 'אַפְּצִ׳י חָמוּד!');
-                }}
-                onEarTap={() => {
-                  playSound('click', state.settings.soundEnabled);
-                  triggerMood('happy', 'הָאֹזְנַיִם מְנַפְנְפוֹת!');
-                }}
-              />
+            <div className="done-carrots" role="img" aria-label={`${round.target} משימות הושלמו`}>
+              {Array.from({ length: round.target }, (_, i) => <Art key={i} name="carrot" />)}
             </div>
-
-            {state.equipped.roomToys.length > 0 && (
-              <div className="toy-shelf">
-                {state.equipped.roomToys.map((toyId) => {
-                  const toy = SHOP_CATALOG.find((i) => i.id === toyId);
-                  if (!toy) return null;
-                  return (
-                    <button
-                      key={toy.id}
-                      type="button"
-                      className="toy-btn"
-                      onClick={() => {
-                        playSound('success', state.settings.soundEnabled);
-                        triggerMood('happy', `${state.pet.name} מְשַׂחֵק בְּ${toy.name}!`);
-                      }}
-                    >
-                      {toy.emoji}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {roomToast && <div className="toast-pill">{roomToast}</div>}
-          </section>
-
-          <section className="card">
-            <h2 className="section-title">בּוֹא נִקְרָא!</h2>
-            <div className="mode-grid">
-              <button
-                type="button"
-                className="btn-primary btn-large"
-                onClick={() => startReading('mixed')}
-              >
-                🌟 מְשֻׁלָּב (הַכֹּל)
-              </button>
-              <button
-                type="button"
-                className="btn-primary btn-large"
-                onClick={() => startReading('reading_mcq')}
-              >
-                📖 קְרִיאָה וּשְׁאֵלָה (פָּשׁוּט)
-              </button>
-              <button
-                type="button"
-                className="btn-secondary btn-large"
-                onClick={() => startReading('read_and_do')}
-              >
-                🎯 קְרָא וַעֲשֵׂה
-              </button>
-              <button
-                type="button"
-                className="btn-secondary btn-large"
-                onClick={() => startReading('story')}
-              >
-                📚 סִפּוּר בְּהֶמְשֵׁכִים
-              </button>
-            </div>
-          </section>
-
-          <section className="card daily-mission-bar">
-            <div>
-              <strong>מְשִׂימָה יוֹמִית:</strong>{' '}
-              {Math.min(
-                state.progress.dailyMission.completed,
-                state.progress.dailyMission.target,
-              )}{' '}
-              / {state.progress.dailyMission.target} מְשִׂימוֹת
-            </div>
-            {state.progress.dailyMission.completed >=
-              state.progress.dailyMission.target &&
-              !state.progress.dailyMission.claimed && (
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={handleClaimDailyMission}
-                >
-                  🎁 פְּתַח תֵּבַת אוֹצָר (+20)
-                </button>
-              )}
-          </section>
-
-          <nav className="nav-grid">
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setScreen('customize')}
-            >
-              🎨 עִצּוּב
+            <button type="button" className="big-btn" onClick={() => { setLevelUp(false); startRound(round.mode); }}>
+              עוֹד סֶבֶב
             </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setScreen('shop')}
-            >
-              🛍️ חֲנוּת
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setScreen('library')}
-            >
-              📚 סִפְרִיָּה
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setScreen('stickers')}
-            >
-              ⭐ מַדְבֵּקוֹת
-            </button>
-          </nav>
-        </>
-      )}
-
-      {screen === 'reading' && currentItem && (
-        <ReadingSessionView
-          key={currentItem.id}
-          state={state}
-          item={currentItem}
-          roundIndex={roundIndex}
-          roundTarget={ROUND_TARGET}
-          onCompleteItem={handleCompleteItem}
-          onExit={() => {
-            saveActiveSession(null);
-            setScreen('room');
-          }}
-        />
-      )}
-
-      {screen === 'round_done' && (
-        <section className="card round-done-card">
-          <h2>כָּל הַכָּבוֹד! סִיַּמְתָּ סֶבֶב! 🎉</h2>
-          <p>{state.pet.name} גֵּאֶה בְּךָ מְאֹד!</p>
-          <div className="btn-row">
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => startReading(activeMode)}
-            >
-              עוֹד סֶבֶב קָצָר
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setScreen('room')}
-            >
-              חֲזָרָה לַחֶדֶר
+            <button type="button" className="soft-btn" onClick={() => { setLevelUp(false); setScreen('room'); }}>
+              הַבַּיְתָה
             </button>
           </div>
-        </section>
+        )}
+
+        {screen === 'customize' && (
+          <CustomizeView
+            state={state}
+            onUpdateAppearance={(appearance) => update((prev) => ({ ...prev, appearance }))}
+            onOpenName={() => setSheet('name')}
+          />
+        )}
+        {screen === 'shop' && <ShopView state={state} onBuyOrEquip={handleShop} />}
+        {screen === 'library' && <LibraryView state={state} items={allItems} onPlayStory={() => startRound('story')} />}
+        {screen === 'stickers' && <StickersView state={state} />}
+        {screen === 'parent_gate' && (
+          <ParentGate onUnlock={() => setScreen('parent_dashboard')} onCancel={() => setScreen('room')} />
+        )}
+        {screen === 'parent_dashboard' && (
+          <ParentDashboard
+            state={state}
+            allItems={allItems}
+            storageWarning={storageWarning}
+            onUpdateSettings={(settings) => update((prev) => ({ ...prev, settings }))}
+            onRename={rename}
+            onImportState={(next) => {
+              saveActiveSession(null);
+              update(() => next);
+              setScreen('room');
+            }}
+            onClose={() => setScreen('room')}
+          />
+        )}
+      </div>
+
+      {isTab && (
+        <nav className="tabbar">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" className={screen === t.id ? 'active' : ''} aria-current={screen === t.id ? 'page' : undefined} onClick={() => setScreen(t.id)}>
+              <Icon name={t.icon} />
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </nav>
       )}
 
-      {screen === 'customize' && (
-        <CustomizeView
+      {sheet === 'food' && (
+        <FoodSheet
           state={state}
-          onUpdateAppearance={(appearance: PetAppearance) =>
-            persistState((prev) => ({ ...prev, appearance }))
-          }
-          onUpdateName={(name: string) =>
-            persistState((prev) => ({ ...prev, pet: { ...prev.pet, name } }))
-          }
-          onBack={() => setScreen('room')}
-        />
-      )}
-
-      {screen === 'shop' && (
-        <ShopView
-          state={state}
-          onBuyOrEquip={handleBuyOrEquip}
-          onBack={() => setScreen('room')}
-        />
-      )}
-
-      {screen === 'library' && (
-        <LibraryView
-          state={state}
-          items={allItems}
-          onBack={() => setScreen('room')}
-        />
-      )}
-
-      {screen === 'stickers' && (
-        <StickersView state={state} onBack={() => setScreen('room')} />
-      )}
-
-      {screen === 'parent_gate' && (
-        <ParentGate
-          onUnlock={() => setScreen('parent_dashboard')}
-          onCancel={() => setScreen('room')}
-        />
-      )}
-
-      {screen === 'parent_dashboard' && (
-        <ParentDashboard
-          state={state}
-          allItems={allItems}
-          storageWarning={storageWarning}
-          onUpdateSettings={(settings: ParentSettings) =>
-            persistState((prev) => ({ ...prev, settings }))
-          }
-          onImportState={(nextState: GameState) => {
-            persistState(() => nextState);
-            setScreen('room');
+          onFeed={feed}
+          onShop={() => {
+            setSheet(null);
+            setScreen('shop');
           }}
-          onClose={() => setScreen('room')}
+          onClose={() => setSheet(null)}
         />
+      )}
+      {sheet === 'growth' && <GrowthSheet state={state} onClose={() => setSheet(null)} />}
+      {screen === 'room' && !state.pet.nameChosen && sheet !== 'name' && <NameSheet state={state} onSave={rename} />}
+      {sheet === 'name' && (
+        <NameSheet
+          state={state}
+          onClose={() => setSheet(null)}
+          onSave={(name) => {
+            rename(name);
+            setSheet(null);
+          }}
+        />
+      )}
+      {storageWarning && screen === 'parent_gate' && (
+        <Sheet title="שמירה" onClose={() => setStorageWarning(null)}>
+          <p>{storageWarning}</p>
+        </Sheet>
       )}
     </main>
   );

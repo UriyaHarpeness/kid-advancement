@@ -1,7 +1,9 @@
+import type { ArtName } from '../ui/Art';
+
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export type DifficultySetting = Difficulty | 'mixed';
 export type GenderAddressing = 'male' | 'female';
-export type ActivityMode = 'mixed' | 'reading_mcq' | 'read_and_do' | 'story';
+export type ActivityMode = 'mixed' | 'reading_mcq' | 'read_and_do' | 'word_games' | 'story';
 
 export type QuestionType =
   | 'reading_mcq'
@@ -9,7 +11,9 @@ export type QuestionType =
   | 'story_part'
   | 'sentence_completion'
   | 'riddle'
-  | 'true_false';
+  | 'true_false'
+  | 'match_pairs'
+  | 'order_words';
 
 export type ReadingSkill =
   | 'comprehension'
@@ -19,7 +23,9 @@ export type ReadingSkill =
   | 'negation'
   | 'true_false'
   | 'instruction'
-  | 'story';
+  | 'story'
+  | 'matching'
+  | 'word_order';
 
 export type EarStyle = 'upright' | 'lop' | 'half_lop';
 export type FurPattern = 'solid' | 'spotted' | 'belly' | 'ear_tips' | 'sparkles';
@@ -32,6 +38,8 @@ export interface PetState {
   fullness: number;
   energy: number;
   lastPlayedAt: string;
+  /** False until the child picks a name for the rabbit. */
+  nameChosen: boolean;
 }
 
 export interface PetAppearance {
@@ -56,6 +64,8 @@ export interface InventoryState {
   ownedItems: string[];
   unlockedStoryIds: string[];
   unlockedStickers: string[];
+  /** Food waiting to be given to the rabbit: item id to amount. */
+  pantry: Record<string, number>;
 }
 
 export interface WalletTransaction {
@@ -77,10 +87,16 @@ export interface ParentSettings {
   readingDelaySeconds: number | 'auto';
   decodingHelperEnabled: boolean;
   soundEnabled: boolean;
+  /** Lets the child tap a word and hear it. */
+  wordAudioEnabled: boolean;
   fontScale: number;
   lineHeight: number;
   addressing: GenderAddressing;
   hiddenQuestionIds: string[];
+  /** Questions the parent has read and confirmed. */
+  reviewedQuestionIds: string[];
+  /** When true, only parent-reviewed questions are shown to the child. */
+  reviewedOnly: boolean;
 }
 
 export interface ClickEvent {
@@ -100,6 +116,13 @@ export interface ActiveSession {
   delayCompleted: boolean;
   decodedWords: string[];
   clickSequence: ClickEvent[];
+  /** Correct steps already done in a multi-step task. */
+  stepsDone?: string[];
+  /** How many clues of a riddle are open. */
+  cluesShown?: number;
+  mode?: ActivityMode;
+  roundIndex?: number;
+  roundTarget?: number;
 }
 
 export interface DailyMission {
@@ -152,7 +175,8 @@ export interface ContentOption {
   id: string;
   text: string;
   isCorrect: boolean;
-  actionTarget?: string;
+  /** Shown instead of the text in read-and-do tasks, or beside it when matching. */
+  picture?: ArtName;
 }
 
 export interface ContentItem {
@@ -171,4 +195,10 @@ export interface ContentItem {
   explanation?: string;
   syllables?: Record<string, string[]>;
   options: ContentOption[];
+  /** Option ids that must be tapped in this order (multi-step tasks). */
+  sequence?: string[];
+  /** Riddle clues, opened one by one. `text` holds all of them. */
+  clues?: string[];
+  /** First word of the sentence in a word-order game. */
+  starter?: string;
 }
