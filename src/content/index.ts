@@ -1,44 +1,55 @@
 import type { ContentItem } from '../domain/types';
+import type { ArtName } from '../ui/Art';
 import basePack from './basePack.json';
 import homePack from './homePack.json';
+import { gamesPack } from './gamesPack';
+import { knowledgePack } from './knowledgePack';
+import { tasksPack } from './tasksPack';
+import { moonStory, worldsPack } from './worldsPack';
 
 export const ALL_CONTENT_ITEMS: ContentItem[] = [
   ...(basePack as ContentItem[]),
   ...(homePack as ContentItem[]),
+  ...knowledgePack,
+  ...tasksPack,
+  ...gamesPack,
+  ...moonStory,
+  ...worldsPack,
 ];
 
-export function getApprovedContent(includeHomePack = true): ContentItem[] {
-  return ALL_CONTENT_ITEMS.filter(
-    (item) =>
-      item.status === 'approved' &&
-      (includeHomePack || !item.commercialPack),
-  );
+/**
+ * `includeHomePack: false` leaves out trademarked characters. Builds for a
+ * public address set VITE_HOME_PACK=off.
+ */
+export function getContent(includeHomePack = import.meta.env.VITE_HOME_PACK !== 'off'): ContentItem[] {
+  return ALL_CONTENT_ITEMS.filter((item) => includeHomePack || !item.commercialPack);
 }
 
 export interface StoryGroup {
   id: string;
   title: string;
+  cover: ArtName;
   parts: ContentItem[];
 }
 
-export const STORY_TITLES: Record<string, string> = {
-  story_forest_map: 'הַמַּפָּה הַסּוֹדִית בַּיַּעַר',
+export const STORIES: Record<string, { title: string; cover: ArtName }> = {
+  story_forest_map: { title: 'הַמַּפָּה הַסּוֹדִית בַּיַּעַר', cover: 'map' },
+  story_moon_letter: { title: 'מִכְתָּב מִן הַיָּרֵחַ', cover: 'moon' },
+  story_paw_storm: { title: 'סְעָרָה בַּמִּפְרָץ', cover: 'puppy' },
+  story_time_crystal: { title: 'קְרִיסְטַל הַזְּמַן', cover: 'crystal' },
+  story_last_banana: { title: 'הַבָּנָנָה הָאַחֲרוֹנָה', cover: 'banana' },
 };
 
 export function getStoryGroups(items: ContentItem[]): StoryGroup[] {
-  const byGroup = new Map<string, ContentItem[]>();
-  for (const item of items) {
-    if (item.storyGroupId) {
-      const list = byGroup.get(item.storyGroupId) ?? [];
-      list.push(item);
-      byGroup.set(item.storyGroupId, list);
-    }
-  }
-  return Array.from(byGroup.entries()).map(([id, parts]) => ({
-    id,
-    title: STORY_TITLES[id] ?? id,
-    parts: parts.sort((a, b) => (a.storyOrder ?? 0) - (b.storyOrder ?? 0)),
-  }));
+  return Object.entries(STORIES)
+    .map(([id, info]) => ({
+      id,
+      ...info,
+      parts: items
+        .filter((item) => item.storyGroupId === id)
+        .sort((a, b) => (a.storyOrder ?? 0) - (b.storyOrder ?? 0)),
+    }))
+    .filter((group) => group.parts.length > 0);
 }
 
 export function formatPetText(text: string, petName: string): string {
