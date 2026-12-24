@@ -1,0 +1,47 @@
+import { momentLines, RABBIT_LINES } from '../content/rabbitTalk';
+import { RabbitSvg } from '../pet/RabbitSvg';
+import type { CharacterDef } from './types';
+
+export const rabbit: CharacterDef = {
+  id: 'rabbit',
+  Figure: RabbitSvg,
+  defaultName: 'קְפִיצִי',
+  suggestedNames: ['קְפִיצִי', 'שֶׁלֶג', 'פִּסְטוּק', 'בָּרָק', 'שׁוֹקוֹ', 'כּוֹכָב', 'פּוּפִי', 'בֶּלָּה'],
+  defaultAppearance: {
+    furColor: '#f4f1ea',
+    secondaryColor: '#ffffff',
+    innerEarColor: '#f7b2c4',
+    eyeColor: '#3d2c2e',
+    earStyle: 'upright',
+    furPattern: 'belly',
+  },
+  stageTitles: [
+    'גּוּר קְטַנְטַן בַּסַּלְסִלָּה',
+    'אַרְנָבוֹן סַקְרָן',
+    'אַרְנָב שׁוֹבָב',
+    'אַרְנָב הַרְפַּתְקָן',
+    'שׁוֹמֵר הַיַּעַר',
+    'אַרְנָב קוֹסֵם',
+    'אַרְנָב מַלְכוּתִי',
+    'אַרְנָב הַכּוֹכָבִים הָאַגָּדִי',
+  ],
+  words: {
+    askName: 'אֵיךְ קוֹרְאִים לָאַרְנָב?',
+    namePlaceholder: 'שֵׁם הָאַרְנָב',
+    grew: 'הָאַרְנָב גָּדַל!',
+    howItGrows: 'כָּכָה הָאַרְנָב גָּדֵל',
+    plain: 'הארנב',
+  },
+  lines: RABBIT_LINES,
+  momentLines,
+  colors: [
+    { key: 'furColor', label: 'פַּרְוָה', colors: ['#f4f1ea', '#ffffff', '#2b2b30', '#c79b73', '#a6a6b8', '#f5cba7', '#d8b4f8', '#9fd8ff'] },
+    { key: 'secondaryColor', label: 'בֶּטֶן', colors: ['#ffffff', '#fff1cf', '#ffd6e0', '#cfeaff', '#e3d4ff', '#8a6a52'] },
+    { key: 'innerEarColor', label: 'אָזְנַיִם', colors: ['#f7b2c4', '#ff8fab', '#ffb37a', '#c9a0ff', '#8fd3c8'] },
+    { key: 'eyeColor', label: 'עֵינַיִם', colors: ['#3d2c2e', '#2463b4', '#2f8a4e', '#8a4fd0', '#a3541c'] },
+  ],
+  shapes: [
+    { key: 'earStyle', title: 'אָזְנַיִם', options: [['upright', 'זְקוּפוֹת'], ['lop', 'שְׁמוּטוֹת'], ['half_lop', 'אַחַת לְמַטָּה']] },
+    { key: 'furPattern', title: 'דֻּגְמָה', options: [['solid', 'חָלָק'], ['belly', 'בֶּטֶן בְּהִירָה'], ['spotted', 'נְקֻדּוֹת'], ['ear_tips', 'קְצוֹת אָזְנַיִם'], ['sparkles', 'נִצְנוּצִים']] },
+  ],
+};

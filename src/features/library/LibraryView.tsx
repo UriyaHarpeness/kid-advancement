@@ -15,7 +15,6 @@ export function LibraryView({ state, items, onPlayStory }: LibraryViewProps) {
   const [page, setPage] = useState(0);
   const stories = getStoryGroups(items);
   const open = stories.find((s) => s.id === openId);
-  const read = new Set(state.attempts.map((a) => a.questionId));
 
   return (
     <div className="page">
@@ -37,7 +36,7 @@ export function LibraryView({ state, items, onPlayStory }: LibraryViewProps) {
               <span className="tile-pic" aria-hidden="true"><Art name={story.cover} /></span>
               <span className="tile-name">{story.title}</span>
               <span className="book-dots" role="img" aria-label="פרקים שנקראו">
-                {story.parts.map((p) => <i key={p.id} className={read.has(p.id) ? 'on' : ''} />)}
+                {story.parts.map((p) => <i key={p.id} className={state.progress.done[p.id] ? 'on' : ''} />)}
               </span>
             </button>
           );

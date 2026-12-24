@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createDefaultGameState } from '../domain/defaults';
+import { openDB } from 'idb';
+import { CHARACTERS } from '../characters';
+import { createDefaultGameState, switchCharacter } from '../domain/defaults';
 import { recordTransaction } from '../domain/wallet';
 import {
   exportGameStateJson,
@@ -63,5 +65,51 @@ describe('storage', () => {
     const bad = parseImportedGameState('not json');
     expect(bad.state).toBeNull();
     expect(bad.error).toBeTruthy();
+  });
+
+  it('upgrades a version 1 save without losing anything, and keeps a copy of it', async () => {
+    const { activeCharacter: _a, parkedCharacters: _p, ...current } = createDefaultGameState();
+    const old = {
+      ...current,
+      schemaVersion: 1,
+      pet: { ...current.pet, name: 'פִּיצִי', xp: 95 },
+      inventory: { ...current.inventory, pantry: {} },
+      progress: { shuffleBags: { easy: [], medium: [], hard: [] }, streak: 3 },
+      attempts: [{ questionId: 'q_1', ts: 'a' }, { questionId: 'q_2', ts: 'b' }, { questionId: 'q_1', ts: 'c' }],
+    };
+    const db = await openDB('rabbit_reading_game_db_v1', 1);
+    await db.put('state', old, 'game_state');
+
+    const { state } = await loadGameState();
+    expect(state).toMatchObject({ schemaVersion: 2, activeCharacter: 'rabbit', pet: { name: 'פִּיצִי', xp: 95 } });
+    expect(state.progress.done).toEqual({ q_1: { times: 2, lastAt: 'c' }, q_2: { times: 1, lastAt: 'b' } });
+    expect(state.progress.streak).toBe(3);
+    expect(state.attempts).toHaveLength(3);
+    // The starting carrots were eaten and do not come back.
+    expect(state.inventory.pantry).toEqual({});
+    expect(await db.get('state', 'game_state_v1')).toEqual(old);
+    db.close();
+    // An old backup file goes through the same upgrade.
+    expect(parseImportedGameState(JSON.stringify(old)).state?.progress.done.q_1?.times).toBe(2);
+  });
+
+  it('refuses a backup from a newer version, and keeps fields it does not know', () => {
+    const state = createDefaultGameState();
+    expect(parseImportedGameState(JSON.stringify({ ...state, schemaVersion: 99 })).error).toContain('חדשה יותר');
+    expect(parseImportedGameState(JSON.stringify({ ...state, future: { a: 1 } })).state).toMatchObject({ future: { a: 1 } });
+  });
+
+  it('gives every companion its own growth, and shares what was read', () => {
+    const cat = { ...CHARACTERS[0]!, id: 'cat', defaultName: 'מִיצִי' };
+    const state = createDefaultGameState();
+    state.pet.xp = 200;
+    state.progress.done = { q_1: { times: 1, lastAt: 'a' } };
+    const withCat = switchCharacter(state, cat);
+    expect(withCat.pet).toMatchObject({ name: 'מִיצִי', xp: 0 });
+    expect(withCat.progress.done).toEqual(state.progress.done);
+    withCat.pet.xp = 50;
+    const back = switchCharacter(withCat, CHARACTERS[0]!);
+    expect(back.pet.xp).toBe(200);
+    expect(switchCharacter(back, cat).pet.xp).toBe(50);
   });
 });

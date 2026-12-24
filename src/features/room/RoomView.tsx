@@ -3,21 +3,22 @@ import type { ActivityMode, GameState } from '../../domain/types';
 import type { SoundKind } from '../../audio/soundEngine';
 import { computeLevel, getNextStage, shuffleArray } from '../../domain/progression';
 import { SHOP_CATALOG } from '../../content/shopCatalog';
-import { RabbitSvg, type RabbitMood } from '../../pet/RabbitSvg';
+import { characterOf } from '../../characters';
+import { Avatar } from '../../characters/Avatar';
+import type { CharacterMood } from '../../characters/types';
 import { Art, type ArtName } from '../../ui/Art';
 import { Bar, Coin } from '../../ui/widgets';
 import { Icon } from '../../ui/Icon';
-import { momentLines, RABBIT_LINES } from '../../content/rabbitTalk';
 import { playSound } from '../../audio/soundEngine';
 import { Scene } from './Scene';
 
 interface RoomViewProps {
   state: GameState;
-  mood: RabbitMood;
+  mood: CharacterMood;
   toast: string | null;
   /** Food that is flying to the rabbit right now. */
   feeding: ArtName | null;
-  onReact: (mood: RabbitMood, message: string, sound?: SoundKind) => void;
+  onReact: (mood: CharacterMood, message: string, sound?: SoundKind) => void;
   onOpenFood: () => void;
   onPlay: (mode: ActivityMode) => void;
   onAdventure: () => void;
@@ -50,13 +51,14 @@ export function rabbitScale(level: number): number {
 
 export function RoomView(props: RoomViewProps) {
   const { state, mood, toast } = props;
+  const character = characterOf(state);
   const [hearts, setHearts] = useState<{ id: number; x: number }[]>([]);
   const [playingToy, setPlayingToy] = useState<string | null>(null);
   // Shuffled once per visit, so nothing repeats before everything was said.
   // Every other visit opens with something about this very moment.
   const [lines] = useState(() => {
-    const now = shuffleArray(momentLines(state, new Date().getHours()));
-    const rest = shuffleArray([...now.slice(1), ...RABBIT_LINES]);
+    const now = shuffleArray(character.momentLines(state, new Date().getHours()));
+    const rest = shuffleArray([...now.slice(1), ...character.lines]);
     return now[0] && Math.random() < 0.5 ? [now[0], ...rest] : [...rest, ...now.slice(0, 1)];
   });
   const [line, setLine] = useState(0);
@@ -89,7 +91,7 @@ export function RoomView(props: RoomViewProps) {
           <button type="button" className="hud-level" onClick={props.onOpenGrowth} aria-label="מפת הגדילה">
             <span className="level-badge">{stage.level}</span>
             <span className="hud-level-body">
-              <span className="hud-stage-title">{stage.title}</span>
+              <span className="hud-stage-title">{character.stageTitles[stage.level - 1]}</span>
               <Bar value={progress} label="התקדמות לשלב הבא" />
             </span>
             <span className="hud-next" aria-hidden="true"><Art name={next ? 'carrot' : 'crown'} /></span>
@@ -144,9 +146,8 @@ export function RoomView(props: RoomViewProps) {
         )}
 
         <div className="room-rabbit" style={{ '--grow': rabbitScale(stage.level) } as React.CSSProperties}>
-          <RabbitSvg
-            appearance={state.appearance}
-            equipped={state.equipped}
+          <Avatar
+            state={state}
             level={stage.level}
             mood={mood}
             onPet={pet}
@@ -186,7 +187,7 @@ export function RoomView(props: RoomViewProps) {
           {foodCount > 0 && <span>{foodCount}</span>}
         </button>
 
-        <button type="button" className="name-tag" onClick={props.onOpenName} aria-label="שינוי שם הארנב">
+        <button type="button" className="name-tag" onClick={props.onOpenName} aria-label={`שינוי שם ${character.words.plain}`}>
           {state.pet.name}
           <Icon name="pencil" size={18} />
         </button>

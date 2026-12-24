@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react';
 import type { GameState } from '../../domain/types';
 import { computeLevel, GROWTH_STAGES } from '../../domain/progression';
-import { RabbitSvg } from '../../pet/RabbitSvg';
+import { characterOf } from '../../characters';
+import { Avatar } from '../../characters/Avatar';
 import { Art } from '../../ui/Art';
 import { NikudBar } from '../../ui/NikudBar';
 import { Bar, Sheet } from '../../ui/widgets';
 import { SHOP_CATALOG, type ShopItem } from '../../content/shopCatalog';
 import { rabbitScale } from './RoomView';
 
-const NAMES = ['קְפִיצִי', 'שֶׁלֶג', 'פִּסְטוּק', 'בָּרָק', 'שׁוֹקוֹ', 'כּוֹכָב', 'פּוּפִי', 'בֶּלָּה'];
 const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 
 interface NameSheetProps {
@@ -21,8 +21,9 @@ export function NameSheet({ state, onSave, onClose }: NameSheetProps) {
   const [name, setName] = useState(state.pet.nameChosen ? state.pet.name : '');
   const inputRef = useRef<HTMLInputElement>(null);
   const clean = name.trim();
+  const { words, suggestedNames } = characterOf(state);
   return (
-    <Sheet title="אֵיךְ קוֹרְאִים לָאַרְנָב?" onClose={onClose}>
+    <Sheet title={words.askName} onClose={onClose}>
       <form
         className="name-form"
         onSubmit={(e) => {
@@ -31,7 +32,7 @@ export function NameSheet({ state, onSave, onClose }: NameSheetProps) {
         }}
       >
         <div className="name-rabbit">
-          <RabbitSvg appearance={state.appearance} equipped={state.equipped} level={state.pet.level} mood="idle" />
+          <Avatar state={state} mood="idle" />
         </div>
         <input
           ref={inputRef}
@@ -39,12 +40,12 @@ export function NameSheet({ state, onSave, onClose }: NameSheetProps) {
           value={name}
           maxLength={32}
           onChange={(e) => setName(e.target.value)}
-          placeholder="שֵׁם הָאַרְנָב"
-          aria-label="שם הארנב"
+          placeholder={words.namePlaceholder}
+          aria-label={`שם ${words.plain}`}
         />
         <NikudBar inputRef={inputRef} value={name} onChange={setName} />
         <div className="chips">
-          {NAMES.map((n) => (
+          {suggestedNames.map((n) => (
             <button key={n} type="button" className={`chip ${n === name ? 'active' : ''}`} onClick={() => setName(n)}>
               {n}
             </button>
@@ -64,6 +65,7 @@ function localDay(date: Date): string {
 
 export function GrowthSheet({ state, onClose }: { state: GameState; onClose: () => void }) {
   const current = computeLevel(state.pet.xp);
+  const { words, stageTitles } = characterOf(state);
   const week = Array.from({ length: 7 }, (_, i) => {
     const date = new Date();
     date.setDate(date.getDate() - (6 - i));
@@ -89,7 +91,7 @@ export function GrowthSheet({ state, onClose }: { state: GameState; onClose: () 
         ))}
       </div>
 
-      <h3>כָּכָה הָאַרְנָב גָּדֵל</h3>
+      <h3>{words.howItGrows}</h3>
       <ol className="growth-path">
         {GROWTH_STAGES.map((stage, i) => {
           const reached = stage.level <= current.level;
@@ -97,10 +99,10 @@ export function GrowthSheet({ state, onClose }: { state: GameState; onClose: () 
           return (
             <li key={stage.level} className={`${reached ? 'reached' : ''} ${stage.level === current.level ? 'current' : ''}`}>
               <div className="growth-pic" style={{ transform: `scale(${rabbitScale(stage.level)})` }}>
-                <RabbitSvg appearance={state.appearance} equipped={state.equipped} level={stage.level} mood="idle" />
+                <Avatar state={state} level={stage.level} mood="idle" />
               </div>
               <div className="growth-text">
-                <strong>{stage.title}</strong>
+                <strong>{stageTitles[i]}</strong>
                 {stage.level === current.level && next && (
                   <Bar value={(state.pet.xp - stage.minXp) / (next.minXp - stage.minXp)} label="התקדמות לשלב הבא" />
                 )}

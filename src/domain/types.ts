@@ -99,6 +99,8 @@ export interface ParentSettings {
   reviewedQuestionIds: string[];
   /** When true, only parent-reviewed questions are shown to the child. */
   reviewedOnly: boolean;
+  /** Whether finished questions may return once nothing new is left. */
+  allowRepeats: boolean;
 }
 
 export interface ClickEvent {
@@ -140,8 +142,14 @@ export interface ReviewScheduleItem {
   intervalDays: number;
 }
 
+export interface DoneRecord {
+  times: number;
+  lastAt: string;
+}
+
 export interface ProgressState {
-  shuffleBags: Record<Difficulty, string[]>;
+  /** Everything the child has finished, by content id. Decides what is new. */
+  done: Record<string, DoneRecord>;
   dailyMission: DailyMission;
   streak: number;
   reviewQueue: ReviewScheduleItem[];
@@ -161,11 +169,19 @@ export interface AttemptRecord {
   suspectedGuess: boolean;
 }
 
-export interface GameState {
-  schemaVersion: number;
+/** The part of the save that belongs to one companion. */
+export interface CharacterSave {
   pet: PetState;
   appearance: PetAppearance;
   equipped: EquippedItems;
+}
+
+export interface GameState extends CharacterSave {
+  schemaVersion: number;
+  /** Id of the companion whose `pet`, `appearance` and `equipped` are below. */
+  activeCharacter: string;
+  /** The other companions, waiting to return. */
+  parkedCharacters: Record<string, CharacterSave>;
   inventory: InventoryState;
   wallet: WalletState;
   settings: ParentSettings;

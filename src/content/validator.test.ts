@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { checkHebrewNikud, validateContentItems } from './validator';
 import { ALL_CONTENT_ITEMS, getContent } from './index';
 import { ALL_RABBIT_TEXTS } from './rabbitTalk';
+import { ALL_ADVENTURES, endingKeys } from './adventures';
+import releasedIds from './releasedIds.json';
+import { CHARACTERS } from '../characters';
+import { createDefaultGameState } from '../domain/defaults';
+import { GROWTH_STAGES, markDone, selectNextItem } from '../domain/progression';
 import { STICKERS } from './stickers';
 import { SYLLABLES } from './syllables';
 import type { ContentItem } from '../domain/types';
@@ -69,5 +74,37 @@ describe('content validator', () => {
     const issues = validateContentItems([sample, sample]);
     expect(issues.some((i) => i.message.includes('מזהה כפול'))).toBe(true);
     expect(issues.some((i) => i.message.includes('תשובות נכונות'))).toBe(true);
+  });
+
+  // Saves remember finished questions by id. A renamed id would come back as new.
+  // New ids are added to releasedIds.json; existing ones are never renamed.
+  it('keeps every released id, and lists every new one', () => {
+    const ids = [...ALL_CONTENT_ITEMS.map((i) => i.id), ...ALL_ADVENTURES.flatMap(endingKeys)];
+    expect(releasedIds.filter((id) => !ids.includes(id)), 'renamed or removed').toEqual([]);
+    expect(ids.filter((id) => !releasedIds.includes(id)), 'missing from releasedIds.json').toEqual([]);
+  });
+
+  it('has no question that appears twice under different ids', () => {
+    const keys = ALL_CONTENT_ITEMS.map((i) => [i.text, i.question, ...i.options.map((o) => o.text).sort()].join('|'));
+    expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([]);
+  });
+
+  it('gives every character a title for each stage, with valid nikud', () => {
+    for (const c of CHARACTERS) {
+      expect(c.stageTitles).toHaveLength(GROWTH_STAGES.length);
+      const { plain: _plain, ...words } = c.words;
+      expect([...c.stageTitles, ...c.suggestedNames, ...Object.values(words)].flatMap(checkHebrewNikud)).toEqual([]);
+    }
+  });
+
+  it('serves the whole library once, without a single repeat', () => {
+    const state = createDefaultGameState();
+    const seen: string[] = [];
+    for (let next = selectNextItem(ALL_CONTENT_ITEMS, state, 'mixed'); next; next = selectNextItem(ALL_CONTENT_ITEMS, state, 'mixed')) {
+      seen.push(next.id);
+      state.progress.done = markDone(state.progress.done, next.id, '');
+    }
+    expect(new Set(seen).size).toBe(seen.length);
+    expect(seen).toHaveLength(ALL_CONTENT_ITEMS.length);
   });
 });

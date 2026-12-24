@@ -1,3 +1,4 @@
+import { ACTIVITIES } from '../domain/activities';
 import type { ContentItem } from '../domain/types';
 
 export interface ValidationIssue {
@@ -128,7 +129,7 @@ export function validateContentItems(items: ContentItem[]): ValidationIssue[] {
     }
 
     const correctCount = item.options.filter((o) => o.isCorrect).length;
-    const expected = item.type === 'match_pairs' ? item.options.length : (item.sequence?.length ?? 1);
+    const expected = ACTIVITIES[item.type].correctCount(item);
     if (correctCount !== expected) {
       issues.push({
         itemId: item.id,

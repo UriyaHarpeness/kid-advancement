@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ActivityMode, ContentItem, GameState } from './domain/types';
 import { createDefaultGameState } from './domain/defaults';
 import { recordTransaction } from './domain/wallet';
-import { computeLevel, selectNextItem, updateReviewQueue } from './domain/progression';
+import { computeLevel, markDone, selectNextItem, updateReviewQueue } from './domain/progression';
 import { loadActiveSession, loadGameState, saveActiveSession, saveGameState } from './storage/storage';
 import { getContent, getStoryGroups } from './content';
 import { getAdventures } from './content/adventures';
 import { awardStickers, STICKERS } from './content/stickers';
 import type { ShopItem } from './content/shopCatalog';
-import type { RabbitMood } from './pet/RabbitSvg';
+import type { CharacterMood } from './characters/types';
+import { characterOf } from './characters';
 import { ReadingSessionView, type CompletedItem } from './features/reading/ReadingSessionView';
 import { AdventureView, ENDING_COINS } from './features/adventure/AdventureView';
 import { RoomView } from './features/room/RoomView';
@@ -19,7 +20,7 @@ import { ShopView } from './features/shop/ShopView';
 import { StickersView } from './features/stickers/StickersView';
 import { ParentGate } from './features/parent/ParentGate';
 import { ParentDashboard } from './features/parent/ParentDashboard';
-import { RabbitSvg } from './pet/RabbitSvg';
+import { Avatar } from './characters/Avatar';
 import { Icon, type IconName } from './ui/Icon';
 import { Coin, Sheet } from './ui/widgets';
 import { Art, type ArtName } from './ui/Art';
@@ -59,7 +60,7 @@ function applyCompletedItem(prev: GameState, result: CompletedItem, items: Conte
   const { attempt } = result;
   const xp = prev.pet.xp + result.xp;
   const attempts = [...prev.attempts, attempt];
-  const answered = new Set(attempts.map((a) => a.questionId));
+  const done = markDone(prev.progress.done, attempt.questionId, attempt.ts);
   const streak = prev.progress.streak + 1;
   const daily =
     prev.progress.dailyMission.date === today()
@@ -68,7 +69,7 @@ function applyCompletedItem(prev: GameState, result: CompletedItem, items: Conte
 
   let { unlockedStoryIds } = prev.inventory;
   const story = getStoryGroups(items).find((s) => s.id === result.storyGroupId);
-  if (story?.parts.every((p) => answered.has(p.id))) {
+  if (story?.parts.every((p) => done[p.id])) {
     unlockedStoryIds = withItem(unlockedStoryIds, story.id);
   }
 
@@ -90,6 +91,7 @@ function applyCompletedItem(prev: GameState, result: CompletedItem, items: Conte
     inventory: { ...prev.inventory, unlockedStoryIds },
     progress: {
       ...prev.progress,
+      done,
       dailyMission: { ...daily, completed: daily.completed + 1 },
       streak,
       reviewQueue: updateReviewQueue(prev.progress.reviewQueue, attempt.skill, attempt.firstTryCorrect),
@@ -181,7 +183,7 @@ export function App() {
   const [sheet, setSheet] = useState<'name' | 'growth' | 'food' | null>(null);
   const [feeding, setFeeding] = useState<ArtName | null>(null);
   const [levelUp, setLevelUp] = useState(false);
-  const [mood, setMood] = useState<RabbitMood>('idle');
+  const [mood, setMood] = useState<CharacterMood>('idle');
   const [toast, setToast] = useState<string | null>(null);
   const moodTimer = useRef<number | undefined>(undefined);
   const feedTimer = useRef<number | undefined>(undefined);
@@ -235,7 +237,7 @@ export function App() {
 
   const sound = (kind: Parameters<typeof playSound>[0]) => playSound(kind, stateRef.current.settings.soundEnabled);
 
-  function react(nextMood: RabbitMood, message: string, kind?: SoundKind) {
+  function react(nextMood: CharacterMood, message: string, kind?: SoundKind) {
     sound(kind ?? (nextMood === 'sneeze' ? 'sneeze' : nextMood === 'eating' ? 'eat' : 'click'));
     setMood(nextMood);
     setToast(message);
@@ -250,7 +252,7 @@ export function App() {
     const item = selectNextItem(allItems, stateRef.current, mode, storyId);
     if (!item) {
       setScreen('room');
-      react('idle', 'אֵין כָּאן מְשִׂימוֹת כָּרֶגַע');
+      react('idle', 'אֵין כָּאן מְשִׂימוֹת חֲדָשׁוֹת כָּרֶגַע');
       return;
     }
     saveActiveSession(null);
@@ -277,6 +279,8 @@ export function App() {
     const index = round.index + 1;
     const item = index < round.target ? selectNextItem(allItems, stateRef.current, round.mode, round.storyId) : null;
     if (!item) {
+      // Fewer than planned, when nothing new is left.
+      setRound({ ...round, target: index });
       setScreen('round_done');
       sound(levelUp ? 'levelUp' : 'success');
       return;
@@ -328,6 +332,7 @@ export function App() {
 
   const isTab = TABS.some((t) => t.id === screen);
   const stage = computeLevel(state.pet.xp);
+  const character = characterOf(state);
 
   return (
     <main className={`app ${isTab ? 'with-tabs' : ''}`}>
@@ -396,10 +401,10 @@ export function App() {
           <div className="round-end">
             <div className="done-rays" aria-hidden="true" />
             <Confetti />
-            <h1>{levelUp ? 'הָאַרְנָב גָּדַל!' : 'סִיַּמְתָּ סֶבֶב!'}</h1>
-            {levelUp && <p className="done-stage">{stage.title}</p>}
+            <h1>{levelUp ? character.words.grew : 'סִיַּמְתָּ סֶבֶב!'}</h1>
+            {levelUp && <p className="done-stage">{character.stageTitles[stage.level - 1]}</p>}
             <div className="done-rabbit">
-              <RabbitSvg appearance={state.appearance} equipped={state.equipped} level={stage.level} mood="happy" />
+              <Avatar state={state} level={stage.level} mood="happy" />
             </div>
             <div className="done-carrots" role="img" aria-label={`${round.target} משימות הושלמו`}>
               {Array.from({ length: round.target }, (_, i) => <Art key={i} name="carrot" />)}
@@ -450,6 +455,13 @@ export function App() {
             onImportState={(next) => {
               saveActiveSession(null);
               update(() => next);
+              setScreen('room');
+            }}
+            onReset={() => {
+              saveActiveSession(null);
+              setRound(null);
+              setLevelUp(false);
+              update((prev) => ({ ...createDefaultGameState(), settings: prev.settings }));
               setScreen('room');
             }}
             onClose={() => setScreen('room')}
