@@ -13,13 +13,15 @@ import {
   detectSuspectedGuess,
   shuffleArray,
 } from '../../domain/progression';
+import { ACTIVITIES } from '../../domain/activities';
 import { formatPetText } from '../../content';
 import { loadActiveSession, saveActiveSession } from '../../storage/storage';
-import { RabbitSvg } from '../../pet/RabbitSvg';
+import { Avatar } from '../../characters/Avatar';
 import { playSound } from '../../audio/soundEngine';
 import { Coin } from '../../ui/widgets';
 import { Icon } from '../../ui/Icon';
 import { Art } from '../../ui/Art';
+import { BOARDS, type BoardProps } from './boards';
 import { HelpText, WordSheet } from './WordHelp';
 
 export interface CompletedItem {
@@ -49,7 +51,7 @@ function shuffleOptions(item: ContentItem): string[] {
   const ids = item.options.map((o) => o.id);
   const shuffled = shuffleArray(ids);
   const isSolved = shuffled.every((id, i) => id === ids[i]);
-  return isSolved && (item.type === 'match_pairs' || item.type === 'order_words') ? shuffled.reverse() : shuffled;
+  return isSolved && ACTIVITIES[item.type].hideSolvedOrder ? shuffled.reverse() : shuffled;
 }
 
 export function ReadingSessionView(props: ReadingSessionViewProps) {
@@ -78,7 +80,6 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
   });
   const [reward, setReward] = useState<{ coins: number; stars: number } | null>(null);
   const [openWord, setOpenWord] = useState<string | null>(null);
-  const [picked, setPicked] = useState<{ id: string; side: 'word' | 'picture' } | null>(null);
   const solved = reward !== null;
   const solvedRef = useRef(false);
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -127,9 +128,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
   const stepsDone = session.stepsDone ?? [];
   const wrongCount = session.wrongClicks.length;
   const hint = wrongCount >= 2 && !solved && item.hintSentence ? fill(item.hintSentence) : null;
-  const isPictureTask = item.type === 'read_and_do';
-  const isMatch = item.type === 'match_pairs';
-  const isOrder = item.type === 'order_words';
+  const { Board, Above, retry } = BOARDS[item.type];
   const cluesShown = solved ? Infinity : (session.cluesShown ?? 1);
 
   function clickEvent(optionId: string, isCorrect: boolean): ClickEvent {
@@ -141,29 +140,8 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
     };
   }
 
-  function handlePair(id: string, side: 'word' | 'picture') {
-    if (!session.delayCompleted || solvedRef.current || stepsDone.includes(id)) return;
-    if (!picked || picked.side === side) {
-      playSound('click', settings.soundEnabled);
-      setPicked({ id, side });
-      return;
-    }
-    setPicked(null);
-    const isCorrect = picked.id === id;
-    answer(id, isCorrect, isCorrect && stepsDone.length + 1 === item.options.length);
-  }
-
-  function handleOption(optionId: string) {
-    if (!session.delayCompleted || solvedRef.current || stepsDone.includes(optionId)) return;
-    const isCorrect = item.sequence
-      ? item.sequence[stepsDone.length] === optionId
-      : item.options.some((o) => o.id === optionId && o.isCorrect);
-    if (!item.sequence && session.wrongClicks.includes(optionId)) return;
-
-    answer(optionId, isCorrect, !item.sequence || stepsDone.length + 1 === item.sequence.length);
-  }
-
   function answer(optionId: string, isCorrect: boolean, isLast: boolean) {
+    if (!session.delayCompleted || solvedRef.current || stepsDone.includes(optionId)) return;
     const clickSequence = [...session.clickSequence, clickEvent(optionId, isCorrect)];
 
     if (!isCorrect) {
@@ -243,6 +221,19 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
     ? Math.min(100, (session.activeElapsedMs / session.delayDurationMs) * 100)
     : 100;
 
+  const board: BoardProps = {
+    item,
+    options,
+    ready: session.delayCompleted,
+    solved,
+    stepsDone,
+    wrongClicks: session.wrongClicks,
+    textStyle,
+    fill,
+    onAnswer: answer,
+    onTouch: () => playSound('click', settings.soundEnabled),
+  };
+
   return (
     <div className="reading">
       <header className="reading-head">
@@ -286,10 +277,8 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
             )}
           </div>
           <div className={`reader-rabbit ${solved ? 'jump' : ''}`}>
-            <RabbitSvg
-              appearance={state.appearance}
-              equipped={state.equipped}
-              level={state.pet.level}
+            <Avatar
+              state={state}
               mood={solved ? 'happy' : 'reading'}
             />
           </div>
@@ -300,26 +289,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
             {fill(item.question)}
           </h2>
 
-          {isOrder && (
-            <p className="sentence" style={textStyle} aria-live="polite">
-              <span>{item.starter}</span>
-              {item.sequence?.map((id, i) => (
-                <span key={id} className={i < stepsDone.length ? 'placed' : 'gap'}>
-                  {i < stepsDone.length ? item.options.find((o) => o.id === id)?.text : ''}
-                </span>
-              ))}
-            </p>
-          )}
-
-          {item.sequence && !isOrder && (
-            <div className="steps" role="img" aria-label={`בוצעו ${stepsDone.length} מתוך ${item.sequence.length} צעדים`}>
-              {item.sequence.map((_, i) => (
-                <span key={i} className={i < stepsDone.length ? 'filled' : ''}>
-                  {i < stepsDone.length ? <Art name={item.options.find((o) => o.id === stepsDone[i])!.picture!} /> : i + 1}
-                </span>
-              ))}
-            </div>
-          )}
+          {Above && <Above {...board} />}
 
           <div className="status-line" aria-live="polite">
             {!session.delayCompleted ? (
@@ -331,8 +301,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
               </div>
             ) : wrongCount > 0 && !solved ? (
               <span className="retry">
-                {isOrder ? 'כִּמְעַט! אֵיזוֹ מִלָּה מַתְאִימָה עַכְשָׁו?'
-                  : isMatch ? 'כִּמְעַט! אוּלַי תְּמוּנָה אַחֶרֶת?'
+                {retry ? retry
                   : item.clues ? 'כִּמְעַט! הָרְמָזִים יַעַזְרוּ'
                   : hint
                   ? isMale ? 'הִסְתַּכֵּל בַּחֵלֶק הַמֻּדְגָּשׁ' : 'הִסְתַּכְּלִי בַּחֵלֶק הַמֻּדְגָּשׁ'
@@ -341,51 +310,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
             ) : null}
           </div>
 
-          {isMatch ? (
-            <div className="match">
-              {(['word', 'picture'] as const).map((side) => (
-                <div key={side} className={`match-${side}s`}>
-                  {(side === 'word' ? item.options : options).map((opt, i) => {
-                    const done = stepsDone.includes(opt.id);
-                    const isPicked = picked?.side === side && picked.id === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        className={`option-btn ${done ? `right pair-${stepsDone.indexOf(opt.id)}` : ''} ${isPicked ? 'picked' : ''}`}
-                        disabled={!session.delayCompleted || done}
-                        aria-pressed={isPicked}
-                        aria-label={side === 'picture' ? `תמונה ${i + 1}` : undefined}
-                        data-option={opt.id}
-                        onClick={() => handlePair(opt.id, side)}
-                      >
-                        {side === 'word' ? opt.text : <Art name={opt.picture!} />}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          ) : (
-          <div className={isPictureTask ? 'options pictures' : isOrder ? 'options words' : 'options'}>
-            {options.map((opt) => {
-              const done = stepsDone.includes(opt.id) || (solved && !item.sequence && opt.isCorrect);
-              const wrong = !item.sequence && session.wrongClicks.includes(opt.id);
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={`option-btn ${done ? 'right' : ''} ${wrong ? 'wrong' : ''} ${isOrder && !solved && wrongCount >= 2 && item.sequence?.[stepsDone.length] === opt.id ? 'nudge' : ''}`}
-                  disabled={!session.delayCompleted || done || wrong || solved}
-                  onClick={() => handleOption(opt.id)}
-                  aria-label={isPictureTask ? opt.text : undefined}
-                >
-                  {isPictureTask && opt.picture ? <Art name={opt.picture} /> : fill(opt.text)}
-                </button>
-              );
-            })}
-          </div>
-          )}
+          <Board {...board} />
         </section>
       </div>
 

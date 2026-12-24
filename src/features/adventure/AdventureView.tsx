@@ -3,7 +3,8 @@ import type { GameState } from '../../domain/types';
 import { computeReadingDelayMs } from '../../domain/progression';
 import { formatPetText } from '../../content';
 import { endingKey, endingKeys, type Adventure } from '../../content/adventures';
-import { RabbitSvg } from '../../pet/RabbitSvg';
+import { characterOf } from '../../characters';
+import { Avatar } from '../../characters/Avatar';
 import { Art } from '../../ui/Art';
 import { Confetti } from '../../ui/Confetti';
 import { Icon } from '../../ui/Icon';
@@ -105,7 +106,7 @@ export function AdventureView({ state, adventures, onEnding, onStep, onExit }: A
           </div>
           <div className="adventure-stage">
             <Scene id={open.scene} />
-            <RabbitSvg appearance={state.appearance} equipped={state.equipped} level={state.pet.level} mood={page.ending ? 'happy' : 'idle'} />
+            <Avatar state={state} mood={page.ending ? 'happy' : 'idle'} />
             <Art name={page.ending?.art ?? open.cover} className="stage-prop" />
           </div>
         </section>
@@ -117,7 +118,7 @@ export function AdventureView({ state, adventures, onEnding, onStep, onExit }: A
               <span>{result?.isNew ? 'סוֹף חָדָשׁ!' : 'סוֹף מֻכָּר'}<strong>{page.ending.title}</strong></span>
               {result?.isNew && <span className="reward-coins">+<Coin amount={ENDING_COINS} /></span>}
             </div>
-            {result?.grew && <p className="done-stage">הָאַרְנָב גָּדַל!</p>}
+            {result?.grew && <p className="done-stage">{characterOf(state).words.grew}</p>}
             <button type="button" className="big-btn" onClick={() => begin(open)}>דֶּרֶךְ אַחֶרֶת</button>
             <button type="button" className="soft-btn" onClick={() => setOpen(null)}>לְכָל הַהַרְפַּתְקָאוֹת</button>
           </section>

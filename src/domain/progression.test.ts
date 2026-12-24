@@ -4,6 +4,7 @@ import {
   computeLevel,
   computeReadingDelayMs,
   detectSuspectedGuess,
+  markDone,
   selectNextItem,
   updateReviewQueue,
 } from './progression';
@@ -83,19 +84,40 @@ describe('progression', () => {
     for (let i = 0; i < 4; i++) {
       const next = selectNextItem(items, state, 'story')!;
       order.push(next.id);
-      state.attempts.push({ questionId: next.id, skill: 'story' } as AttemptRecord);
+      state.progress.done = markDone(state.progress.done, next.id, '');
     }
     expect(order).toEqual(['b1', 'b2', 'a1', 'a2']);
   });
 
-  it('shows every item once before repeating any', () => {
+  it('never repeats a finished item, unless the parent allows it', () => {
+    const seen: string[] = [];
     const items = ['1', '2', '3', '4'].map((id) => ({ ...sampleItem, id }));
     const state = createDefaultGameState();
     for (let i = 0; i < 4; i++) {
       const next = selectNextItem(items, state, 'reading_mcq')!;
-      state.attempts.push({ questionId: next.id, skill: 'detail', difficulty: 'easy' } as AttemptRecord);
+      seen.push(next.id);
+      state.progress.done = markDone(state.progress.done, next.id, '');
     }
-    expect(new Set(state.attempts.map((a) => a.questionId)).size).toBe(4);
+    expect(new Set(seen).size).toBe(4);
+    // Nothing new is left, and only the parent can allow another lap.
+    expect(selectNextItem(items, state, 'reading_mcq')).toBeNull();
+    expect(selectNextItem(items, state, 'mixed')).toBeNull();
+    state.settings.allowRepeats = true;
+    expect(selectNextItem(items, state, 'reading_mcq')).not.toBeNull();
+  });
+
+  it('moves to the nearest difficulty instead of repeating', () => {
+    const items = (['easy', 'medium', 'hard'] as const).map((difficulty) => ({ ...sampleItem, id: difficulty, difficulty }));
+    const state = createDefaultGameState();
+    state.settings.difficulty = 'hard';
+    state.settings.allowRepeats = true;
+    const order: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const next = selectNextItem(items, state)!;
+      order.push(next.id);
+      state.progress.done = markDone(state.progress.done, next.id, '');
+    }
+    expect(order).toEqual(['hard', 'medium', 'easy']);
   });
 
   it('schedules spaced repetition intervals (1d -> 3d -> 7d -> cleared)', () => {

@@ -5,6 +5,9 @@ import type {
   ParentSettings,
   ReadingSkill,
 } from '../../domain/types';
+import { characterOf } from '../../characters';
+import { modeOf } from '../../domain/activities';
+import { getAllowedItems } from '../../domain/progression';
 import { InstallCard } from './InstallCard';
 import { SettingsPanel } from './SettingsPanel';
 import { formatPetText } from '../../content';
@@ -40,6 +43,13 @@ const SKILL_LABELS: Record<ReadingSkill, string> = {
   matching: 'התאמת מילים לתמונות',
   word_order: 'סידור משפט',
 };
+
+const MODE_LABELS = [
+  ['reading_mcq', 'קריאה ושאלה'],
+  ['word_games', 'משחקי מילים'],
+  ['read_and_do', 'קרא ועשה'],
+  ['story', 'פרקים בסיפורים'],
+] as const;
 
 const DIFFICULTY_LABELS = { easy: 'קל', medium: 'בינוני', hard: 'מאתגר' };
 
@@ -103,6 +113,14 @@ export function ParentDashboard({
       .filter((a) => (!onlyGuesses || a.suspectedGuess))
       .filter((a) => skillFilter === 'all' || a.skill === skillFilter);
   }, [state.attempts, onlyErrors, onlyGuesses, skillFilter]);
+
+  const supply = useMemo(() => {
+    const allowed = getAllowedItems(allItems, state.settings);
+    return MODE_LABELS.map(([mode, label]) => {
+      const items = allowed.filter((i) => modeOf(i) === mode);
+      return { label, total: items.length, left: items.filter((i) => !state.progress.done[i.id]).length };
+    });
+  }, [allItems, state.settings, state.progress.done]);
 
   function patchSettings(partial: Partial<ParentSettings>) {
     onUpdateSettings({ ...state.settings, ...partial });
@@ -210,6 +228,18 @@ export function ParentDashboard({
             <div className="kpi"><strong>{kpis.avgSec} שנ׳</strong>זמן ממוצע לשאלה</div>
             <div className="kpi"><strong>{kpis.guesses}</strong>חשד לניחוש</div>
           </div>
+          <section className="panel">
+            <h2>כמה חדש נשאר</h2>
+            {supply.map((s) => (
+              <div key={s.label} className="skill">
+                <span className="set-split">
+                  {s.label}
+                  <span className="muted-text">{s.left} חדשות מתוך {s.total}</span>
+                </span>
+                <Bar value={s.total ? s.left / s.total : 0} label={s.label} />
+              </div>
+            ))}
+          </section>
           <InstallCard />
           <section className="panel">
             <h2>הצלחה ראשונה לפי מיומנות</h2>
@@ -292,7 +322,7 @@ export function ParentDashboard({
       )}
 
       {tab === 'settings' && (
-        <SettingsPanel onBackup={downloadBackup} onReset={onReset} settings={state.settings} petName={state.pet.name} onChange={patchSettings} onRename={onRename} />
+        <SettingsPanel petKind={characterOf(state).words.plain} onBackup={downloadBackup} onReset={onReset} settings={state.settings} petName={state.pet.name} onChange={patchSettings} onRename={onRename} />
       )}
 
       {tab === 'questions' && (
