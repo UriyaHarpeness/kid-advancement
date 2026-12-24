@@ -186,4 +186,37 @@ describe('word games and the rabbit at home', () => {
     }
     expect(screen.getByRole('button', { name: 'עוֹד סֶבֶב' })).toBeInTheDocument();
   });
+
+  it('resets the game after a confirmation, and keeps the parent settings', async () => {
+    const state = createDefaultGameState();
+    state.settings.soundEnabled = false;
+    state.settings.fontScale = 1.2;
+    state.settings.reviewedQuestionIds = ['g_who_bat'];
+    state.pet = { ...state.pet, name: 'בֹּדֶק', xp: 95, nameChosen: true };
+    state.wallet.ledger = [{ id: 't', ts: state.pet.lastPlayedAt, amount: 75, reason: 'test' }];
+    state.inventory.foundEndings = ['adv_cave/water'];
+    await saveGameState(state);
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'אזור הורים' }));
+    const [a, b] = document.querySelector('.gate-sum')!.textContent!.split('×').map(Number);
+    fireEvent.change(document.querySelector('#gate-input')!, { target: { value: String(a! * b!) } });
+    fireEvent.click(screen.getByRole('button', { name: 'כניסה' }));
+    fireEvent.click(screen.getByRole('button', { name: 'הגדרות' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'איפוס' }));
+    fireEvent.click(screen.getByRole('button', { name: 'ביטול' }));
+    expect((await loadGameState()).state.pet.xp).toBe(95);
+
+    fireEvent.click(screen.getByRole('button', { name: 'איפוס' }));
+    fireEvent.click(screen.getByRole('button', { name: 'כן, לאפס' }));
+    // The child is asked to name the new rabbit.
+    expect(await screen.findByLabelText('שם הארנב')).toBeInTheDocument();
+    await waitFor(async () => {
+      const { state: next } = await loadGameState();
+      expect(next.pet).toMatchObject({ xp: 0, nameChosen: false });
+      expect(next.wallet.balance).toBe(0);
+      expect(next.inventory.foundEndings).toEqual([]);
+      expect(next.settings).toMatchObject({ fontScale: 1.2, reviewedQuestionIds: ['g_who_bat'] });
+    });
+  });
 });

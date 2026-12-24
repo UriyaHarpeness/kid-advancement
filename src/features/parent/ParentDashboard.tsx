@@ -24,6 +24,7 @@ interface ParentDashboardProps {
   onUpdateSettings: (settings: ParentSettings) => void;
   onRename: (name: string) => void;
   onImportState: (nextState: GameState) => void;
+  onReset: () => void;
   onClose: () => void;
 }
 
@@ -49,6 +50,7 @@ export function ParentDashboard({
   onUpdateSettings,
   onRename,
   onImportState,
+  onReset,
   onClose,
 }: ParentDashboardProps) {
   const fill = (text: string) => formatPetText(text, state.pet.name);
@@ -290,7 +292,7 @@ export function ParentDashboard({
       )}
 
       {tab === 'settings' && (
-        <SettingsPanel settings={state.settings} petName={state.pet.name} onChange={patchSettings} onRename={onRename} />
+        <SettingsPanel onBackup={downloadBackup} onReset={onReset} settings={state.settings} petName={state.pet.name} onChange={patchSettings} onRename={onRename} />
       )}
 
       {tab === 'questions' && (
