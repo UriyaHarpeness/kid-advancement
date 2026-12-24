@@ -90,15 +90,20 @@ function MatchBoard({ item, options, ready, stepsDone, onAnswer, onTouch }: Boar
 }
 
 function SentenceSoFar({ item, stepsDone, textStyle }: BoardProps) {
+  const words = (item.sequence ?? []).map((id) => item.options.find((o) => o.id === id)?.text);
   return (
-    <p className="sentence" style={textStyle} aria-live="polite">
-      <span>{item.starter}</span>
-      {item.sequence?.map((id, i) => (
-        <span key={id} className={i < stepsDone.length ? 'placed' : 'gap'}>
-          {i < stepsDone.length ? item.options.find((o) => o.id === id)?.text : ''}
-        </span>
-      ))}
-    </p>
+    <div className="sentence-box" style={textStyle}>
+      <p className="sentence" aria-live="polite">
+        <span>{item.starter}</span>
+        {words.map((word, i) => (
+          <span key={i} className={i < stepsDone.length ? 'placed' : 'gap'}>{i < stepsDone.length ? word : ''}</span>
+        ))}
+      </p>
+      {/* Keeps the height of the whole sentence, so the words below never move. */}
+      <p className="sentence sentence-room" aria-hidden="true">
+        {[item.starter, ...words].map((word, i) => <span key={i}>{word}</span>)}
+      </p>
+    </div>
   );
 }
 

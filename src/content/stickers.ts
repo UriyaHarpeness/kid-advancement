@@ -4,6 +4,7 @@ import type { ArtName } from '../ui/Art';
 
 export interface StickerDef {
   id: string;
+  /** Speaks about the child, so it may hold both genders, as `{male|female}`. */
   title: string;
   art: ArtName;
   description: string;
@@ -20,28 +21,28 @@ const words = (s: GameState) => knownWords(s.progress.words).length;
 const stories = (s: GameState) => s.inventory.unlockedStoryIds.length;
 
 export const STICKERS: StickerDef[] = [
-  { id: 'first_read', title: 'קוֹרֵא מַתְחִיל', art: 'star', description: 'מְשִׂימָה רִאשׁוֹנָה', goal: 1, count: all },
+  { id: 'first_read', title: '{קוֹרֵא מַתְחִיל|קוֹרֵאת מַתְחִילָה}', art: 'star', description: 'מְשִׂימָה רִאשׁוֹנָה', goal: 1, count: all },
   { id: 'streak_3', title: 'הַתְחָלָה טוֹבָה', art: 'fire', description: 'שָׁלוֹשׁ מְשִׂימוֹת', goal: 3, count: all },
-  { id: 'fashion_star', title: 'מְעַצֵּב אַרְנָבִים', art: 'palette', description: 'קְנִיַּת פְּרִיט בַּחֲנוּת', goal: 1, count: (s) => s.inventory.ownedItems.filter((i) => i !== 'sunny_garden').length },
-  { id: 'story_hero', title: 'אוֹהֵב סִפּוּרִים', art: 'book', description: 'סִפּוּר שָׁלֵם', goal: 1, count: stories },
+  { id: 'fashion_star', title: '{מְעַצֵּב|מְעַצֶּבֶת} אַרְנָבִים', art: 'palette', description: 'קְנִיַּת פְּרִיט בַּחֲנוּת', goal: 1, count: (s) => s.inventory.ownedItems.filter((i) => i !== 'sunny_garden').length },
+  { id: 'story_hero', title: '{אוֹהֵב|אוֹהֶבֶת} סִפּוּרִים', art: 'book', description: 'סִפּוּר שָׁלֵם', goal: 1, count: stories },
   { id: 'read_10', title: 'עֲשָׂרָה גְּזָרִים', art: 'carrot', description: 'עֶשֶׂר מְשִׂימוֹת', goal: 10, count: all },
-  { id: 'first_try_10', title: 'קוֹרֵא מְדֻיָּק', art: 'target', description: 'עֶשֶׂר הַצְלָחוֹת בַּנִּסָּיוֹן הָרִאשׁוֹן', goal: 10, count: attempts((a) => a.firstTryCorrect) },
-  { id: 'endings_3', title: 'הַרְפַּתְקָן', art: 'map', description: 'שְׁלוֹשָׁה סוֹפִים בְּהַרְפַּתְקָאוֹת', goal: 3, count: endings },
+  { id: 'first_try_10', title: '{קוֹרֵא מְדֻיָּק|קוֹרֵאת מְדֻיֶּקֶת}', art: 'target', description: 'עֶשֶׂר הַצְלָחוֹת בַּנִּסָּיוֹן הָרִאשׁוֹן', goal: 10, count: attempts((a) => a.firstTryCorrect) },
+  { id: 'endings_3', title: '{הַרְפַּתְקָן|הַרְפַּתְקָנִית}', art: 'map', description: 'שְׁלוֹשָׁה סוֹפִים בְּהַרְפַּתְקָאוֹת', goal: 3, count: endings },
   { id: 'words_5', title: 'מִשְׁקְפֵי קֶסֶם', art: 'sunglasses', description: 'חָמֵשׁ מִלִּים בְּלִי נִקּוּד', goal: 5, count: words },
-  { id: 'riddles_5', title: 'בַּלָּשׁ חִידוֹת', art: 'search', description: 'חָמֵשׁ חִידוֹת', goal: 5, count: attempts((a) => a.skill === 'riddle') },
-  { id: 'match_5', title: 'אַלּוּף הַהַתְאָמוֹת', art: 'puzzle', description: 'חָמֵשׁ הַתְאָמוֹת', goal: 5, count: attempts((a) => a.skill === 'matching') },
-  { id: 'order_5', title: 'בּוֹנֵה מִשְׁפָּטִים', art: 'key', description: 'חֲמִשָּׁה מִשְׁפָּטִים', goal: 5, count: attempts((a) => a.skill === 'word_order') },
-  { id: 'tasks_10', title: 'עוֹזֵר נֶאֱמָן', art: 'gift', description: 'עֶשֶׂר מְשִׂימוֹת שֶׁל קְרָא וַעֲשֵׂה', goal: 10, count: attempts((a) => a.skill === 'instruction') },
+  { id: 'riddles_5', title: '{בַּלָּשׁ|בַּלָּשִׁית} חִידוֹת', art: 'search', description: 'חָמֵשׁ חִידוֹת', goal: 5, count: attempts((a) => a.skill === 'riddle') },
+  { id: 'match_5', title: '{אַלּוּף|אַלּוּפַת} הַהַתְאָמוֹת', art: 'puzzle', description: 'חָמֵשׁ הַתְאָמוֹת', goal: 5, count: attempts((a) => a.skill === 'matching') },
+  { id: 'order_5', title: '{בּוֹנֵה|בּוֹנָה} מִשְׁפָּטִים', art: 'key', description: 'חֲמִשָּׁה מִשְׁפָּטִים', goal: 5, count: attempts((a) => a.skill === 'word_order') },
+  { id: 'tasks_10', title: '{עוֹזֵר נֶאֱמָן|עוֹזֶרֶת נֶאֱמָנָה}', art: 'gift', description: 'עֶשֶׂר מְשִׂימוֹת שֶׁל {קְרָא וַעֲשֵׂה|קִרְאִי וַעֲשִׂי}', goal: 10, count: attempts((a) => a.skill === 'instruction') },
   { id: 'days_3', title: 'גִּנָּה פּוֹרַחַת', art: 'sunflower', description: 'קְרִיאָה בִּשְׁלוֹשָׁה יָמִים', goal: 3, count: days },
   { id: 'toys_2', title: 'חָבֵר לְמִשְׂחָק', art: 'ball', description: 'שְׁנֵי צַעֲצוּעִים', goal: 2, count: (s) => s.inventory.ownedItems.filter((i) => i.startsWith('toy_')).length },
   { id: 'read_30', title: 'טִיל קְרִיאָה', art: 'rocket', description: 'שְׁלוֹשִׁים מְשִׂימוֹת', goal: 30, count: all },
-  { id: 'stories_2', title: 'חוֹקֵר סִפּוּרִים', art: 'moon', description: 'שְׁנֵי סִפּוּרִים שְׁלֵמִים', goal: 2, count: stories },
-  { id: 'hard_10', title: 'אוֹהֵב אֶתְגָּרִים', art: 'crystal', description: 'עֶשֶׂר מְשִׂימוֹת קָשׁוֹת', goal: 10, count: attempts((a) => a.difficulty === 'hard') },
+  { id: 'stories_2', title: '{חוֹקֵר|חוֹקֶרֶת} סִפּוּרִים', art: 'moon', description: 'שְׁנֵי סִפּוּרִים שְׁלֵמִים', goal: 2, count: stories },
+  { id: 'hard_10', title: '{אוֹהֵב|אוֹהֶבֶת} אֶתְגָּרִים', art: 'crystal', description: 'עֶשֶׂר מְשִׂימוֹת קָשׁוֹת', goal: 10, count: attempts((a) => a.difficulty === 'hard') },
   { id: 'days_10', title: 'עֵץ חָזָק', art: 'tree', description: 'קְרִיאָה בַּעֲשָׂרָה יָמִים', goal: 10, count: days },
-  { id: 'endings_12', title: 'מְגַלֵּה הַסּוֹפִים', art: 'flashlight', description: 'שְׁנֵים עָשָׂר סוֹפִים בְּהַרְפַּתְקָאוֹת', goal: 12, count: endings },
-  { id: 'words_25', title: 'צַיַּד מִלִּים', art: 'telescope', description: 'עֶשְׂרִים וְחָמֵשׁ מִלִּים בְּלִי נִקּוּד', goal: 25, count: words },
-  { id: 'read_75', title: 'שׁוֹמֵר הַטִּירָה', art: 'castle', description: 'שִׁבְעִים וְחָמֵשׁ מְשִׂימוֹת', goal: 75, count: all },
-  { id: 'words_80', title: 'קוֹסֵם הַמִּלִּים', art: 'wizard_hat', description: 'שְׁמוֹנִים מִלִּים בְּלִי נִקּוּד', goal: 80, count: words },
+  { id: 'endings_12', title: '{מְגַלֵּה|מְגַלַּת} הַסּוֹפִים', art: 'flashlight', description: 'שְׁנֵים עָשָׂר סוֹפִים בְּהַרְפַּתְקָאוֹת', goal: 12, count: endings },
+  { id: 'words_25', title: '{צַיַּד|צַיֶּדֶת} מִלִּים', art: 'telescope', description: 'עֶשְׂרִים וְחָמֵשׁ מִלִּים בְּלִי נִקּוּד', goal: 25, count: words },
+  { id: 'read_75', title: '{שׁוֹמֵר|שׁוֹמֶרֶת} הַטִּירָה', art: 'castle', description: 'שִׁבְעִים וְחָמֵשׁ מְשִׂימוֹת', goal: 75, count: all },
+  { id: 'words_80', title: '{קוֹסֵם|קוֹסֶמֶת} הַמִּלִּים', art: 'wizard_hat', description: 'שְׁמוֹנִים מִלִּים בְּלִי נִקּוּד', goal: 80, count: words },
   { id: 'read_150', title: 'כֶּתֶר הַקְּרִיאָה', art: 'crown', description: 'מֵאָה וַחֲמִשִּׁים מְשִׂימוֹת', goal: 150, count: all },
 ];
 

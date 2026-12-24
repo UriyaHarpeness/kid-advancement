@@ -12,14 +12,23 @@ const ACTIVE_SESSION_KEY = 'rabbit_reading_game_active_session_v1';
 let memoryStateFallback: GameState | null = null;
 let memorySessionFallback: ActiveSession | null = null;
 
-async function getDb(): Promise<IDBPDatabase> {
-  return openDB(DB_NAME, 1, {
+let connection: Promise<IDBPDatabase> | null = null;
+
+/** One connection for the whole game, so saves reach the disk in order. A lost one is opened again. */
+function getDb(): Promise<IDBPDatabase> {
+  connection ??= openDB(DB_NAME, 1, {
     upgrade(db) {
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         db.createObjectStore(STORE_NAME);
       }
     },
+    terminated: forgetDb,
   });
+  return connection;
+}
+
+function forgetDb() {
+  connection = null;
 }
 
 export async function loadGameState(): Promise<{
@@ -41,6 +50,7 @@ export async function loadGameState(): Promise<{
     merged.wallet.balance = computeBalance(merged.wallet.ledger);
     return { state: merged, storageWarning: null };
   } catch {
+    forgetDb();
     return {
       state: memoryStateFallback ?? createDefaultGameState(),
       storageWarning: 'לא ניתן לגשת לאחסון המקומי; הנתונים נשמרים בזיכרון זמני בלבד.',
@@ -66,6 +76,7 @@ export async function saveGameState(state: GameState): Promise<{
     await db.put(STORE_NAME, normalized, STATE_KEY);
     return { ok: true, storageWarning: null };
   } catch {
+    forgetDb();
     return {
       ok: false,
       storageWarning: 'שמירה לאחסון המקומי נכשלה; מומלץ לייצא גיבוי.',

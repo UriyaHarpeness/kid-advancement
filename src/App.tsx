@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ActivityMode, ContentItem, GameState } from './domain/types';
+import { dayOf } from './domain/day';
 import { createDefaultGameState } from './domain/defaults';
 import { recordTransaction } from './domain/wallet';
 import { knownWords, recordWords } from './domain/wordProgress';
@@ -7,6 +8,7 @@ import { computeLevel, markDone, selectNextItem, updateReviewQueue } from './dom
 import { loadActiveSession, loadGameState, saveActiveSession, saveGameState } from './storage/storage';
 import { getContent, getStoryGroups } from './content';
 import { getAdventures } from './content/adventures';
+import { inGender, personalizeAdventure, personalizeItem } from './content/personalize';
 import { awardStickers, STICKERS } from './content/stickers';
 import type { ShopItem } from './content/shopCatalog';
 import type { CharacterMood } from './characters/types';
@@ -18,13 +20,14 @@ import { FoodSheet, GrowthSheet, NameSheet } from './features/room/sheets';
 import { LibraryView } from './features/library/LibraryView';
 import { CustomizeView } from './features/customize/CustomizeView';
 import { ShopView } from './features/shop/ShopView';
-import { StickersView } from './features/stickers/StickersView';
+import { StickersView, type CollectionTab } from './features/stickers/StickersView';
 import { ParentGate } from './features/parent/ParentGate';
 import { ParentDashboard } from './features/parent/ParentDashboard';
 import { Avatar } from './characters/Avatar';
 import { Icon, type IconName } from './ui/Icon';
 import { Coin, Sheet } from './ui/widgets';
 import { Art, type ArtName } from './ui/Art';
+import { useScrollReset } from './ui/useScrollReset';
 import { Confetti } from './ui/Confetti';
 import { playSound, type SoundKind } from './audio/soundEngine';
 
@@ -56,7 +59,8 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'stickers', label: 'מַדְבֵּקוֹת', icon: 'star' },
 ];
 
-const today = () => new Date().toISOString().slice(0, 10);
+const CATALOG = getContent();
+const ADVENTURES = getAdventures();
 const withItem = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
 
 function applyCompletedItem(prev: GameState, result: CompletedItem, items: ContentItem[]): GameState {
@@ -66,9 +70,9 @@ function applyCompletedItem(prev: GameState, result: CompletedItem, items: Conte
   const done = markDone(prev.progress.done, attempt.questionId, attempt.ts);
   const streak = prev.progress.streak + 1;
   const daily =
-    prev.progress.dailyMission.date === today()
+    prev.progress.dailyMission.date === dayOf()
       ? prev.progress.dailyMission
-      : { date: today(), completed: 0, target: 3, claimed: false };
+      : { date: dayOf(), completed: 0, target: 3, claimed: false };
 
   let { unlockedStoryIds } = prev.inventory;
   const story = getStoryGroups(items).find((s) => s.id === result.storyGroupId);
@@ -95,7 +99,7 @@ function applyCompletedItem(prev: GameState, result: CompletedItem, items: Conte
     progress: {
       ...prev.progress,
       done,
-      words: recordWords(prev.progress.words, result.item, { ...result, day: today() }),
+      words: recordWords(prev.progress.words, result.item, { ...result, day: dayOf() }),
       dailyMission: { ...daily, completed: daily.completed + 1 },
       streak,
       reviewQueue: updateReviewQueue(prev.progress.reviewQueue, attempt.skill, attempt.firstTryCorrect),
@@ -110,7 +114,7 @@ function applyEnding(prev: GameState, key: string): GameState {
   const xp = prev.pet.xp + 15;
   const ts = new Date().toISOString();
   const { dailyMission } = prev.progress;
-  const daily = dailyMission.date === today() ? dailyMission : { date: today(), completed: 0, target: 3, claimed: false };
+  const daily = dailyMission.date === dayOf() ? dailyMission : { date: dayOf(), completed: 0, target: 3, claimed: false };
   return {
     ...prev,
     pet: { ...prev.pet, xp, level: computeLevel(xp).level, lastPlayedAt: ts },
@@ -175,11 +179,12 @@ function applyFeeding(prev: GameState, item: ShopItem): GameState {
 }
 
 export function App() {
-  const allItems = useMemo(() => getContent(), []);
-  const adventures = useMemo(() => getAdventures(), []);
   const [state, setState] = useState<GameState>(() => createDefaultGameState());
   // Always the latest state, so choosing the next item never uses stale answers.
   const stateRef = useRef(state);
+  const { petGender, addressing } = state.settings;
+  const allItems = useMemo(() => CATALOG.map((i) => personalizeItem(i, { petGender, addressing })), [petGender, addressing]);
+  const adventures = useMemo(() => ADVENTURES.map((a) => personalizeAdventure(a, { petGender })), [petGender]);
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [screen, setScreen] = useState<Screen>('room');
@@ -187,6 +192,9 @@ export function App() {
   const [sheet, setSheet] = useState<'name' | 'growth' | 'food' | null>(null);
   const [feeding, setFeeding] = useState<ArtName | null>(null);
   const [levelUp, setLevelUp] = useState(false);
+  const [collectionTab, setCollectionTab] = useState<CollectionTab>('stickers');
+  const screenRef = useRef<HTMLDivElement>(null);
+  useScrollReset(screenRef, `${screen}/${round?.item.id}`);
   const [mood, setMood] = useState<CharacterMood>('idle');
   const [toast, setToast] = useState<string | null>(null);
   const moodTimer = useRef<number | undefined>(undefined);
@@ -208,8 +216,9 @@ export function App() {
       setStorageWarning(warning);
       // Return to the open question after a rotation or a reload.
       const saved = loadActiveSession();
-      const item = saved && allItems.find((i) => i.id === saved.questionId);
-      if (saved && item) {
+      const raw = saved && CATALOG.find((i) => i.id === saved.questionId);
+      if (saved && raw) {
+        const item = personalizeItem(raw, loaded.settings);
         setRound({
           mode: saved.mode ?? 'mixed',
           storyId: saved.mode === 'story' ? (item.storyGroupId ?? null) : null,
@@ -230,7 +239,7 @@ export function App() {
     return () => {
       active = false;
     };
-  }, [allItems]);
+  }, []);
 
   useEffect(
     () => () => {
@@ -240,6 +249,7 @@ export function App() {
     [],
   );
 
+  const toChild = (text: string) => inGender(text, addressing);
   const sound = (kind: Parameters<typeof playSound>[0]) => playSound(kind, stateRef.current.settings.soundEnabled);
 
   function react(nextMood: CharacterMood, message: string, kind?: SoundKind) {
@@ -251,6 +261,16 @@ export function App() {
       setMood('idle');
       setToast(null);
     }, 1800);
+  }
+
+  function leaveRoundEnd(next: Tab) {
+    setLevelUp(false);
+    setScreen(next);
+  }
+
+  function openCollection(tab: CollectionTab) {
+    setCollectionTab(tab);
+    leaveRoundEnd('stickers');
   }
 
   function startRound(mode: ActivityMode, storyId?: string) {
@@ -268,7 +288,17 @@ export function App() {
       target = Math.max(1, parts.length - parts.findIndex((p) => p.id === item.id));
     }
     const stickersBefore = stateRef.current.inventory.unlockedStickers;
-    setRound({ mode, storyId: mode === 'story' ? (item.storyGroupId ?? null) : null, item, index: 0, target, coins: 0, stars: 0, stickersBefore, wordsBefore: knownWords(stateRef.current.progress.words) });
+    setRound({
+      mode,
+      storyId: mode === 'story' ? (item.storyGroupId ?? null) : null,
+      item,
+      index: 0,
+      target,
+      coins: 0,
+      stars: 0,
+      stickersBefore,
+      wordsBefore: knownWords(stateRef.current.progress.words),
+    });
     setScreen('reading');
   }
 
@@ -324,7 +354,7 @@ export function App() {
       }),
       progress: { ...prev.progress, dailyMission: { ...daily, claimed: true } },
     }));
-    react('happy', 'מָצָאתָ 20 מַטְבְּעוֹת!');
+    react('happy', toChild('{מָצָאתָ|מָצָאת} 20 מַטְבְּעוֹת!'));
   }
 
   function rename(name: string) {
@@ -342,7 +372,7 @@ export function App() {
 
   return (
     <main className={`app ${isTab ? 'with-tabs' : ''}`}>
-      <div className="screen">
+      <div className="screen" ref={screenRef}>
         {screen === 'room' && (
           <RoomView
             state={state}
@@ -389,6 +419,7 @@ export function App() {
 
         {screen === 'adventure' && (
           <AdventureView
+            scroller={screenRef}
             state={state}
             adventures={adventures}
             onStep={() => sound('click')}
@@ -407,7 +438,7 @@ export function App() {
           <div className="round-end">
             <div className="done-rays" aria-hidden="true" />
             <Confetti />
-            <h1>{levelUp ? character.words.grew : 'סִיַּמְתָּ סֶבֶב!'}</h1>
+            <h1>{levelUp ? character.words.grew : toChild('{סִיַּמְתָּ|סִיַּמְתְּ} סֶבֶב!')}</h1>
             {levelUp && <p className="done-stage">{character.stageTitles[stage.level - 1]}</p>}
             <div className="done-rabbit">
               <Avatar state={state} level={stage.level} mood="happy" />
@@ -424,13 +455,13 @@ export function App() {
               <span className="reward-coins">+<Coin amount={round.coins} /></span>
             </div>
             {STICKERS.filter((s) => state.inventory.unlockedStickers.includes(s.id) && !round.stickersBefore.includes(s.id)).map((s) => (
-              <button key={s.id} type="button" className="new-sticker" onClick={() => { setLevelUp(false); setScreen('stickers'); }}>
+              <button key={s.id} type="button" className="new-sticker" onClick={() => openCollection('stickers')}>
                 <Art name={s.art} />
-                <span>מַדְבֵּקָה חֲדָשָׁה!<strong>{s.title}</strong></span>
+                <span>מַדְבֵּקָה חֲדָשָׁה!<strong>{toChild(s.title)}</strong></span>
               </button>
             ))}
             {newWords.length > 0 && (
-              <button type="button" className="new-sticker" onClick={() => { setLevelUp(false); setScreen('stickers'); }}>
+              <button type="button" className="new-sticker" onClick={() => openCollection('words')}>
                 <Art name="sunglasses" />
                 <span>קוֹרְאִים בְּלִי נִקּוּד!<strong>{newWords.join(', ')}</strong></span>
               </button>
@@ -438,7 +469,7 @@ export function App() {
             <button type="button" className="big-btn" onClick={() => { setLevelUp(false); startRound(round.mode); }}>
               עוֹד סֶבֶב
             </button>
-            <button type="button" className="soft-btn" onClick={() => { setLevelUp(false); setScreen('room'); }}>
+            <button type="button" className="soft-btn" onClick={() => leaveRoundEnd('room')}>
               הַבַּיְתָה
             </button>
           </div>
@@ -453,7 +484,7 @@ export function App() {
         )}
         {screen === 'shop' && <ShopView state={state} onBuyOrEquip={handleShop} />}
         {screen === 'library' && <LibraryView state={state} items={allItems} onPlayStory={(id) => startRound('story', id)} />}
-        {screen === 'stickers' && <StickersView state={state} />}
+        {screen === 'stickers' && <StickersView state={state} tab={collectionTab} onTab={setCollectionTab} />}
         {screen === 'parent_gate' && (
           <ParentGate onUnlock={() => setScreen('parent_dashboard')} onCancel={() => setScreen('room')} />
         )}
@@ -466,6 +497,8 @@ export function App() {
             onRename={rename}
             onImportState={(next) => {
               saveActiveSession(null);
+              setRound(null);
+              setLevelUp(false);
               update(() => next);
               setScreen('room');
             }}

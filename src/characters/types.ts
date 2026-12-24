@@ -25,7 +25,7 @@ export interface CharacterDef {
   defaultName: string;
   suggestedNames: string[];
   defaultAppearance: PetAppearance;
-  /** One title for each growth stage. */
+  /** One title for each growth stage. Texts here may hold both genders, as `{male|female}`. */
   stageTitles: string[];
   /** Texts that name the kind of animal, so that grammar stays right. */
   words: {

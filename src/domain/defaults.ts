@@ -1,3 +1,4 @@
+import { dayOf } from './day';
 import { CHARACTERS } from '../characters';
 import type { CharacterDef } from '../characters/types';
 import type { CharacterSave, GameState } from './types';
@@ -60,7 +61,7 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
     progress: {
       done: {},
       words: {},
-      dailyMission: { date: iso.slice(0, 10), completed: 0, target: 3, claimed: false },
+      dailyMission: { date: dayOf(now), completed: 0, target: 3, claimed: false },
       streak: 0,
       reviewQueue: [],
     },
