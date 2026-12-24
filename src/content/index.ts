@@ -62,6 +62,8 @@ export function getStoryGroups(items: ContentItem[]): StoryGroup[] {
     .filter((group) => group.parts.length > 0);
 }
 
-export function formatPetText(text: string, petName: string): string {
-  return text.replace(/\{name\}/g, petName);
+export function formatPetText(text: string, petName: string, petGender: 'male' | 'female' = 'male'): string {
+  return text
+    .replace(/\{([^|{}]+)\|([^|{}]+)\}/g, (_, male: string, female: string) => (petGender === 'female' ? female : male))
+    .replace(/\{name\}/g, petName);
 }

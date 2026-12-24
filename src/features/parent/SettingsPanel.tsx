@@ -90,7 +90,8 @@ export function SettingsPanel({ settings, petName, petKind, onChange, onRename, 
           </label>
           <NikudBar inputRef={nameRef} value={name} onChange={commitName} />
         </div>
-        <Choice label="לשון פנייה" value={settings.addressing} options={[['male', 'זכר'], ['female', 'נקבה']]} onChange={(addressing) => onChange({ addressing })} />
+        <Choice label={`מין ${petKind}`} value={settings.petGender} options={[['male', 'זכר'], ['female', 'נקבה']]} onChange={(petGender) => onChange({ petGender })} />
+        <Choice label="לשון פנייה לילד" value={settings.addressing} options={[['male', 'זכר'], ['female', 'נקבה']]} onChange={(addressing) => onChange({ addressing })} />
       </Group>
 
       <Group title="קושי">
