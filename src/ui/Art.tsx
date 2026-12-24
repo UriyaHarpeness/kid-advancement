@@ -235,6 +235,39 @@ const PICTURES = {
       <circle cx="46" cy="42" r="3" fill="#69bdf0" />
     </>
   ),
+  plumber_cap: (
+    <>
+      <path d="M8 40Q6 12 32 11t25 27z" fill="#e2403a" />
+      <path d="M8 40q22-9 50-2 5 8-4 11-22-7-44 0-6-3-2-9z" fill="#c93029" />
+      <circle cx="32" cy="24" r="9" fill="#fff" />
+      <path d="M27 29v-9l5 5 5-5v9" fill="none" stroke="#e2403a" />
+    </>
+  ),
+  pup_cap: (
+    <>
+      <path d="M6 24q8-15 26-15t26 15l-8 16H14z" fill="#3f7fd0" />
+      <path d="M13 38h38v8H13z" fill="#2c5c9c" />
+      <path d="M12 46q20-6 40 0-6 10-20 10t-20-10z" fill="#2b3a55" />
+      <path d="M32 15l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffd23f" strokeWidth="1.5" />
+    </>
+  ),
+  overalls: (
+    <>
+      <path d="M14 6l8 20M50 6l-8 20" fill="none" stroke="#3f6fb5" strokeWidth="6" />
+      <path d="M19 22h26v14h9v22H36V48h-8v10H10V36h9z" fill="#4c86d1" />
+      <path d="M26 28h12v9H26z" fill="#3f6fb5" />
+      <circle cx="21" cy="25" r="2.5" fill="#ffd23f" strokeWidth="1.5" />
+      <circle cx="43" cy="25" r="2.5" fill="#ffd23f" strokeWidth="1.5" />
+    </>
+  ),
+  pokeball: (
+    <>
+      <circle cx="32" cy="32" r="25" fill="#fff" />
+      <path d="M7 32a25 25 0 0 1 50 0z" fill="#e2403a" />
+      <circle cx="32" cy="32" r="8" fill="#fff" />
+      <circle cx="32" cy="32" r="3" fill="#dfe6ee" />
+    </>
+  ),
   goggles: (
     <>
       <path d="M4 26h56v10H4z" fill="#8a5a2b" />

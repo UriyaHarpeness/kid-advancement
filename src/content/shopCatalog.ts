@@ -15,9 +15,11 @@ export interface ShopItem {
   category: ShopCategory;
   price: number;
   art: ArtName;
+  /** Costumes of well-known characters, sold only with the home pack. */
+  commercialPack?: boolean;
 }
 
-export const SHOP_CATALOG: ShopItem[] = [
+const ITEMS: ShopItem[] = [
   // Food (consumables)
   { id: 'food_carrot', name: 'גֶּזֶר טָרִי', category: 'food', price: 8, art: 'carrot' },
   { id: 'food_berry', name: 'תּוּת יַעַר', category: 'food', price: 12, art: 'berry' },
@@ -30,6 +32,9 @@ export const SHOP_CATALOG: ShopItem[] = [
   { id: 'wizard_hat', name: 'כּוֹבַע קוֹסֵם', category: 'hat', price: 70, art: 'wizard_hat' },
   { id: 'crown', name: 'כֶּתֶר מַלְכוּתִי', category: 'hat', price: 120, art: 'crown' },
 
+  { id: 'plumber_cap', name: 'הַכּוֹבַע שֶׁל מַרְיוֹ', category: 'hat', price: 60, art: 'plumber_cap', commercialPack: true },
+  { id: 'pup_cap', name: 'הַכּוֹבַע שֶׁל צֵ׳יְיס', category: 'hat', price: 60, art: 'pup_cap', commercialPack: true },
+
   // Face
   { id: 'goggles', name: 'מִשְׁקְפֵי מָגֵן עֲגֻלִּים', category: 'face', price: 40, art: 'goggles' },
   { id: 'sunglasses', name: 'מִשְׁקְפֵי שֶׁמֶשׁ', category: 'face', price: 50, art: 'sunglasses' },
@@ -41,6 +46,8 @@ export const SHOP_CATALOG: ShopItem[] = [
   { id: 'hero_cape', name: 'גְּלִימַת גִּבּוֹר', category: 'body', price: 90, art: 'hero_cape' },
   { id: 'dragon_wings', name: 'כַּנְפֵי דְּרָקוֹן', category: 'body', price: 160, art: 'dragon_wings' },
 
+  { id: 'overalls', name: 'הַסַּרְבָּל שֶׁל הַמִּינְיוֹנִים', category: 'body', price: 75, art: 'overalls', commercialPack: true },
+
   // Hand
   { id: 'golden_carrot_wand', name: 'שַׁרְבִיט גֶּזֶר זָהֹב', category: 'hand', price: 110, art: 'golden_carrot_wand' },
 
@@ -50,9 +57,14 @@ export const SHOP_CATALOG: ShopItem[] = [
   { id: 'cloud_kingdom', name: 'מַמְלֶכֶת הָעֲנָנִים', category: 'background', price: 110, art: 'castle' },
   { id: 'crystal_planet', name: 'כּוֹכַב הַקְּרִיסְטָלִים', category: 'background', price: 180, art: 'crystal' },
 
+  { id: 'rescue_bay', name: 'מִפְרַץ הַהַרְפַּתְקָאוֹת', category: 'background', price: 90, art: 'puppy', commercialPack: true },
+
   // Interactive Room Toys
   { id: 'toy_ball', name: 'כַּדּוּר קוֹפֵץ', category: 'toy', price: 30, art: 'ball' },
   { id: 'toy_bubbles', name: 'מְכוֹנַת בּוּעוֹת', category: 'toy', price: 55, art: 'bubbles' },
   { id: 'toy_drums', name: 'מַעֲרֶכֶת תֻּפִּים', category: 'toy', price: 95, art: 'drum' },
   { id: 'toy_rocket', name: 'טִיל קַרְטוֹן', category: 'toy', price: 140, art: 'rocket' },
+  { id: 'toy_pokeball', name: 'הַכַּדּוּר שֶׁל פִּיקָאצ׳וּ', category: 'toy', price: 70, art: 'pokeball', commercialPack: true },
 ];
+
+export const SHOP_CATALOG = ITEMS.filter((i) => !i.commercialPack || import.meta.env.VITE_HOME_PACK !== 'off');

@@ -38,6 +38,7 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       ownedItems: ['sunny_garden'],
       unlockedStoryIds: [],
       unlockedStickers: [],
+      foundEndings: [],
       pantry: { food_carrot: 2 },
     },
     wallet: {
@@ -103,6 +104,7 @@ export function mergeWithDefaults(partial: unknown): GameState {
       unlockedStickers: Array.isArray(raw.inventory?.unlockedStickers)
         ? raw.inventory.unlockedStickers
         : base.inventory.unlockedStickers,
+      foundEndings: Array.isArray(raw.inventory?.foundEndings) ? raw.inventory.foundEndings : [],
       pantry: { ...(raw.inventory?.pantry ?? base.inventory.pantry) },
     },
     wallet: {

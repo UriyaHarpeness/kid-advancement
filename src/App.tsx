@@ -5,10 +5,12 @@ import { recordTransaction } from './domain/wallet';
 import { computeLevel, selectNextItem, updateReviewQueue } from './domain/progression';
 import { loadActiveSession, loadGameState, saveActiveSession, saveGameState } from './storage/storage';
 import { getContent, getStoryGroups } from './content';
+import { getAdventures } from './content/adventures';
 import { awardStickers, STICKERS } from './content/stickers';
 import type { ShopItem } from './content/shopCatalog';
 import type { RabbitMood } from './pet/RabbitSvg';
 import { ReadingSessionView, type CompletedItem } from './features/reading/ReadingSessionView';
+import { AdventureView, ENDING_COINS } from './features/adventure/AdventureView';
 import { RoomView } from './features/room/RoomView';
 import { FoodSheet, GrowthSheet, NameSheet } from './features/room/sheets';
 import { LibraryView } from './features/library/LibraryView';
@@ -25,10 +27,12 @@ import { Confetti } from './ui/Confetti';
 import { playSound, type SoundKind } from './audio/soundEngine';
 
 type Tab = 'room' | 'shop' | 'library' | 'stickers' | 'customize';
-type Screen = Tab | 'reading' | 'round_done' | 'parent_gate' | 'parent_dashboard';
+type Screen = Tab | 'reading' | 'adventure' | 'round_done' | 'parent_gate' | 'parent_dashboard';
 
 interface Round {
   mode: ActivityMode;
+  /** The chosen story, when the round is a story. */
+  storyId: string | null;
   item: ContentItem;
   index: number;
   target: number;
@@ -94,6 +98,22 @@ function applyCompletedItem(prev: GameState, result: CompletedItem, items: Conte
   };
 }
 
+/** Only a new ending is rewarded, so rereading stays free of pressure. */
+function applyEnding(prev: GameState, key: string): GameState {
+  if (prev.inventory.foundEndings.includes(key)) return prev;
+  const xp = prev.pet.xp + 15;
+  const ts = new Date().toISOString();
+  const { dailyMission } = prev.progress;
+  const daily = dailyMission.date === today() ? dailyMission : { date: today(), completed: 0, target: 3, claimed: false };
+  return {
+    ...prev,
+    pet: { ...prev.pet, xp, level: computeLevel(xp).level, lastPlayedAt: ts },
+    wallet: recordTransaction(prev.wallet, { id: `tx_end_${key}`, ts, amount: ENDING_COINS, reason: `סוף חדש בהרפתקה: ${key}` }),
+    inventory: { ...prev.inventory, foundEndings: [...prev.inventory.foundEndings, key] },
+    progress: { ...prev.progress, dailyMission: { ...daily, completed: daily.completed + 1 } },
+  };
+}
+
 function applyShopItem(prev: GameState, item: ShopItem): GameState {
   const ts = new Date().toISOString();
   if (item.category === 'food') {
@@ -150,6 +170,7 @@ function applyFeeding(prev: GameState, item: ShopItem): GameState {
 
 export function App() {
   const allItems = useMemo(() => getContent(), []);
+  const adventures = useMemo(() => getAdventures(), []);
   const [state, setState] = useState<GameState>(() => createDefaultGameState());
   // Always the latest state, so choosing the next item never uses stale answers.
   const stateRef = useRef(state);
@@ -185,6 +206,7 @@ export function App() {
       if (saved && item) {
         setRound({
           mode: saved.mode ?? 'mixed',
+          storyId: saved.mode === 'story' ? (item.storyGroupId ?? null) : null,
           item,
           index: saved.roundIndex ?? 0,
           target: saved.roundTarget ?? ROUND_TARGET,
@@ -224,8 +246,8 @@ export function App() {
     }, 1800);
   }
 
-  function startRound(mode: ActivityMode) {
-    const item = selectNextItem(allItems, stateRef.current, mode);
+  function startRound(mode: ActivityMode, storyId?: string) {
+    const item = selectNextItem(allItems, stateRef.current, mode, storyId);
     if (!item) {
       setScreen('room');
       react('idle', 'אֵין כָּאן מְשִׂימוֹת כָּרֶגַע');
@@ -239,7 +261,7 @@ export function App() {
       target = Math.max(1, parts.length - parts.findIndex((p) => p.id === item.id));
     }
     const stickersBefore = stateRef.current.inventory.unlockedStickers;
-    setRound({ mode, item, index: 0, target, coins: 0, stars: 0, stickersBefore });
+    setRound({ mode, storyId: mode === 'story' ? (item.storyGroupId ?? null) : null, item, index: 0, target, coins: 0, stars: 0, stickersBefore });
     setScreen('reading');
   }
 
@@ -253,7 +275,7 @@ export function App() {
   function handleNext() {
     if (!round) return;
     const index = round.index + 1;
-    const item = index < round.target ? selectNextItem(allItems, stateRef.current, round.mode) : null;
+    const item = index < round.target ? selectNextItem(allItems, stateRef.current, round.mode, round.storyId) : null;
     if (!item) {
       setScreen('round_done');
       sound(levelUp ? 'levelUp' : 'success');
@@ -318,7 +340,12 @@ export function App() {
             feeding={feeding}
             onReact={react}
             onOpenFood={() => setSheet('food')}
-            onPlay={startRound}
+            onPlay={(mode) => startRound(mode)}
+            onAdventure={() => {
+              // Adventures are not on the parent's review list, so that setting closes them.
+              if (state.settings.reviewedOnly) return react('idle', 'הַהַרְפַּתְקָאוֹת סְגוּרוֹת כָּרֶגַע');
+              setScreen('adventure');
+            }}
             onOpenGrowth={() => setSheet('growth')}
             onOpenName={() => setSheet('name')}
             onOpenParents={() => setScreen('parent_gate')}
@@ -346,6 +373,22 @@ export function App() {
               saveActiveSession(null);
               setScreen('room');
             }}
+          />
+        )}
+
+        {screen === 'adventure' && (
+          <AdventureView
+            state={state}
+            adventures={adventures}
+            onStep={() => sound('click')}
+            onEnding={(key) => {
+              const before = stateRef.current;
+              update((prev) => applyEnding(prev, key));
+              const grew = stateRef.current.pet.level > before.pet.level;
+              sound(grew ? 'levelUp' : 'success');
+              return { isNew: !before.inventory.foundEndings.includes(key), grew };
+            }}
+            onExit={() => setScreen('room')}
           />
         )}
 
@@ -392,7 +435,7 @@ export function App() {
           />
         )}
         {screen === 'shop' && <ShopView state={state} onBuyOrEquip={handleShop} />}
-        {screen === 'library' && <LibraryView state={state} items={allItems} onPlayStory={() => startRound('story')} />}
+        {screen === 'library' && <LibraryView state={state} items={allItems} onPlayStory={(id) => startRound('story', id)} />}
         {screen === 'stickers' && <StickersView state={state} />}
         {screen === 'parent_gate' && (
           <ParentGate onUnlock={() => setScreen('parent_dashboard')} onCancel={() => setScreen('room')} />

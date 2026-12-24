@@ -31,7 +31,7 @@ const THINGS = {
 type Thing = keyof typeof THINGS;
 
 /** `steps` are tapped in order. Pictures have no caption, so the text must be read. */
-function task(
+export function task(
   id: string,
   difficulty: Difficulty,
   text: string,

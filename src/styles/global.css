@@ -631,7 +631,7 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .food-count i { width: 10px; height: 10px; border-radius: 50%; background: var(--leaf); }
 .toys { bottom: 72px; }
 .toy:active { animation: none; }
-.play-toy_ball { animation: toy-bounce 1s ease-out; }
+.play-toy_ball, .play-toy_pokeball { animation: toy-bounce 1s ease-out; }
 .play-toy_bubbles { animation: toy-bubbles 1.2s ease-in-out; }
 .play-toy_drums { animation: wiggle 0.22s ease-in-out 3; }
 .play-toy_rocket { animation: toy-launch 1.3s ease-in; }
@@ -717,4 +717,39 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 }
 @media (orientation: landscape) and (min-height: 481px) {
   .bubble { inset-inline: 120px; }
+}
+
+/* Five ways to play: two wide tiles, then three narrow ones */
+@media (orientation: portrait) {
+  .mode-row { grid-template-columns: repeat(6, 1fr); }
+  .mode-tile { grid-column: span 2; padding-inline: 8px; gap: 6px; justify-content: center; }
+  .mode-tile:nth-child(-n + 2) { grid-column: span 3; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .play-panel { gap: 8px; }
+  .mode-row { gap: 6px; }
+  .mode-tile { min-height: 38px; }
+}
+
+/* A joke waits for a tap */
+.bubble strong { display: block; color: var(--carrot-deep); font-weight: 800; animation: pop 0.3s; }
+.bubble-joke { box-shadow: 0 0 0 4px var(--sun), var(--shadow); }
+
+/* Adventures */
+.adventure .reading-head h1 { flex: 1; text-align: center; font-size: 1.2rem; line-height: 1.6; }
+.adventure .answer-pane { display: grid; gap: 14px; align-content: start; }
+.adventure .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+.ending-card { display: flex; align-items: center; gap: 14px; background: #fff3c9; border-radius: 22px; padding: 12px 18px; line-height: 1.6; }
+.ending-card > .art { font-size: 3.2rem; transform: rotate(-7deg); animation: pop 0.5s; }
+.ending-card strong { display: block; font-size: 1.3rem; }
+.ending-card .reward-coins { margin-inline-start: auto; }
+.adventure-end .done-stage { text-align: center; }
+.adventure .text-pane { padding-bottom: 0; display: grid; gap: 14px; align-content: start; }
+.adventure-stage { position: relative; height: 210px; border-radius: var(--radius); overflow: hidden; display: flex; justify-content: center; align-items: flex-end; box-shadow: var(--shadow); }
+.adventure-stage .rabbit-rig { position: relative; width: 170px; height: 180px; margin-bottom: 6px; }
+.adventure-stage .stage-prop { position: absolute; bottom: 22px; inset-inline-end: 22px; width: 76px; height: 76px; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .adventure-stage { height: 130px; }
+  .adventure-stage .rabbit-rig { width: 110px; height: 118px; }
+  .adventure-stage .stage-prop { width: 54px; height: 54px; bottom: 14px; }
 }

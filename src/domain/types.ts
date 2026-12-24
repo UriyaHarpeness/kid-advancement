@@ -64,6 +64,8 @@ export interface InventoryState {
   ownedItems: string[];
   unlockedStoryIds: string[];
   unlockedStickers: string[];
+  /** Adventure endings already read, as `adventure/page`. */
+  foundEndings: string[];
   /** Food waiting to be given to the rabbit: item id to amount. */
   pantry: Record<string, number>;
 }

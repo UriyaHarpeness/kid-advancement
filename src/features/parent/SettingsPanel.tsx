@@ -120,7 +120,7 @@ export function SettingsPanel({ settings, petName, onChange, onRename }: Setting
 
       <Group title="כללי">
         <Toggle label="צלילים" checked={settings.soundEnabled} onChange={(soundEnabled) => onChange({ soundEnabled })} />
-        <Toggle label="רק שאלות שאישרתי" note="שאלות מאשרים בלשונית השאלות." checked={settings.reviewedOnly} onChange={(reviewedOnly) => onChange({ reviewedOnly })} />
+        <Toggle label="רק שאלות שאישרתי" note="שאלות מאשרים בלשונית השאלות. ההרפתקאות נסגרות." checked={settings.reviewedOnly} onChange={(reviewedOnly) => onChange({ reviewedOnly })} />
       </Group>
     </div>
   );

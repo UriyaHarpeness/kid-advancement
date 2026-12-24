@@ -141,4 +141,49 @@ describe('word games and the rabbit at home', () => {
     fireEvent.click(screen.getByRole('button', { name: 'קמץ' }));
     expect(input.value).toBe('ג\u05B8ד');
   });
+
+  const home = async () => {
+    const state = createDefaultGameState();
+    state.settings.soundEnabled = false;
+    state.settings.readingDelaySeconds = 0;
+    state.pet.nameChosen = true;
+    await saveGameState(state);
+    render(<App />);
+  };
+
+  it('rewards a new adventure ending once, and not when it is read again', async () => {
+    await home();
+    fireEvent.click(await screen.findByRole('button', { name: 'הַרְפַּתְקָה' }));
+    fireEvent.click(screen.getByRole('button', { name: /הַמְּעָרָה הַנּוֹצֶצֶת/ }));
+    const walk = async () => {
+      for (const label of ['לְהִכָּנֵס אֶל הָאוֹר', 'לָתֵת לוֹ מַיִם']) {
+        const choice = screen.getByRole('button', { name: label });
+        await waitFor(() => expect(choice).toBeEnabled());
+        fireEvent.click(choice);
+      }
+    };
+    await walk();
+    expect(screen.getByText('סוֹף חָדָשׁ!')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'דֶּרֶךְ אַחֶרֶת' }));
+    await walk();
+    expect(screen.getByText('סוֹף מֻכָּר')).toBeInTheDocument();
+    await waitFor(async () => {
+      const { state } = await loadGameState();
+      expect(state.inventory.foundEndings).toEqual(['adv_cave/water']);
+      expect(state.wallet.balance).toBe(20);
+    });
+  });
+
+  it('plays the story that was chosen in the library, to its end', async () => {
+    await home();
+    fireEvent.click(await screen.findByRole('button', { name: 'סִפּוּרִים' }));
+    fireEvent.click(screen.getByRole('button', { name: /הֶעָנָן שֶׁהָלַךְ לְאִבּוּד/ }));
+    for (const id of ['s_cloud_1', 's_cloud_2', 's_cloud_3', 's_cloud_4']) {
+      const item = ALL_CONTENT_ITEMS.find((i) => i.id === id)!;
+      expect(document.querySelector('.question-prompt')).toHaveTextContent(item.question);
+      fireEvent.click(screen.getByRole('button', { name: item.options.find((o) => o.isCorrect)!.text }));
+      fireEvent.click(screen.getByRole('button', { name: 'הָלְאָה' }));
+    }
+    expect(screen.getByRole('button', { name: 'עוֹד סֶבֶב' })).toBeInTheDocument();
+  });
 });

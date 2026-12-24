@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { checkHebrewNikud, validateContentItems } from './validator';
 import { ALL_CONTENT_ITEMS, getContent } from './index';
-import { RABBIT_LINES } from './rabbitTalk';
+import { ALL_RABBIT_TEXTS } from './rabbitTalk';
 import { STICKERS } from './stickers';
 import { SYLLABLES } from './syllables';
 import type { ContentItem } from '../domain/types';
 
 describe('content validator', () => {
   it('validates all bundled content packs with zero nikud or schema issues', () => {
-    expect(ALL_CONTENT_ITEMS.length).toBeGreaterThanOrEqual(110);
+    expect(ALL_CONTENT_ITEMS.length).toBeGreaterThanOrEqual(220);
     expect(validateContentItems(ALL_CONTENT_ITEMS)).toEqual([]);
   });
   it('detects unvoweled Hebrew words and shin without dot', () => {
@@ -27,7 +27,7 @@ describe('content validator', () => {
   });
 
   it('has valid nikud in the rabbit lines and stickers', () => {
-    const texts = [...RABBIT_LINES, ...STICKERS.flatMap((s) => [s.title, s.description])];
+    const texts = [...ALL_RABBIT_TEXTS, ...STICKERS.flatMap((s) => [s.title, s.description])];
     expect(texts.flatMap(checkHebrewNikud)).toEqual([]);
   });
 
