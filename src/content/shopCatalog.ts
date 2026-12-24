@@ -9,6 +9,9 @@ export type ShopCategory =
   | 'background'
   | 'toy';
 
+/** How much of one food can wait in the pantry. Food already in a save is kept; it just cannot be topped up. */
+export const PANTRY_LIMIT = 6;
+
 export interface ShopItem {
   id: string;
   name: string;
