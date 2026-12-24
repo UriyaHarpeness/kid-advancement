@@ -354,3 +354,23 @@ it('keeps what the round collected after a reload', async () => {
   expect(screen.getByRole('img', { name: '9 כוכבים' })).toBeInTheDocument();
   cleanup();
 });
+
+it('collects finished stories and adventure endings in the personal book', async () => {
+  saveActiveSession(null);
+  const state = createDefaultGameState();
+  state.settings.soundEnabled = false;
+  state.pet.nameChosen = true;
+  state.inventory.unlockedStoryIds = ['story_forest_map'];
+  state.inventory.foundEndings = ['adv_cave/water'];
+  await saveGameState(state);
+  render(<App />);
+  fireEvent.click(await screen.findByRole('button', { name: 'סִפּוּרִים' }));
+  fireEvent.click(screen.getByRole('button', { name: 'הַסֵּפֶר שֶׁלִּי' }));
+  expect(screen.getByRole('button', { name: /הַמַּפָּה הַסּוֹדִית בַּיַּעַר/ })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /חָבֵר עִם אֵשׁ/ }));
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'הַבָּא' }));
+  fireEvent.click(screen.getByRole('button', { name: 'הַבָּא' }));
+  expect(screen.getByRole('button', { name: 'סוֹף' })).toBeInTheDocument();
+  cleanup();
+});
