@@ -75,6 +75,7 @@ export function SettingsPanel({ settings, petName, petKind, onChange, onRename, 
 
   return (
     <div className="settings">
+      <p className="muted-text">כל שינוי כאן נשמר מיד.</p>
       <Group title={`${petKind} והילד`}>
         <div className="set-row stacked">
           <label className="set-split">

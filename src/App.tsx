@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ActivityMode, ContentItem, GameState } from './domain/types';
+import type { ActivityMode, ContentItem, GameState, RoundSoFar } from './domain/types';
 import { dayOf } from './domain/day';
 import { createDefaultGameState } from './domain/defaults';
 import { recordTransaction } from './domain/wallet';
@@ -28,6 +28,7 @@ import { Icon, type IconName } from './ui/Icon';
 import { Coin, Sheet } from './ui/widgets';
 import { Art, type ArtName } from './ui/Art';
 import { useScrollReset } from './ui/useScrollReset';
+import { Notice, useNotice } from './ui/Notice';
 import { Confetti } from './ui/Confetti';
 import { playSound, type SoundKind } from './audio/soundEngine';
 
@@ -41,12 +42,7 @@ interface Round {
   item: ContentItem;
   index: number;
   target: number;
-  coins: number;
-  stars: number;
-  /** Stickers owned when the round began, to show the new ones at its end. */
-  stickersBefore: string[];
-  /** The same, for words that are read without nikud. */
-  wordsBefore: string[];
+  soFar: RoundSoFar;
 }
 
 const ROUND_TARGET = 3;
@@ -178,6 +174,14 @@ function applyFeeding(prev: GameState, item: ShopItem): GameState {
   };
 }
 
+const newRound = (state: GameState): RoundSoFar => ({
+  coins: 0,
+  stars: 0,
+  levelUp: false,
+  stickersBefore: state.inventory.unlockedStickers,
+  wordsBefore: knownWords(state.progress.words),
+});
+
 export function App() {
   const [state, setState] = useState<GameState>(() => createDefaultGameState());
   // Always the latest state, so choosing the next item never uses stale answers.
@@ -191,8 +195,8 @@ export function App() {
   const [round, setRound] = useState<Round | null>(null);
   const [sheet, setSheet] = useState<'name' | 'growth' | 'food' | null>(null);
   const [feeding, setFeeding] = useState<ArtName | null>(null);
-  const [levelUp, setLevelUp] = useState(false);
   const [collectionTab, setCollectionTab] = useState<CollectionTab>('stickers');
+  const { notice, notify, clear: clearNotice } = useNotice();
   const screenRef = useRef<HTMLDivElement>(null);
   useScrollReset(screenRef, `${screen}/${round?.item.id}`);
   const [mood, setMood] = useState<CharacterMood>('idle');
@@ -225,10 +229,7 @@ export function App() {
           item,
           index: saved.roundIndex ?? 0,
           target: saved.roundTarget ?? ROUND_TARGET,
-          coins: 0,
-          stars: 0,
-          stickersBefore: loaded.inventory.unlockedStickers,
-          wordsBefore: knownWords(loaded.progress.words),
+          soFar: saved.soFar ?? newRound(loaded),
         });
         setScreen('reading');
       }
@@ -263,14 +264,9 @@ export function App() {
     }, 1800);
   }
 
-  function leaveRoundEnd(next: Tab) {
-    setLevelUp(false);
-    setScreen(next);
-  }
-
   function openCollection(tab: CollectionTab) {
     setCollectionTab(tab);
-    leaveRoundEnd('stickers');
+    setScreen('stickers');
   }
 
   function startRound(mode: ActivityMode, storyId?: string) {
@@ -287,17 +283,13 @@ export function App() {
       const parts = getStoryGroups(allItems).find((s) => s.id === item.storyGroupId)?.parts ?? [];
       target = Math.max(1, parts.length - parts.findIndex((p) => p.id === item.id));
     }
-    const stickersBefore = stateRef.current.inventory.unlockedStickers;
     setRound({
       mode,
       storyId: mode === 'story' ? (item.storyGroupId ?? null) : null,
       item,
       index: 0,
       target,
-      coins: 0,
-      stars: 0,
-      stickersBefore,
-      wordsBefore: knownWords(stateRef.current.progress.words),
+      soFar: newRound(stateRef.current),
     });
     setScreen('reading');
   }
@@ -305,8 +297,16 @@ export function App() {
   function handleSolved(result: CompletedItem) {
     const before = computeLevel(stateRef.current.pet.xp).level;
     update((prev) => applyCompletedItem(prev, result, allItems));
-    setRound((prev) => prev && { ...prev, coins: prev.coins + result.coins, stars: prev.stars + result.stars });
-    if (computeLevel(stateRef.current.pet.xp).level > before) setLevelUp(true);
+    const grew = computeLevel(stateRef.current.pet.xp).level > before;
+    setRound((prev) => prev && {
+      ...prev,
+      soFar: {
+        ...prev.soFar,
+        coins: prev.soFar.coins + result.coins,
+        stars: prev.soFar.stars + result.stars,
+        levelUp: prev.soFar.levelUp || grew,
+      },
+    });
   }
 
   function handleNext() {
@@ -317,7 +317,7 @@ export function App() {
       // Fewer than planned, when nothing new is left.
       setRound({ ...round, target: index });
       setScreen('round_done');
-      sound(levelUp ? 'levelUp' : 'success');
+      sound(round.soFar.levelUp ? 'levelUp' : 'success');
       return;
     }
     setRound({ ...round, item, index });
@@ -368,7 +368,7 @@ export function App() {
   const isTab = TABS.some((t) => t.id === screen);
   const stage = computeLevel(state.pet.xp);
   const character = characterOf(state);
-  const newWords = round ? knownWords(state.progress.words).filter((id) => !round.wordsBefore.includes(id)) : [];
+  const newWords = round ? knownWords(state.progress.words).filter((id) => !round.soFar.wordsBefore.includes(id)) : [];
 
   return (
     <main className={`app ${isTab ? 'with-tabs' : ''}`}>
@@ -408,6 +408,7 @@ export function App() {
             mode={round.mode}
             roundIndex={round.index}
             roundTarget={round.target}
+            soFar={round.soFar}
             onSolved={handleSolved}
             onNext={handleNext}
             onExit={() => {
@@ -438,8 +439,8 @@ export function App() {
           <div className="round-end">
             <div className="done-rays" aria-hidden="true" />
             <Confetti />
-            <h1>{levelUp ? character.words.grew : toChild('{סִיַּמְתָּ|סִיַּמְתְּ} סֶבֶב!')}</h1>
-            {levelUp && <p className="done-stage">{character.stageTitles[stage.level - 1]}</p>}
+            <h1>{round.soFar.levelUp ? character.words.grew : toChild('{סִיַּמְתָּ|סִיַּמְתְּ} סֶבֶב!')}</h1>
+            {round.soFar.levelUp && <p className="done-stage">{character.stageTitles[stage.level - 1]}</p>}
             <div className="done-rabbit">
               <Avatar state={state} level={stage.level} mood="happy" />
             </div>
@@ -447,14 +448,14 @@ export function App() {
               {Array.from({ length: round.target }, (_, i) => <Art key={i} name="carrot" />)}
             </div>
             <div className="done-loot">
-              <span className="done-stars" role="img" aria-label={`${round.stars} כוכבים`}>
-                {Array.from({ length: round.stars }, (_, i) => (
+              <span className="done-stars" role="img" aria-label={`${round.soFar.stars} כוכבים`}>
+                {Array.from({ length: round.soFar.stars }, (_, i) => (
                   <Art key={i} name="star" style={{ animationDelay: `${i * 0.12}s` }} />
                 ))}
               </span>
-              <span className="reward-coins">+<Coin amount={round.coins} /></span>
+              <span className="reward-coins">+<Coin amount={round.soFar.coins} /></span>
             </div>
-            {STICKERS.filter((s) => state.inventory.unlockedStickers.includes(s.id) && !round.stickersBefore.includes(s.id)).map((s) => (
+            {STICKERS.filter((s) => state.inventory.unlockedStickers.includes(s.id) && !round.soFar.stickersBefore.includes(s.id)).map((s) => (
               <button key={s.id} type="button" className="new-sticker" onClick={() => openCollection('stickers')}>
                 <Art name={s.art} />
                 <span>מַדְבֵּקָה חֲדָשָׁה!<strong>{toChild(s.title)}</strong></span>
@@ -466,10 +467,10 @@ export function App() {
                 <span>קוֹרְאִים בְּלִי נִקּוּד!<strong>{newWords.join(', ')}</strong></span>
               </button>
             )}
-            <button type="button" className="big-btn" onClick={() => { setLevelUp(false); startRound(round.mode); }}>
+            <button type="button" className="big-btn" onClick={() => startRound(round.mode)}>
               עוֹד סֶבֶב
             </button>
-            <button type="button" className="soft-btn" onClick={() => leaveRoundEnd('room')}>
+            <button type="button" className="soft-btn" onClick={() => setScreen('room')}>
               הַבַּיְתָה
             </button>
           </div>
@@ -493,19 +494,20 @@ export function App() {
             state={state}
             allItems={allItems}
             storageWarning={storageWarning}
-            onUpdateSettings={(settings) => update((prev) => ({ ...prev, settings }))}
+            notify={notify}
+            onUpdateSettings={(change) => update((prev) => ({ ...prev, settings: change(prev.settings) }))}
             onRename={rename}
             onImportState={(next) => {
               saveActiveSession(null);
               setRound(null);
-              setLevelUp(false);
+              const before = stateRef.current;
               update(() => next);
               setScreen('room');
+              notify('הגיבוי שוחזר', () => update(() => before));
             }}
             onReset={() => {
               saveActiveSession(null);
               setRound(null);
-              setLevelUp(false);
               update((prev) => ({ ...createDefaultGameState(), settings: prev.settings }));
               setScreen('room');
             }}
@@ -548,6 +550,7 @@ export function App() {
           }}
         />
       )}
+      <Notice notice={notice} onClear={clearNotice} />
       {storageWarning && screen === 'parent_gate' && (
         <Sheet title="שמירה" onClose={() => setStorageWarning(null)}>
           <p>{storageWarning}</p>
