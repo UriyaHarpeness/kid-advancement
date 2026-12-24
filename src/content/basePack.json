@@ -1,0 +1,448 @@
+[
+  {
+    "id": "q_read_01",
+    "status": "approved",
+    "difficulty": "easy",
+    "type": "reading_mcq",
+    "skill": "comprehension",
+    "world": "nature",
+    "text": "בַּבֹּקֶר {name} יָצָא אֶל הַגִּנָּה. הוּא מָצָא תּוּת אָדֹם וּמָתוֹק לְיַד הָעֵץ.",
+    "question": "מַה {name} מָצָא בַּגִּנָּה?",
+    "hintSentence": "הוּא מָצָא תּוּת אָדֹם וּמָתוֹק לְיַד הָעֵץ.",
+    "explanation": "בַּסִּפּוּר כָּתוּב שֶׁהוּא מָצָא תּוּת אָדֹם וּמָתוֹק.",
+    "syllables": {
+      "בַּגִּנָּה": ["בַּ", "גִּ", "נָּה"]
+    },
+    "options": [
+      { "id": "a", "text": "תּוּת אָדֹם", "isCorrect": true },
+      { "id": "b", "text": "כַּדּוּר כָּחֹל", "isCorrect": false },
+      { "id": "c", "text": "כּוֹבַע יָרֹק", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_read_02",
+    "status": "approved",
+    "difficulty": "easy",
+    "type": "reading_mcq",
+    "skill": "detail",
+    "world": "nature",
+    "text": "לְדָנָה יֵשׁ חָתוּל לָבָן שֶׁאוֹהֵב לִישֹׁן עַל הַסַּפָּה. בָּעֶרֶב הוּא שׁוֹתֶה מַיִם מֵהַקְּעָרָה הַכְּחֻלָּה.",
+    "question": "אֵיפֹה הֶחָתוּל אוֹהֵב לִישֹׁן?",
+    "hintSentence": "לְדָנָה יֵשׁ חָתוּל לָבָן שֶׁאוֹהֵב לִישֹׁן עַל הַסַּפָּה.",
+    "explanation": "הֶחָתוּל אוֹהֵב לִישֹׁן עַל הַסַּפָּה.",
+    "syllables": {
+      "מֵהַקְּעָרָה": ["מֵ", "הַקְּ", "עָ", "רָה"]
+    },
+    "options": [
+      { "id": "a", "text": "עַל הַסַּפָּה", "isCorrect": true },
+      { "id": "b", "text": "בַּגִּנָּה", "isCorrect": false },
+      { "id": "c", "text": "עַל הַשֻּׁלְחָן", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_read_03",
+    "status": "approved",
+    "difficulty": "easy",
+    "type": "reading_mcq",
+    "skill": "comprehension",
+    "world": "music",
+    "text": "יוֹאָב הֵכִין תֹּף קָטָן מִקֻּפְסָה רֵיקָה. הוּא הִכָּה בַּתֹּף וְכָל הַחֲבֵרִים רָקְדוּ.",
+    "question": "מִמַּה יוֹאָב הֵכִין אֶת הַתֹּף?",
+    "hintSentence": "יוֹאָב הֵכִין תֹּף קָטָן מִקֻּפְסָה רֵיקָה.",
+    "explanation": "יוֹאָב הֵכִין אֶת הַתֹּף מִקֻּפְסָה רֵיקָה.",
+    "options": [
+      { "id": "a", "text": "מִקֻּפְסָה רֵיקָה", "isCorrect": true },
+      { "id": "b", "text": "מִנְּיָר", "isCorrect": false },
+      { "id": "c", "text": "מֵאֶבֶן", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_read_04",
+    "status": "approved",
+    "difficulty": "medium",
+    "type": "reading_mcq",
+    "skill": "negation",
+    "world": "adventure",
+    "text": "לְרֶקְס יֵשׁ כּוֹבַע חִלּוּץ וּפָנָס חָזָק, אֲבָל אֵין לוֹ אֵפוֹד. הוּא מְחַפֵּשׂ אֶת הָאֵפוֹד בַּתִּיק.",
+    "question": "מַה חָסֵר לְרֶקְס?",
+    "hintSentence": "לְרֶקְס יֵשׁ כּוֹבַע חִלּוּץ וּפָנָס חָזָק, אֲבָל אֵין לוֹ אֵפוֹד.",
+    "explanation": "כָּתוּב שֶׁאֵין לוֹ אֵפוֹד, לָכֵן הָאֵפוֹד חָסֵר לוֹ.",
+    "options": [
+      { "id": "a", "text": "אֵפוֹד", "isCorrect": true },
+      { "id": "b", "text": "כּוֹבַע", "isCorrect": false },
+      { "id": "c", "text": "פָּנָס", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_read_05",
+    "status": "approved",
+    "difficulty": "medium",
+    "type": "reading_mcq",
+    "skill": "detail",
+    "world": "space",
+    "text": "הַחֲלָלִית הַכְּסֻפָּה טָסָה מֵעַל הַיָּרֵחַ. הַטַּיֶּסֶת רָאֲתָה שְׁלוֹשָׁה כּוֹכָבִים זֹהֲרִים וְכַדּוּר אָדֹם גָּדוֹל.",
+    "question": "כַּמָּה כּוֹכָבִים זֹהֲרִים רָאֲתָה הַטַּיֶּסֶת?",
+    "hintSentence": "הַטַּיֶּסֶת רָאֲתָה שְׁלוֹשָׁה כּוֹכָבִים זֹהֲרִים וְכַדּוּר אָדֹם גָּדוֹל.",
+    "explanation": "הַטַּיֶּסֶת רָאֲתָה שְׁלוֹשָׁה כּוֹכָבִים זֹהֲרִים.",
+    "syllables": {
+      "הַחֲלָלִית": ["הַ", "חֲ", "לָ", "לִית"]
+    },
+    "options": [
+      { "id": "a", "text": "שְׁלוֹשָׁה", "isCorrect": true },
+      { "id": "b", "text": "שְׁנַיִם", "isCorrect": false },
+      { "id": "c", "text": "חֲמִשָּׁה", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_read_06",
+    "status": "approved",
+    "difficulty": "medium",
+    "type": "reading_mcq",
+    "skill": "negation",
+    "world": "nature",
+    "text": "שְׁלוֹשָׁה צָבִים הָלְכוּ לַנַּחַל. שְׁנַיִם נִכְנְסוּ לַמַּיִם, אֲבָל הַצָּב הַקָּטָן לֹא נִכְנַס כִּי הַמַּיִם הָיוּ קָרִים.",
+    "question": "מִי לֹא נִכְנַס לַמַּיִם?",
+    "hintSentence": "אֲבָל הַצָּב הַקָּטָן לֹא נִכְנַס כִּי הַמַּיִם הָיוּ קָרִים.",
+    "explanation": "הַצָּב הַקָּטָן לֹא נִכְנַס לַמַּיִם.",
+    "options": [
+      { "id": "a", "text": "הַצָּב הַקָּטָן", "isCorrect": true },
+      { "id": "b", "text": "כָּל הַצָּבִים", "isCorrect": false },
+      { "id": "c", "text": "שְׁנֵי הַצָּבִים הַגְּדוֹלִים", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_read_07",
+    "status": "approved",
+    "difficulty": "hard",
+    "type": "reading_mcq",
+    "skill": "comprehension",
+    "world": "science",
+    "text": "נוֹעָה בָּנְתָה גֶּשֶׁר מִקֻּבִּיּוֹת עֵץ. בַּפַּעַם הָרִאשׁוֹנָה הַגֶּשֶׁר נָפַל כִּי הָיָה צַר מִדַּי. הִיא הוֹסִיפָה עוֹד שׁוּרָה שֶׁל קֻבִּיּוֹת וְהַגֶּשֶׁר עָמַד חָזָק.",
+    "question": "מַה עָשְׂתָה נוֹעָה כְּדֵי שֶׁהַגֶּשֶׁר לֹא יִפֹּל?",
+    "hintSentence": "הִיא הוֹסִיפָה עוֹד שׁוּרָה שֶׁל קֻבִּיּוֹת וְהַגֶּשֶׁר עָמַד חָזָק.",
+    "explanation": "נוֹעָה הוֹסִיפָה עוֹד שׁוּרָה שֶׁל קֻבִּיּוֹת.",
+    "syllables": {
+      "מִקֻּבִּיּוֹת": ["מִ", "קֻּ", "בִּי", "יוֹת"]
+    },
+    "options": [
+      { "id": "a", "text": "הוֹסִיפָה עוֹד שׁוּרָה שֶׁל קֻבִּיּוֹת", "isCorrect": true },
+      { "id": "b", "text": "הִדְבִּיקָה נְיָר", "isCorrect": false },
+      { "id": "c", "text": "צָבְעָה אֶת הַגֶּשֶׁר בְּיָרֹק", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_read_08",
+    "status": "approved",
+    "difficulty": "hard",
+    "type": "reading_mcq",
+    "skill": "negation",
+    "world": "fantasy",
+    "text": "בַּיַּעַר הַקָּסוּם צוֹמְחִים פְּרָחִים שֶׁזּוֹהֲרִים בַּלַּיְלָה. אַף אֶחָד לֹא קוֹטֵף אוֹתָם, כִּי הֵם מְאִירִים אֶת הַשְּׁבִיל לַגַּחְלִילִיּוֹת.",
+    "question": "לָמָּה אַף אֶחָד לֹא קוֹטֵף אֶת הַפְּרָחִים?",
+    "hintSentence": "אַף אֶחָד לֹא קוֹטֵף אוֹתָם, כִּי הֵם מְאִירִים אֶת הַשְּׁבִיל לַגַּחְלִילִיּוֹת.",
+    "explanation": "הַפְּרָחִים מְאִירִים אֶת הַשְּׁבִיל בַּלַּיְלָה.",
+    "syllables": {
+      "לַגַּחְלִילִיּוֹת": ["לַ", "גַּחְ", "לִי", "לִי", "יוֹת"]
+    },
+    "options": [
+      { "id": "a", "text": "כִּי הֵם מְאִירִים אֶת הַשְּׁבִיל", "isCorrect": true },
+      { "id": "b", "text": "כִּי הֵם קוֹצָנִיִּים", "isCorrect": false },
+      { "id": "c", "text": "כִּי הֵם נֶעֱלָמִים בַּלַּיְלָה", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_do_01",
+    "status": "approved",
+    "difficulty": "easy",
+    "type": "read_and_do",
+    "skill": "instruction",
+    "world": "room",
+    "text": "{name} רָעֵב אַחֲרֵי שֶׁקָּפַץ בַּחֶדֶר.",
+    "question": "תֵּן לְ{name} גֶּזֶר כָּתֹם.",
+    "hintSentence": "תֵּן לְ{name} גֶּזֶר כָּתֹם.",
+    "explanation": "הַהוֹרָאָה הִיא לָתֵת גֶּזֶר כָּתֹם.",
+    "options": [
+      { "id": "a", "text": "גֶּזֶר כָּתֹם", "isCorrect": true, "actionTarget": "carrot" },
+      { "id": "b", "text": "כַּדּוּר קוֹפֵץ", "isCorrect": false, "actionTarget": "ball" },
+      { "id": "c", "text": "כּוֹבַע קוֹסֵם", "isCorrect": false, "actionTarget": "hat" }
+    ]
+  },
+  {
+    "id": "q_do_02",
+    "status": "approved",
+    "difficulty": "easy",
+    "type": "read_and_do",
+    "skill": "instruction",
+    "world": "room",
+    "text": "{name} רוֹצֶה לְשַׂחֵק עַכְשָׁו בַּחֶדֶר.",
+    "question": "בְּחַר אֶת מְכוֹנַת הַבּוּעוֹת.",
+    "hintSentence": "בְּחַר אֶת מְכוֹנַת הַבּוּעוֹת.",
+    "explanation": "צָרִיךְ לִבְחֹר אֶת מְכוֹנַת הַבּוּעוֹת.",
+    "options": [
+      { "id": "a", "text": "מְכוֹנַת בּוּעוֹת", "isCorrect": true, "actionTarget": "bubbles" },
+      { "id": "b", "text": "מִטַּת עָנָן", "isCorrect": false, "actionTarget": "bed" },
+      { "id": "c", "text": "תּוּת יַעַר", "isCorrect": false, "actionTarget": "berry" }
+    ]
+  },
+  {
+    "id": "q_do_03",
+    "status": "approved",
+    "difficulty": "medium",
+    "type": "read_and_do",
+    "skill": "instruction",
+    "world": "room",
+    "text": "יֵשׁ שֶׁמֶשׁ חֲזָקָה בַּגִּנָּה הַיּוֹם.",
+    "question": "שִׂים לְ{name} מִשְׁקְפֵי שֶׁמֶשׁ, וְלֹא צָעִיף.",
+    "hintSentence": "שִׂים לְ{name} מִשְׁקְפֵי שֶׁמֶשׁ, וְלֹא צָעִיף.",
+    "explanation": "הַהוֹרָאָה מְבַקֶּשֶׁת מִשְׁקְפֵי שֶׁמֶשׁ.",
+    "options": [
+      { "id": "a", "text": "מִשְׁקְפֵי שֶׁמֶשׁ", "isCorrect": true, "actionTarget": "sunglasses" },
+      { "id": "b", "text": "צָעִיף חַם", "isCorrect": false, "actionTarget": "scarf" },
+      { "id": "c", "text": "מִטְרִיָּה", "isCorrect": false, "actionTarget": "umbrella" }
+    ]
+  },
+  {
+    "id": "q_do_04",
+    "status": "approved",
+    "difficulty": "medium",
+    "type": "read_and_do",
+    "skill": "negation",
+    "world": "room",
+    "text": "{name} כְּבָר אָכַל גֶּזֶר, וְהוּא רוֹצֶה קִנּוּחַ שׁוֹנֶה.",
+    "question": "תֵּן לְ{name} מַשֶּׁהוּ מָתוֹק שֶׁהוּא לֹא גֶּזֶר.",
+    "hintSentence": "תֵּן לְ{name} מַשֶּׁהוּ מָתוֹק שֶׁהוּא לֹא גֶּזֶר.",
+    "explanation": "תּוּת יַעַר הוּא מָתוֹק וְלֹא גֶּזֶר.",
+    "options": [
+      { "id": "a", "text": "תּוּת יַעַר", "isCorrect": true, "actionTarget": "berry" },
+      { "id": "b", "text": "גֶּזֶר זָהֹב", "isCorrect": false, "actionTarget": "golden_carrot" },
+      { "id": "c", "text": "קַסְדָּה", "isCorrect": false, "actionTarget": "helmet" }
+    ]
+  },
+  {
+    "id": "q_do_05",
+    "status": "approved",
+    "difficulty": "hard",
+    "type": "read_and_do",
+    "skill": "instruction",
+    "world": "room",
+    "text": "הַלַּיְלָה הִגִּיעַ וְהַכּוֹכָבִים נִדְלְקוּ בַּשָּׁמַיִם. {name} רוֹצֶה לְהַבִּיט בַּיָּרֵחַ מֵהַחַלּוֹן.",
+    "question": "בְּחַר אֶת הַכְּלִי שֶׁעוֹזֵר לִרְאוֹת כּוֹכָבִים רְחוֹקִים.",
+    "hintSentence": "{name} רוֹצֶה לְהַבִּיט בַּיָּרֵחַ מֵהַחַלּוֹן.",
+    "explanation": "טֶלֶסְקוֹפּ עוֹזֵר לִרְאוֹת כּוֹכָבִים רְחוֹקִים.",
+    "options": [
+      { "id": "a", "text": "טֶלֶסְקוֹפּ", "isCorrect": true, "actionTarget": "telescope" },
+      { "id": "b", "text": "גִּיטָרָה", "isCorrect": false, "actionTarget": "guitar" },
+      { "id": "c", "text": "עֻגַת חַסָּה", "isCorrect": false, "actionTarget": "cake" }
+    ]
+  },
+  {
+    "id": "q_comp_01",
+    "status": "approved",
+    "difficulty": "easy",
+    "type": "sentence_completion",
+    "skill": "sentence_completion",
+    "world": "daily",
+    "text": "לִפְנֵי שֶׁיּוֹצְאִים בַּגֶּשֶׁם, לוֹקְחִים ___.",
+    "question": "אֵיזוֹ מִלָּה מַשְׁלִימָה אֶת הַמִּשְׁפָּט?",
+    "hintSentence": "לִפְנֵי שֶׁיּוֹצְאִים בַּגֶּשֶׁם, לוֹקְחִים ___.",
+    "explanation": "בַּגֶּשֶׁם לוֹקְחִים מִטְרִיָּה.",
+    "options": [
+      { "id": "a", "text": "מִטְרִיָּה", "isCorrect": true },
+      { "id": "b", "text": "גְּלִידָה", "isCorrect": false },
+      { "id": "c", "text": "כָּרִית", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_comp_02",
+    "status": "approved",
+    "difficulty": "medium",
+    "type": "sentence_completion",
+    "skill": "sentence_completion",
+    "world": "nature",
+    "text": "הַדְּבוֹרָה עָפָה מִפֶּרַח לְפֶרַח כְּדֵי לְהָכִין ___.",
+    "question": "אֵיזוֹ מִלָּה מַשְׁלִימָה אֶת הַמִּשְׁפָּט?",
+    "hintSentence": "הַדְּבוֹרָה עָפָה מִפֶּרַח לְפֶרַח כְּדֵי לְהָכִין ___.",
+    "explanation": "הַדְּבוֹרָה מְכִינָה דְּבַשׁ.",
+    "options": [
+      { "id": "a", "text": "דְּבַשׁ", "isCorrect": true },
+      { "id": "b", "text": "שֶׁלֶג", "isCorrect": false },
+      { "id": "c", "text": "חֹל", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_comp_03",
+    "status": "approved",
+    "difficulty": "hard",
+    "type": "sentence_completion",
+    "skill": "sentence_completion",
+    "world": "science",
+    "text": "כְּשֶׁהָאֲוִיר בַּבַּלּוֹן חַם, הַבַּלּוֹן הַגָּדוֹל ___ לְמַעְלָה.",
+    "question": "אֵיזוֹ מִלָּה מַשְׁלִימָה אֶת הַמִּשְׁפָּט?",
+    "hintSentence": "כְּשֶׁהָאֲוִיר בַּבַּלּוֹן חַם, הַבַּלּוֹן הַגָּדוֹל ___ לְמַעְלָה.",
+    "explanation": "בַּלּוֹן עִם אֲוִיר חַם עוֹלֶה לְמַעְלָה.",
+    "options": [
+      { "id": "a", "text": "עוֹלֶה", "isCorrect": true },
+      { "id": "b", "text": "צוֹלֵל", "isCorrect": false },
+      { "id": "c", "text": "חוֹפֵר", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_rid_01",
+    "status": "approved",
+    "difficulty": "easy",
+    "type": "riddle",
+    "skill": "riddle",
+    "world": "nature",
+    "text": "יֵשׁ לִי צַוָּאר אָרֹךְ מְאֹד. אֲנִי אוֹכֶלֶת עָלִים מֵרֹאשׁ הָעֵץ.",
+    "question": "מִי אֲנִי?",
+    "hintSentence": "יֵשׁ לִי צַוָּאר אָרֹךְ מְאֹד.",
+    "explanation": "לַגִּ'ירָפָה יֵשׁ צַוָּאר אָרֹךְ מְאֹד.",
+    "options": [
+      { "id": "a", "text": "גִּ'ירָפָה", "isCorrect": true },
+      { "id": "b", "text": "צְפַרְדֵּעַ", "isCorrect": false },
+      { "id": "c", "text": "אַרְנָב", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_rid_02",
+    "status": "approved",
+    "difficulty": "medium",
+    "type": "riddle",
+    "skill": "riddle",
+    "world": "nature",
+    "text": "אֲנִי גָּר בַּיָּם, יֵשׁ לִי שְׁמוֹנֶה זְרוֹעוֹת, וַאֲנִי יוֹדֵעַ לְהִתְחַבֵּא בֵּין הַסְּלָעִים.",
+    "question": "מִי אֲנִי?",
+    "hintSentence": "יֵשׁ לִי שְׁמוֹנֶה זְרוֹעוֹת.",
+    "explanation": "לַתַּמְנוּן יֵשׁ שְׁמוֹנֶה זְרוֹעוֹת.",
+    "options": [
+      { "id": "a", "text": "תַּמְנוּן", "isCorrect": true },
+      { "id": "b", "text": "דּוֹלְפִין", "isCorrect": false },
+      { "id": "c", "text": "שַׁחַף", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_rid_03",
+    "status": "approved",
+    "difficulty": "hard",
+    "type": "riddle",
+    "skill": "riddle",
+    "world": "science",
+    "text": "אֵין לִי רַגְלַיִם אֲבָל אֲנִי זָז בַּשָּׁמַיִם. לִפְעָמִים אֲנִי לָבָן וְרַךְ, וְלִפְעָמִים אֲנִי מֵבִיא גֶּשֶׁם.",
+    "question": "מִי אֲנִי?",
+    "hintSentence": "לִפְעָמִים אֲנִי מֵבִיא גֶּשֶׁם.",
+    "explanation": "הֶעָנָן זָז בַּשָּׁמַיִם וּמֵבִיא גֶּשֶׁם.",
+    "options": [
+      { "id": "a", "text": "עָנָן", "isCorrect": true },
+      { "id": "b", "text": "מָטוֹס", "isCorrect": false },
+      { "id": "c", "text": "עֲפִיפוֹן", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_tf_01",
+    "status": "approved",
+    "difficulty": "easy",
+    "type": "true_false",
+    "skill": "true_false",
+    "world": "humor",
+    "text": "דָּגִים רוֹכְבִים עַל אוֹפַנַּיִם מִתַּחַת לַמַּיִם.",
+    "question": "נָכוֹן אוֹ לֹא נָכוֹן?",
+    "hintSentence": "דָּגִים רוֹכְבִים עַל אוֹפַנַּיִם מִתַּחַת לַמַּיִם.",
+    "explanation": "דָּגִים שׁוֹחִים, הֵם לֹא רוֹכְבִים עַל אוֹפַנַּיִם!",
+    "options": [
+      { "id": "a", "text": "לֹא נָכוֹן", "isCorrect": true },
+      { "id": "b", "text": "נָכוֹן", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_tf_02",
+    "status": "approved",
+    "difficulty": "medium",
+    "type": "true_false",
+    "skill": "true_false",
+    "world": "nature",
+    "text": "הַיַּנְשׁוּף עֵר בַּלַּיְלָה וְרוֹאֶה טוֹב בַּחֹשֶׁךְ.",
+    "question": "נָכוֹן אוֹ לֹא נָכוֹן?",
+    "hintSentence": "הַיַּנְשׁוּף עֵר בַּלַּיְלָה וְרוֹאֶה טוֹב בַּחֹשֶׁךְ.",
+    "explanation": "זֶה נָכוֹן! יַנְשׁוּפִים הֵם עוֹפוֹת לַיְלָה.",
+    "options": [
+      { "id": "a", "text": "נָכוֹן", "isCorrect": true },
+      { "id": "b", "text": "לֹא נָכוֹן", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_story_forest_01",
+    "status": "approved",
+    "difficulty": "easy",
+    "type": "story_part",
+    "skill": "story",
+    "world": "fantasy",
+    "storyGroupId": "story_forest_map",
+    "storyOrder": 1,
+    "text": "פֶּרֶק 1: {name} מָצָא מַפָּה יְשָׁנָה מִתַּחַת לַמִּטָּה. עַל הַמַּפָּה הָיָה מְצֻיָּר עֵץ אַלּוֹן גָּדוֹל וְכּוֹכָב זָהֹב.",
+    "question": "אֵיפֹה {name} מָצָא אֶת הַמַּפָּה?",
+    "hintSentence": "{name} מָצָא מַפָּה יְשָׁנָה מִתַּחַת לַמִּטָּה.",
+    "explanation": "הַמַּפָּה הָיְתָה מִתַּחַת לַמִּטָּה.",
+    "options": [
+      { "id": "a", "text": "מִתַּחַת לַמִּטָּה", "isCorrect": true },
+      { "id": "b", "text": "עַל הַגַּג", "isCorrect": false },
+      { "id": "c", "text": "בְּתוֹךְ הַמְּקָרֵר", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_story_forest_02",
+    "status": "approved",
+    "difficulty": "easy",
+    "type": "story_part",
+    "skill": "story",
+    "world": "fantasy",
+    "storyGroupId": "story_forest_map",
+    "storyOrder": 2,
+    "text": "פֶּרֶק 2: {name} הָלַךְ אֶל הַיַּעַר וּפָגַשׁ סְנָאִי חָמוּד. הַסְּנָאִי אָמַר שֶׁהַשְּׁבִיל לָעֵץ הַגָּדוֹל עוֹבֵר עַל גֶּשֶׁר הָעֵץ.",
+    "question": "אֶת מִי פָּגַשׁ {name} בַּיַּעַר?",
+    "hintSentence": "{name} הָלַךְ אֶל הַיַּעַר וּפָגַשׁ סְנָאִי חָמוּד.",
+    "explanation": "הוּא פָּגַשׁ סְנָאִי חָמוּד.",
+    "options": [
+      { "id": "a", "text": "סְנָאִי חָמוּד", "isCorrect": true },
+      { "id": "b", "text": "פִּיל אָפֹר", "isCorrect": false },
+      { "id": "c", "text": "דֹּב קֹטֶב", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_story_forest_03",
+    "status": "approved",
+    "difficulty": "medium",
+    "type": "story_part",
+    "skill": "story",
+    "world": "fantasy",
+    "storyGroupId": "story_forest_map",
+    "storyOrder": 3,
+    "text": "פֶּרֶק 3: {name} וְהַסְּנָאִי עָבְרוּ אֶת הַגֶּשֶׁר וְהִגִּיעוּ לְעֵץ הָאַלּוֹן. בֵּין הַשָּׁרָשִׁים הָיְתָה תֵּבָה קְטַנָּה בְּצֶבַע יָרֹק.",
+    "question": "מַה הָיָה בֵּין הַשָּׁרָשִׁים שֶׁל הָעֵץ?",
+    "hintSentence": "בֵּין הַשָּׁרָשִׁים הָיְתָה תֵּבָה קְטַנָּה בְּצֶבַע יָרֹק.",
+    "explanation": "בֵּין הַשָּׁרָשִׁים הָיְתָה תֵּבָה יְרֻקָּה קְטַנָּה.",
+    "options": [
+      { "id": "a", "text": "תֵּבָה יְרֻקָּה קְטַנָּה", "isCorrect": true },
+      { "id": "b", "text": "סִירָה לְבָנָה", "isCorrect": false },
+      { "id": "c", "text": "שָׁעוֹן גָּדוֹל", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_story_forest_04",
+    "status": "approved",
+    "difficulty": "medium",
+    "type": "story_part",
+    "skill": "story",
+    "world": "fantasy",
+    "storyGroupId": "story_forest_map",
+    "storyOrder": 4,
+    "text": "פֶּרֶק 4: הֵם פָּתְחוּ אֶת הַתֵּבָה וּמָצְאוּ שְׁנֵי גְּזָרִים זְהֻבִּים וְאֱגוֹז מָתוֹק. {name} חָלַק אֶת הָאוֹצָר עִם הַסְּנָאִי וְשְׁנֵיהֶם חָגְגוּ.",
+    "question": "מַה עָשָׂה {name} עִם הָאוֹצָר?",
+    "hintSentence": "{name} חָלַק אֶת הָאוֹצָר עִם הַסְּנָאִי וְשְׁנֵיהֶם חָגְגוּ.",
+    "explanation": "{name} חָלַק אֶת הָאוֹצָר עִם הַסְּנָאִי.",
+    "options": [
+      { "id": "a", "text": "חָלַק אוֹתוֹ עִם הַסְּנָאִי", "isCorrect": true },
+      { "id": "b", "text": "זָרַק אוֹתוֹ לַנַּחַל", "isCorrect": false },
+      { "id": "c", "text": "הֶחְבִּיא אוֹתוֹ בַּחוֹל", "isCorrect": false }
+    ]
+  }
+]
