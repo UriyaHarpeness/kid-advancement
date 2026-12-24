@@ -1,4 +1,5 @@
 import { modeOf } from './activities';
+import { isWordGameOpen } from './wordProgress';
 import type {
   ActivityMode,
   AttemptRecord,
@@ -209,7 +210,7 @@ export function getNextStoryParts(items: ContentItem[], done: Done): ContentItem
 export function getAllowedItems(allItems: ContentItem[], settings: ParentSettings): ContentItem[] {
   const hidden = new Set(settings.hiddenQuestionIds);
   const reviewed = new Set(settings.reviewedQuestionIds);
-  return allItems.filter((item) => !hidden.has(item.id) && (!settings.reviewedOnly || reviewed.has(item.id)));
+  return allItems.filter((item) => !hidden.has(item.id) && (item.type !== 'bare_word' || settings.nikud !== 'full') && (!settings.reviewedOnly || reviewed.has(item.id)));
 }
 
 /**
@@ -229,7 +230,7 @@ export function selectNextItem(
   const { done } = state.progress;
   const mode = modeOverride ?? settings.activityMode;
   const allowed = getAllowedItems(allItems, settings);
-  const mayShow = (item: ContentItem) => settings.allowRepeats || timesDone(done, item) === 0;
+  const mayShow = (item: ContentItem) => (settings.allowRepeats || timesDone(done, item) === 0) && isWordGameOpen(item, state);
 
   const storyParts = getNextStoryParts(allowed, done).filter(mayShow);
   if (mode === 'story') {

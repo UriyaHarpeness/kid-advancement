@@ -8,6 +8,8 @@ import type {
 import { characterOf } from '../../characters';
 import { modeOf } from '../../domain/activities';
 import { getAllowedItems } from '../../domain/progression';
+import { BARE_WORDS } from '../../content/bareWords';
+import { knownWords } from '../../domain/wordProgress';
 import { InstallCard } from './InstallCard';
 import { SettingsPanel } from './SettingsPanel';
 import { formatPetText } from '../../content';
@@ -42,6 +44,7 @@ const SKILL_LABELS: Record<ReadingSkill, string> = {
   story: 'מיני-סיפור',
   matching: 'התאמת מילים לתמונות',
   word_order: 'סידור משפט',
+  bare_word: 'מילה בלי ניקוד',
 };
 
 const MODE_LABELS = [
@@ -121,6 +124,8 @@ export function ParentDashboard({
       return { label, total: items.length, left: items.filter((i) => !state.progress.done[i.id]).length };
     });
   }, [allItems, state.settings, state.progress.done]);
+
+  const known = knownWords(state.progress.words);
 
   function patchSettings(partial: Partial<ParentSettings>) {
     onUpdateSettings({ ...state.settings, ...partial });
@@ -240,6 +245,19 @@ export function ParentDashboard({
               </div>
             ))}
           </section>
+          {state.settings.nikud !== 'full' && (
+            <section className="panel">
+              <h2>קריאה בלי ניקוד</h2>
+              <div className="skill">
+                <span className="set-split">
+                  מילים שקורא בלי ניקוד
+                  <span className="muted-text">{known.length} מתוך {BARE_WORDS.size}</span>
+                </span>
+                <Bar value={known.length / BARE_WORDS.size} label="מילים שקורא בלי ניקוד" />
+              </div>
+              {known.length > 0 && <p className="muted-text">{known.join(', ')}</p>}
+            </section>
+          )}
           <InstallCard />
           <section className="panel">
             <h2>הצלחה ראשונה לפי מיומנות</h2>
