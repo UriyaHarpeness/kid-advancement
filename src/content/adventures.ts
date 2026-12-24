@@ -249,3 +249,20 @@ export function endingKeys(adventure: Adventure): string[] {
     .filter(([, page]) => page.ending)
     .map(([id]) => endingKey(adventure.id, id));
 }
+
+/** The pages from `start` to one ending, so the child can re-read a discovered path as a book. */
+export function pathToEnding(adventure: Adventure, endingId: string): AdventureNode[] {
+  const queue: string[][] = [['start']];
+  const seen = new Set<string>(['start']);
+  while (queue.length > 0) {
+    const path = queue.shift()!;
+    const last = path[path.length - 1]!;
+    if (last === endingId) return path.map((id) => adventure.pages[id]!).filter(Boolean);
+    for (const [, to] of adventure.pages[last]?.choices ?? []) {
+      if (seen.has(to)) continue;
+      seen.add(to);
+      queue.push([...path, to]);
+    }
+  }
+  return [];
+}

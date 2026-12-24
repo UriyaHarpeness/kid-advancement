@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_ADVENTURES, endingKeys, getAdventures } from './adventures';
+import { ALL_ADVENTURES, endingKeys, getAdventures, pathToEnding } from './adventures';
 import { checkHebrewNikud } from './validator';
 
 describe('adventures', () => {
@@ -32,5 +32,14 @@ describe('adventures', () => {
   it('leaves out trademarked characters when the home pack is off', () => {
     expect(getAdventures(false).some((a) => a.commercialPack)).toBe(false);
     expect(getAdventures(true)).toHaveLength(ALL_ADVENTURES.length);
+  });
+
+  it('reconstructs the pages from start to any discovered ending', () => {
+    const cave = ALL_ADVENTURES.find((a) => a.id === 'adv_cave')!;
+    const pages = pathToEnding(cave, 'water');
+    expect(pages).toHaveLength(3);
+    expect(pages[0]).toBe(cave.pages.start);
+    expect(pages.at(-1)?.ending?.title).toBe('חָבֵר עִם אֵשׁ');
+    expect(pathToEnding(cave, 'missing')).toEqual([]);
   });
 });
