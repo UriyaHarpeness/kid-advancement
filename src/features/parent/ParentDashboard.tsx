@@ -5,6 +5,7 @@ import type {
   ParentSettings,
   ReadingSkill,
 } from '../../domain/types';
+import { InstallCard } from './InstallCard';
 import { SettingsPanel } from './SettingsPanel';
 import { formatPetText } from '../../content';
 import { Bar } from '../../ui/widgets';
@@ -207,6 +208,7 @@ export function ParentDashboard({
             <div className="kpi"><strong>{kpis.avgSec} שנ׳</strong>זמן ממוצע לשאלה</div>
             <div className="kpi"><strong>{kpis.guesses}</strong>חשד לניחוש</div>
           </div>
+          <InstallCard />
           <section className="panel">
             <h2>הצלחה ראשונה לפי מיומנות</h2>
             {skillStats.length === 0 && <p className="muted-text">הנתונים יופיעו אחרי השאלה הראשונה.</p>}

@@ -49,6 +49,9 @@ describe('read-and-do round', () => {
 
     expect(new Set(seen).size).toBe(3);
     expect(screen.getByRole('button', { name: 'עוֹד סֶבֶב' })).toBeInTheDocument();
+    // Three perfect answers: nine stars, and the stickers earned on the way.
+    expect(screen.getByRole('img', { name: '9 כוכבים' })).toBeInTheDocument();
+    expect(document.querySelectorAll('.new-sticker')).toHaveLength(2);
   });
 
   it('keeps the reward even if the child leaves without pressing next', async () => {
