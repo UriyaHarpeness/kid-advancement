@@ -30,7 +30,7 @@ export function checkHebrewNikud(text: string): string[] {
   const words = text
     .replace(/\{name\}/g, '')
     .replace(/['׳]/g, '')
-    .split(/[\s,.;:!?()[\]"״־–—_-]+/)
+    .split(/[\s,.;:!?()[\]{}|"״־–—_-]+/)
     .filter((w) => HEBREW_LETTER_RE.test(w));
 
   for (const word of words) {

@@ -133,7 +133,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
     [item.options, session.optionsOrder],
   );
 
-  const fill = (text: string) => formatPetText(text, state.pet.name);
+  const fill = (text: string) => formatPetText(text, state.pet.name, settings.petGender);
   const isMale = settings.addressing === 'male';
   const stepsDone = session.stepsDone ?? [];
   const wrongCount = session.wrongClicks.length;

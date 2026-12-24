@@ -210,6 +210,20 @@ describe('word games and the rabbit at home', () => {
     expect(bare()).toHaveLength(0);
   });
 
+  it('uses the pet gender setting in stories', async () => {
+    const state = createDefaultGameState();
+    state.settings.soundEnabled = false;
+    state.settings.readingDelaySeconds = 0;
+    state.settings.petGender = 'female';
+    state.pet.name = 'בֶּלָּה';
+    state.pet.nameChosen = true;
+    await saveGameState(state);
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'סִפּוּרִים' }));
+    fireEvent.click(screen.getByRole('button', { name: /הֶעָנָן שֶׁהָלַךְ לְאִבּוּד/ }));
+    expect(document.querySelector('.reading-text')).toHaveTextContent('בֶּלָּה מָצְאָה');
+  });
+
   it('resets the game after a confirmation, and keeps the parent settings', async () => {
     const state = createDefaultGameState();
     state.settings.soundEnabled = false;

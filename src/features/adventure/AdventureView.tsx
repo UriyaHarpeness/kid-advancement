@@ -32,7 +32,7 @@ export function AdventureView({ state, adventures, onEnding, onStep, onExit }: A
   const { settings } = state;
   const found = state.inventory.foundEndings;
   const page = open?.pages[pageId];
-  const text = page ? formatPetText(page.text, state.pet.name) : '';
+  const text = page ? formatPetText(page.text, state.pet.name, state.settings.petGender) : '';
 
   // A short pause, so that a choice is made after reading and not before.
   useEffect(() => {

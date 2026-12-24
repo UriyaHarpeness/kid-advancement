@@ -96,6 +96,8 @@ export interface ParentSettings {
   fontScale: number;
   lineHeight: number;
   addressing: GenderAddressing;
+  /** Grammatical gender used for the pet in stories and tasks. */
+  petGender: GenderAddressing;
   hiddenQuestionIds: string[];
   /** Questions the parent has read and confirmed. */
   reviewedQuestionIds: string[];

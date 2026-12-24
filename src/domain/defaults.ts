@@ -50,6 +50,7 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       fontScale: 1.0,
       lineHeight: 2.0,
       addressing: 'male',
+      petGender: 'male',
       hiddenQuestionIds: [],
       reviewedQuestionIds: [],
       reviewedOnly: false,
