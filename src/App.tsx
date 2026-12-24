@@ -484,7 +484,7 @@ export function App() {
           />
         )}
         {screen === 'shop' && <ShopView state={state} onBuyOrEquip={handleShop} />}
-        {screen === 'library' && <LibraryView state={state} items={allItems} onPlayStory={(id) => startRound('story', id)} />}
+        {screen === 'library' && <LibraryView state={state} items={allItems} adventures={adventures} onPlayStory={(id) => startRound('story', id)} />}
         {screen === 'stickers' && <StickersView state={state} tab={collectionTab} onTab={setCollectionTab} />}
         {screen === 'parent_gate' && (
           <ParentGate onUnlock={() => setScreen('parent_dashboard')} onCancel={() => setScreen('room')} />
