@@ -1,0 +1,92 @@
+[
+  {
+    "id": "q_home_paw_01",
+    "status": "approved",
+    "difficulty": "easy",
+    "type": "reading_mcq",
+    "skill": "comprehension",
+    "world": "rescue_pups",
+    "commercialPack": true,
+    "text": "הַכְּלָבִים שֶׁל יְחִידַת הַחִלּוּץ עָלוּ לְמִגְדַּל הַתַּצְפִּית. הֵם רָאוּ חֲתַלְתּוּל שֶׁטִּפֵּס עַל עֵץ גָּבוֹהַּ וְלֹא יָדַע אֵיךְ לָרֶדֶת.",
+    "question": "מִי נִתְקַע עַל הָעֵץ הַגָּבוֹהַּ?",
+    "hintSentence": "הֵם רָאוּ חֲתַלְתּוּל שֶׁטִּפֵּס עַל עֵץ גָּבוֹהַּ.",
+    "explanation": "חֲתַלְתּוּל טִפֵּס עַל הָעֵץ.",
+    "options": [
+      { "id": "a", "text": "חֲתַלְתּוּל", "isCorrect": true },
+      { "id": "b", "text": "פִּיל", "isCorrect": false },
+      { "id": "c", "text": "דָּג", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_home_paw_02",
+    "status": "approved",
+    "difficulty": "medium",
+    "type": "reading_mcq",
+    "skill": "detail",
+    "world": "rescue_pups",
+    "commercialPack": true,
+    "text": "כֶּלֶב הַכַּבָּאוּת הֵבִיא סֻלָּם אָרֹךְ, וְהַכַּלְבָּה הַטַּיֶּסֶת הִבִּיטָה מִלְמַעְלָה. יַחַד הֵם הוֹרִידוּ אֶת הַחֲתַלְתּוּל בִּזְהִירוּת.",
+    "question": "מַה הֵבִיא כֶּלֶב הַכַּבָּאוּת?",
+    "hintSentence": "כֶּלֶב הַכַּבָּאוּת הֵבִיא סֻלָּם אָרֹךְ.",
+    "explanation": "הוּא הֵבִיא סֻלָּם אָרֹךְ.",
+    "options": [
+      { "id": "a", "text": "סֻלָּם אָרֹךְ", "isCorrect": true },
+      { "id": "b", "text": "סִירָה", "isCorrect": false },
+      { "id": "c", "text": "תֹּף", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_home_min_01",
+    "status": "approved",
+    "difficulty": "easy",
+    "type": "reading_mcq",
+    "skill": "comprehension",
+    "world": "minions",
+    "commercialPack": true,
+    "text": "שְׁנֵי יְצוּרִים צְהֻבִּים מְצַחֲקִים בָּנוּ מְכוֹנָה שֶׁמְּקַלֶּפֶת בָּנָנוֹת. הַמְּכוֹנָה הֵעִיפָה בָּנָנָה יָשָׁר עַל הַכּוֹבַע שֶׁלָּהֶם וְכֻלָּם צָחֲקוּ.",
+    "question": "מַה הַמְּכוֹנָה מְקַלֶּפֶת?",
+    "hintSentence": "שְׁנֵי יְצוּרִים צְהֻבִּים מְצַחֲקִים בָּנוּ מְכוֹנָה שֶׁמְּקַלֶּפֶת בָּנָנוֹת.",
+    "explanation": "הַמְּכוֹנָה מְקַלֶּפֶת בָּנָנוֹת.",
+    "options": [
+      { "id": "a", "text": "בָּנָנוֹת", "isCorrect": true },
+      { "id": "b", "text": "גְּזָרִים", "isCorrect": false },
+      { "id": "c", "text": "אֲבָנִים", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_home_fam_01",
+    "status": "approved",
+    "difficulty": "medium",
+    "type": "reading_mcq",
+    "skill": "detail",
+    "world": "family_adventure",
+    "commercialPack": true,
+    "text": "הַסְּפִינָה \"הַדְּרָקוֹן הַצּוֹהֵל\" הִפְלִיגָה אֶל מַמְלֶכֶת הָעֲנָנִים. מִיצִי הַחֲתוּלָה וְנֶמוֹ הַכֶּלֶב חִפְּשׂוּ שֶׁבֶר שֶׁל קְרִיסְטַל הַזְּמַן.",
+    "question": "מַה חִפְּשׂוּ מִיצִי וְנֶמוֹ?",
+    "hintSentence": "מִיצִי הַחֲתוּלָה וְנֶמוֹ הַכֶּלֶב חִפְּשׂוּ שֶׁבֶר שֶׁל קְרִיסְטַל הַזְּמַן.",
+    "explanation": "הֵם חִפְּשׂוּ שֶׁבֶר שֶׁל קְרִיסְטַל הַזְּמַן.",
+    "options": [
+      { "id": "a", "text": "שֶׁבֶר שֶׁל קְרִיסְטַל הַזְּמַן", "isCorrect": true },
+      { "id": "b", "text": "מִטְרִיָּה אֲדֻמָּה", "isCorrect": false },
+      { "id": "c", "text": "נַעֲלֵי סְפּוֹרְט", "isCorrect": false }
+    ]
+  },
+  {
+    "id": "q_home_fam_02",
+    "status": "approved",
+    "difficulty": "hard",
+    "type": "reading_mcq",
+    "skill": "comprehension",
+    "world": "family_adventure",
+    "commercialPack": true,
+    "text": "בְּמַמְלֶכֶת גַּלֵּי־עַד, הַדּוֹלְפִינִים וְצַב הַיָּם שָׁמְרוּ עַל \"לֵב הָאוֹקְיָנוֹס\". בֶּלָּה הָאַרְנֶבֶת הֵכִינָה לְכֻלָּם פִּיצַת \"אֵשׁ גָּלַקְטִית\" לַחֲגִיגָה.",
+    "question": "מַה הֵכִינָה בֶּלָּה הָאַרְנֶבֶת לַחֲגִיגָה?",
+    "hintSentence": "בֶּלָּה הָאַרְנֶבֶת הֵכִינָה לְכֻלָּם פִּיצַת \"אֵשׁ גָּלַקְטִית\" לַחֲגִיגָה.",
+    "explanation": "בֶּלָּה הֵכִינָה פִּיצַת \"אֵשׁ גָּלַקְטִית\".",
+    "options": [
+      { "id": "a", "text": "פִּיצַת \"אֵשׁ גָּלַקְטִית\"", "isCorrect": true },
+      { "id": "b", "text": "מְרַק יְרָקוֹת", "isCorrect": false },
+      { "id": "c", "text": "עוּגַת תַּפּוּחִים", "isCorrect": false }
+    ]
+  }
+]
