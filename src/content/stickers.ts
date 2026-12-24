@@ -1,4 +1,5 @@
 import type { AttemptRecord, GameState } from '../domain/types';
+import { knownWords } from '../domain/wordProgress';
 import type { ArtName } from '../ui/Art';
 
 export interface StickerDef {
@@ -15,6 +16,7 @@ const all = (s: GameState) => s.attempts.length;
 /** Different days in total. A missed day never sets the child back. */
 const days = (s: GameState) => new Set(s.attempts.map((a) => new Date(a.ts).toDateString())).size;
 const endings = (s: GameState) => s.inventory.foundEndings.length;
+const words = (s: GameState) => knownWords(s.progress.words).length;
 const stories = (s: GameState) => s.inventory.unlockedStoryIds.length;
 
 export const STICKERS: StickerDef[] = [
@@ -25,6 +27,7 @@ export const STICKERS: StickerDef[] = [
   { id: 'read_10', title: 'עֲשָׂרָה גְּזָרִים', art: 'carrot', description: 'עֶשֶׂר מְשִׂימוֹת', goal: 10, count: all },
   { id: 'first_try_10', title: 'קוֹרֵא מְדֻיָּק', art: 'target', description: 'עֶשֶׂר הַצְלָחוֹת בַּנִּסָּיוֹן הָרִאשׁוֹן', goal: 10, count: attempts((a) => a.firstTryCorrect) },
   { id: 'endings_3', title: 'הַרְפַּתְקָן', art: 'map', description: 'שְׁלוֹשָׁה סוֹפִים בְּהַרְפַּתְקָאוֹת', goal: 3, count: endings },
+  { id: 'words_5', title: 'מִשְׁקְפֵי קֶסֶם', art: 'sunglasses', description: 'חָמֵשׁ מִלִּים בְּלִי נִקּוּד', goal: 5, count: words },
   { id: 'riddles_5', title: 'בַּלָּשׁ חִידוֹת', art: 'search', description: 'חָמֵשׁ חִידוֹת', goal: 5, count: attempts((a) => a.skill === 'riddle') },
   { id: 'match_5', title: 'אַלּוּף הַהַתְאָמוֹת', art: 'puzzle', description: 'חָמֵשׁ הַתְאָמוֹת', goal: 5, count: attempts((a) => a.skill === 'matching') },
   { id: 'order_5', title: 'בּוֹנֵה מִשְׁפָּטִים', art: 'key', description: 'חֲמִשָּׁה מִשְׁפָּטִים', goal: 5, count: attempts((a) => a.skill === 'word_order') },
@@ -36,7 +39,9 @@ export const STICKERS: StickerDef[] = [
   { id: 'hard_10', title: 'אוֹהֵב אֶתְגָּרִים', art: 'crystal', description: 'עֶשֶׂר מְשִׂימוֹת קָשׁוֹת', goal: 10, count: attempts((a) => a.difficulty === 'hard') },
   { id: 'days_10', title: 'עֵץ חָזָק', art: 'tree', description: 'קְרִיאָה בַּעֲשָׂרָה יָמִים', goal: 10, count: days },
   { id: 'endings_12', title: 'מְגַלֵּה הַסּוֹפִים', art: 'flashlight', description: 'שְׁנֵים עָשָׂר סוֹפִים בְּהַרְפַּתְקָאוֹת', goal: 12, count: endings },
+  { id: 'words_25', title: 'צַיַּד מִלִּים', art: 'telescope', description: 'עֶשְׂרִים וְחָמֵשׁ מִלִּים בְּלִי נִקּוּד', goal: 25, count: words },
   { id: 'read_75', title: 'שׁוֹמֵר הַטִּירָה', art: 'castle', description: 'שִׁבְעִים וְחָמֵשׁ מְשִׂימוֹת', goal: 75, count: all },
+  { id: 'words_80', title: 'קוֹסֵם הַמִּלִּים', art: 'wizard_hat', description: 'שְׁמוֹנִים מִלִּים בְּלִי נִקּוּד', goal: 80, count: words },
   { id: 'read_150', title: 'כֶּתֶר הַקְּרִיאָה', art: 'crown', description: 'מֵאָה וַחֲמִשִּׁים מְשִׂימוֹת', goal: 150, count: all },
 ];
 

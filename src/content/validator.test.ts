@@ -99,6 +99,7 @@ describe('content validator', () => {
 
   it('serves the whole library once, without a single repeat', () => {
     const state = createDefaultGameState();
+    state.settings.nikud = 'advanced';
     const seen: string[] = [];
     for (let next = selectNextItem(ALL_CONTENT_ITEMS, state, 'mixed'); next; next = selectNextItem(ALL_CONTENT_ITEMS, state, 'mixed')) {
       seen.push(next.id);

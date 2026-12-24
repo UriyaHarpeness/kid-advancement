@@ -111,6 +111,20 @@ export function SettingsPanel({ settings, petName, petKind, onChange, onRename, 
       </Group>
 
       <Group title="קריאה">
+        <Choice
+          label="ניקוד בטקסטים"
+          value={settings.nikud}
+          options={[['full', 'מלא'], ['auto', 'אוטומטי'], ['advanced', 'מתקדם']]}
+          onChange={(nikud) => onChange({ nikud })}
+        />
+        <p className="set-note">
+          {settings.nikud === 'full'
+            ? 'כל המילים מנוקדות תמיד.'
+            : settings.nikud === 'auto'
+              ? 'הניקוד יורד ממילה אחת בכל פעם, אחרי שפגש אותה ב־3 טקסטים לפחות, ביומיים שונים, בלי לבקש עזרה.'
+              : 'כל המילים שברשימה מופיעות בלי ניקוד מיד. מתאים למי שכבר קורא בביטחון.'}
+          {settings.nikud !== 'full' && ' לחיצה על מילה מחזירה את הניקוד. השאלות והתשובות נשארות מנוקדות.'}
+        </p>
         <Toggle label="זמן קריאה לפי אורך הטקסט" note="התשובות נפתחות אחרי זמן קריאה קצר." checked={auto} onChange={(on) => onChange({ readingDelaySeconds: on ? 'auto' : 5 })} />
         {!auto && (
           <Slider label="זמן קריאה" value={Number(settings.readingDelaySeconds)} text={`${settings.readingDelaySeconds} שנ׳`} min={0} max={10} step={1} onChange={(readingDelaySeconds) => onChange({ readingDelaySeconds })} />

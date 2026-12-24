@@ -1,4 +1,5 @@
 import type { ParentSettings } from '../../domain/types';
+import { findBareWord } from '../../content/bareWords';
 import { SYLLABLES } from '../../content/syllables';
 import { speakWord, useHebrewVoice } from '../../audio/speech';
 import { Icon } from '../../ui/Icon';
@@ -8,12 +9,25 @@ interface HelpTextProps {
   text: string;
   settings: ParentSettings;
   onOpen: (word: string) => void;
+  /** Ids of words that are shown without nikud. */
+  bare?: string[];
+  /** A tap on such a word brings its nikud back. */
+  onReveal?: (id: string) => void;
 }
 
 /** Text whose words can be tapped for syllables or for listening. */
-export function HelpText({ text, settings, onOpen }: HelpTextProps) {
+export function HelpText({ text, settings, onOpen, bare = [], onReveal }: HelpTextProps) {
   const canSpeak = useHebrewVoice() !== null && settings.wordAudioEnabled;
   return text.split(/([\u0591-\u05EA]+)/).map((word, i) => {
+    const found = bare.length > 0 ? findBareWord(word) : null;
+    if (found && bare.includes(found.id)) {
+      const reveal = () => onReveal?.(found.id);
+      return (
+        <span key={i} role="button" tabIndex={0} className="bare-word" onClick={reveal} onKeyDown={(e) => e.key === 'Enter' && reveal()}>
+          {found.bare}
+        </span>
+      );
+    }
     const hasSyllables = settings.decodingHelperEnabled && SYLLABLES.has(word);
     if (!/[\u05D0-\u05EA]/.test(word) || (!hasSyllables && !canSpeak)) return word;
     // A span, so that the comma after a word never drops to the next line.

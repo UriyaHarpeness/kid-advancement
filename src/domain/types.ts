@@ -13,7 +13,8 @@ export type QuestionType =
   | 'riddle'
   | 'true_false'
   | 'match_pairs'
-  | 'order_words';
+  | 'order_words'
+  | 'bare_word';
 
 export type ReadingSkill =
   | 'comprehension'
@@ -25,7 +26,8 @@ export type ReadingSkill =
   | 'instruction'
   | 'story'
   | 'matching'
-  | 'word_order';
+  | 'word_order'
+  | 'bare_word';
 
 export type EarStyle = 'upright' | 'lop' | 'half_lop';
 export type FurPattern = 'solid' | 'spotted' | 'belly' | 'ear_tips' | 'sparkles';
@@ -101,6 +103,8 @@ export interface ParentSettings {
   reviewedOnly: boolean;
   /** Whether finished questions may return once nothing new is left. */
   allowRepeats: boolean;
+  /** Full nikud, or none on words that are familiar (auto) or listed (advanced). */
+  nikud: 'full' | 'auto' | 'advanced';
 }
 
 export interface ClickEvent {
@@ -124,6 +128,10 @@ export interface ActiveSession {
   stepsDone?: string[];
   /** How many clues of a riddle are open. */
   cluesShown?: number;
+  /** Words whose nikud was brought back. */
+  revealed?: string[];
+  /** The nikud of the whole text was brought back. */
+  glasses?: boolean;
   mode?: ActivityMode;
   roundIndex?: number;
   roundTarget?: number;
@@ -142,6 +150,16 @@ export interface ReviewScheduleItem {
   intervalDays: number;
 }
 
+/** How well the child knows one word from `content/bareWords.ts`. */
+export interface WordProgress {
+  /** Texts and days in which it was read with nikud, without help. */
+  texts: number;
+  days: number;
+  lastDay: string;
+  /** Times it was read without nikud. */
+  bareReads: number;
+}
+
 export interface DoneRecord {
   times: number;
   lastAt: string;
@@ -150,6 +168,7 @@ export interface DoneRecord {
 export interface ProgressState {
   /** Everything the child has finished, by content id. Decides what is new. */
   done: Record<string, DoneRecord>;
+  words: Record<string, WordProgress>;
   dailyMission: DailyMission;
   streak: number;
   reviewQueue: ReviewScheduleItem[];

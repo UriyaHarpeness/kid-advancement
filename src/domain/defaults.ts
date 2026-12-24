@@ -54,9 +54,11 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       reviewedQuestionIds: [],
       reviewedOnly: false,
       allowRepeats: false,
+      nikud: 'auto',
     },
     progress: {
       done: {},
+      words: {},
       dailyMission: { date: iso.slice(0, 10), completed: 0, target: 3, claimed: false },
       streak: 0,
       reviewQueue: [],

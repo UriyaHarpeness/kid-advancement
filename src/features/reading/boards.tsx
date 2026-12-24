@@ -22,7 +22,7 @@ export interface BoardProps {
 
 /** Tapping options: one right answer, or several steps in order. */
 function OptionsBoard({ item, options, ready, solved, stepsDone, wrongClicks, fill, onAnswer }: BoardProps) {
-  const isPicture = item.type === 'read_and_do';
+  const isPicture = item.options.some((o) => o.picture);
   const isOrder = item.type === 'order_words';
   const { sequence } = item;
   return (
@@ -134,5 +134,6 @@ export const BOARDS: Record<QuestionType, BoardDef> = {
   story_part: options,
   read_and_do: { Board: OptionsBoard, Above: StepsSoFar },
   match_pairs: { Board: MatchBoard, retry: 'כִּמְעַט! אוּלַי תְּמוּנָה אַחֶרֶת?' },
+  bare_word: { Board: OptionsBoard, retry: 'כִּמְעַט! לְחִיצָה עַל הַמִּלָּה מַחְזִירָה אֶת הַנִּקּוּד' },
   order_words: { Board: OptionsBoard, Above: SentenceSoFar, retry: 'כִּמְעַט! אֵיזוֹ מִלָּה מַתְאִימָה עַכְשָׁו?' },
 };
