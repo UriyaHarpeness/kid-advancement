@@ -1,0 +1,406 @@
+import type { ReactNode, SVGProps } from 'react';
+
+const OUTLINE = '#5b4636';
+
+const carrot = (body: string) => (
+  <>
+    <path d="M34 20q-3-12-10-13 0 8 5 14M36 19q0-12 8-14 4 8-3 15M38 21q8-9 15-6-1 8-11 10" fill="#5fb85a" />
+    <path d="M28 21q8-5 16 3 4 6-2 12Q30 52 12 57q-3 0-2-4 4-18 18-32z" fill={body} />
+    <path d="M26 30l6 4M22 40l5 3M36 32l4 3" fill="none" />
+  </>
+);
+const flower = (petal: string) => (
+  <>
+    <path d="M32 34v24M32 50q10-2 12-10-10 0-12 10" fill="#5fb85a" />
+    {[0, 60, 120, 180, 240, 300].map((a) => (
+      <ellipse key={a} cx="32" cy="11" rx="6" ry="9" fill={petal} transform={`rotate(${a} 32 23)`} />
+    ))}
+    <circle cx="32" cy="23" r="7" fill="#a8703a" />
+  </>
+);
+const STAR = 'M32 6l8 17 18 2-13 13 3 19-16-9-16 9 3-19L6 25l18-2z';
+
+/** Every picture in the game, in the same line and palette as the rabbit. */
+const PICTURES = {
+  carrot: carrot('#ff9a4a'),
+  golden_carrot: (
+    <>
+      {carrot('#ffd23f')}
+      <path d="M50 38l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM12 14l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fff2b0" strokeWidth="1.5" />
+    </>
+  ),
+  berry: (
+    <>
+      <path d="M32 58Q8 42 11 25q4-9 21-7 17-2 21 7 3 17-21 33z" fill="#ec4b5d" />
+      <path d="M32 21q-12 4-17-3 8-7 17-5 9-2 17 5-5 7-17 3zM32 14V6" fill="#5fb85a" />
+      <path d="M22 31v2M32 30v2M42 31v2M26 41v2M37 41v2M32 49v1" stroke="#ffe08a" fill="none" />
+    </>
+  ),
+  banana: (
+    <>
+      <path d="M46 8q4-1 5 3 7 26-13 38-14 8-27 2-2-3 1-5 32-3 32-34z" fill="#ffd94f" />
+      <path d="M44 9l6-3 2 6-6 2zM11 46l-3 4 4 3z" fill="#8a5a2b" />
+      <path d="M47 18q0 24-22 32" fill="none" />
+    </>
+  ),
+  apple: (
+    <>
+      <path d="M32 21q-10-7-18 1-8 11 1 26 7 12 17 7 10 5 17-7 9-15 1-26-8-8-18-1z" fill="#ec4b5d" />
+      <path d="M32 21q0-8 4-13" fill="none" />
+      <path d="M35 14q6-9 15-6-4 9-15 6z" fill="#5fb85a" />
+      <path d="M18 29q-3 6 0 12" fill="none" stroke="#ffb3bb" />
+    </>
+  ),
+  pizza: (
+    <>
+      <path d="M8 18l48 0-24 40z" fill="#ffd66b" />
+      <path d="M6 18q0-9 9-9h34q9 0 9 9-6 5-26 5T6 18z" fill="#d9914a" />
+      <circle cx="25" cy="30" r="5" fill="#e2574c" />
+      <circle cx="40" cy="31" r="5" fill="#e2574c" />
+      <circle cx="32" cy="44" r="4" fill="#e2574c" />
+    </>
+  ),
+  water: (
+    <>
+      <path d="M14 10h36l-5 46H19z" fill="#eef8ff" />
+      <path d="M16 25q8-5 16 0t16 0l-3 31H19z" fill="#69bdf0" />
+      <path d="M24 34v12" fill="none" stroke="#fff" />
+    </>
+  ),
+  ball: (
+    <>
+      <circle cx="32" cy="32" r="25" fill="#fff" />
+      <path d="M32 7a25 25 0 0 1 22 14Q40 20 32 32zM54 44a25 25 0 0 1-26 13Q38 46 32 32q12 0 22 12zM10 20a25 25 0 0 0 3 28Q20 36 32 32 20 30 10 20z" fill="#ec5f6f" />
+      <circle cx="32" cy="32" r="5" fill="#ffd23f" />
+    </>
+  ),
+  drum: (
+    <>
+      <path d="M9 26v22q23 14 46 0V26z" fill="#e2574c" />
+      <path d="M9 30l12 22 11-19 11 19 12-22" fill="none" stroke="#ffe08a" />
+      <ellipse cx="32" cy="25" rx="23" ry="8" fill="#fff4dd" />
+      <path d="M12 6l16 17M52 6L36 23" fill="none" strokeWidth="3.5" />
+      <circle cx="12" cy="6" r="3" fill="#d9914a" />
+      <circle cx="52" cy="6" r="3" fill="#d9914a" />
+    </>
+  ),
+  guitar: (
+    <>
+      <path d="M36 23L50 6l7 6-15 17z" fill="#8a5a2b" />
+      <path d="M22 24q8-5 13 0 1 5 5 5 7 5 1 13-4 3-5 8-6 11-19 6Q5 47 10 36q3-3 7-4 2-5 5-8z" fill="#e8a04c" />
+      <circle cx="27" cy="38" r="6" fill="#5b4636" />
+      <path d="M17 49L48 13" fill="none" stroke="#fff4dd" strokeWidth="1.5" />
+    </>
+  ),
+  book: (
+    <>
+      <path d="M6 14q14-5 26 3 12-8 26-3v38q-14-4-26 4-12-8-26-4z" fill="#4c9be0" />
+      <path d="M11 13q12-3 21 5v33q-9-6-21-4zM53 13q-12-3-21 5v33q9-6 21-4z" fill="#fff" />
+      <path d="M16 23q6-1 11 2M16 31q6-1 11 2M48 23q-6-1-11 2M48 31q-6-1-11 2" fill="none" strokeWidth="2" />
+    </>
+  ),
+  bed: (
+    <>
+      <path d="M6 14v40M58 32v22" fill="none" strokeWidth="4" />
+      <path d="M6 36h52v12H6z" fill="#a8703a" />
+      <rect x="9" y="26" width="18" height="11" rx="5" fill="#fff" />
+      <path d="M24 38V30q0-5 6-5h20q8 0 8 8v5z" fill="#7ea6f0" />
+    </>
+  ),
+  umbrella: (
+    <>
+      <path d="M32 28v22q0 7 7 7t6-7" fill="none" strokeWidth="3.5" />
+      <path d="M5 34Q8 10 32 9q24 1 27 25-5-5-9 0-5-5-9 0-4-5-9 0-5-5-9 0-4-5-9 0-4-5-9 0z" fill="#9b6ce0" />
+      <path d="M32 9q-10 8-9 25M32 9q10 8 9 25M32 9V5" fill="none" />
+    </>
+  ),
+  sunglasses: (
+    <>
+      <path d="M5 24h54" fill="none" strokeWidth="4" />
+      <path d="M7 24h21q1 18-11 18T7 24zM36 24h21q2 18-10 18T36 24z" fill="#3b4a6b" />
+      <path d="M12 29l5 6M42 29l5 6" stroke="#a9c4f5" fill="none" />
+    </>
+  ),
+  scarf: (
+    <>
+      <path d="M32 30l14 26-12 3-10-24z" fill="#3b82c4" />
+      <path d="M10 18q22 12 44 0 5 8-2 14-20 11-40 0-7-6-2-14z" fill="#4c9be0" />
+      <path d="M38 42l-9 3M42 49l-10 4M20 23v10M44 23v10" fill="none" stroke="#fff" />
+    </>
+  ),
+  boots: (
+    <>
+      <path d="M16 8h17v24q3 5 14 7 9 3 8 12H16z" fill="#b8743a" />
+      <path d="M14 50h42v7H14z" fill="#5b4636" />
+      <path d="M15 16h18M27 24h7M28 31h7" fill="none" stroke="#ffe08a" />
+    </>
+  ),
+  flashlight: (
+    <>
+      <path d="M27 24L58 6v36z" fill="#fff0a0" stroke="none" />
+      <path d="M22 26l12-8 8 13-12 8z" fill="#ffd23f" />
+      <path d="M22 27L6 43q-1 9 9 9l16-14z" fill="#e2574c" />
+      <circle cx="19" cy="39" r="2.500" fill="#fff" />
+    </>
+  ),
+  telescope: (
+    <>
+      <path d="M29 34l-9 24M31 34l11 24M30 34v22" fill="none" strokeWidth="3.500" />
+      <path d="M10 32l30-19 7 11-31 18z" fill="#6a78d8" />
+      <path d="M39 10l8-5 11 17-8 5z" fill="#ffd23f" />
+      <path d="M6 34l5-3 6 10-5 3z" fill="#ffd23f" />
+    </>
+  ),
+  map: (
+    <>
+      <path d="M6 14l17-6 18 6 17-6v42l-17 6-18-6-17 6z" fill="#f8e3b0" />
+      <path d="M23 8v42M41 14v42" fill="none" strokeWidth="1.5" />
+      <path d="M13 42q8-13 17-9t13-9" fill="none" stroke="#4c9be0" strokeDasharray="4 5" />
+      <path d="M44 16l8 8M52 16l-8 8" fill="none" stroke="#e2574c" strokeWidth="4" />
+    </>
+  ),
+  key: (
+    <>
+      <path d="M28 30l26 22-4 5-6-5-5 5-5-5 4-5-14-12z" fill="#ffd23f" />
+      <circle cx="21" cy="22" r="15" fill="#ffd23f" />
+      <circle cx="19" cy="20" r="6" fill="#fff" />
+    </>
+  ),
+  soap: (
+    <>
+      <rect x="7" y="29" width="48" height="25" rx="11" fill="#7fd6c2" />
+      <rect x="15" y="35" width="32" height="12" rx="6" fill="#a9eadb" strokeWidth="1.5" />
+      <circle cx="20" cy="19" r="8" fill="#eaf8ff" />
+      <circle cx="36" cy="14" r="6" fill="#eaf8ff" />
+      <circle cx="48" cy="22" r="4" fill="#eaf8ff" />
+    </>
+  ),
+  seed: (
+    <>
+      <path d="M8 52q24-14 48 0v6H8z" fill="#9a6a43" />
+      <path d="M32 46V24" fill="none" strokeWidth="3.5" />
+      <path d="M32 27Q12 28 11 10q20-1 21 17zM32 24Q34 8 53 9q0 18-21 15z" fill="#6cc566" />
+    </>
+  ),
+  gift: (
+    <>
+      <path d="M11 29h42v28H11z" fill="#ec5f6f" />
+      <path d="M7 19h50v11H7z" fill="#f47c89" />
+      <path d="M27 19h10v38H27z" fill="#ffd23f" />
+      <path d="M32 19Q14 18 18 9q7-6 14 10zM32 19q18-1 14-10-7-6-14 10z" fill="#ffd23f" />
+    </>
+  ),
+  rocket: (
+    <>
+      <path d="M26 46q6 18 12 0z" fill="#ff9a4a" />
+      <path d="M21 30L9 44v8l14-7zM43 30l12 14v8l-14-7z" fill="#e2574c" />
+      <path d="M32 4q14 14 11 34l-3 9H24l-3-9Q18 18 32 4z" fill="#f4f7fb" />
+      <path d="M32 4q7 7 9 15H23q2-8 9-15z" fill="#e2574c" />
+      <circle cx="32" cy="29" r="6" fill="#69bdf0" />
+    </>
+  ),
+  magnet: (
+    <>
+      <path d="M9 10h14v22q0 10 9 10t9-10V10h14v23q0 23-23 23T9 33z" fill="#e2574c" />
+      <path d="M9 10h14v10H9zM41 10h14v10H41z" fill="#eef2f7" />
+    </>
+  ),
+  bubbles: (
+    <>
+      <circle cx="23" cy="38" r="17" fill="#d3f0ff" />
+      <circle cx="46" cy="21" r="12" fill="#e9dcff" />
+      <circle cx="47" cy="48" r="7" fill="#ffdcec" />
+      <path d="M14 33q2-7 8-8M40 18q2-4 5-5" fill="none" stroke="#fff" strokeWidth="3" />
+    </>
+  ),
+  rescue_helmet: (
+    <>
+      <path d="M10 43q0-31 22-31t22 31z" fill="#e2574c" />
+      <rect x="4" y="41" width="56" height="10" rx="5" fill="#ffd23f" />
+      <path d="M29 20h6v6h6v6h-6v6h-6v-6h-6v-6h6z" fill="#fff" strokeWidth="1.5" />
+    </>
+  ),
+  wizard_hat: (
+    <>
+      <path d="M36 4q-4 7 3 17l10 27H15z" fill="#6a4fc0" />
+      <ellipse cx="32" cy="50" rx="27" ry="8" fill="#7c61d4" />
+      <path d="M31 24l2 5 5 1-4 4 1 5-4-3-5 3 1-5-3-4 5-1z" fill="#ffd23f" strokeWidth="1.5" />
+    </>
+  ),
+  crown: (
+    <>
+      <path d="M8 50L5 19l15 12L32 9l12 22 15-12-3 31z" fill="#ffd23f" />
+      <circle cx="32" cy="41" r="4" fill="#ec5f6f" />
+      <circle cx="18" cy="42" r="3" fill="#69bdf0" />
+      <circle cx="46" cy="42" r="3" fill="#69bdf0" />
+    </>
+  ),
+  goggles: (
+    <>
+      <path d="M4 26h56v10H4z" fill="#8a5a2b" />
+      <circle cx="19" cy="31" r="14" fill="#c4ccd6" />
+      <circle cx="45" cy="31" r="14" fill="#c4ccd6" />
+      <circle cx="19" cy="31" r="8" fill="#bfe9ff" />
+      <circle cx="45" cy="31" r="8" fill="#bfe9ff" />
+    </>
+  ),
+  bowtie: (
+    <>
+      <path d="M32 32L8 16q-5 16 0 32zM32 32l24-16q5 16 0 32z" fill="#ec5f8f" />
+      <circle cx="32" cy="32" r="7" fill="#f78fb3" />
+    </>
+  ),
+  rescue_vest: (
+    <>
+      <path d="M18 7l8 4q6 6 12 0l8-4 6 20v30H12V27z" fill="#ff9a4a" />
+      <path d="M12 36h40v7H12z" fill="#fff0a0" />
+      <path d="M32 14v43" fill="none" />
+    </>
+  ),
+  hero_cape: (
+    <>
+      <path d="M20 10h24q4 24 13 44-7 6-13 0-6 6-12 0-6 6-12 0-6 6-13 0 9-20 13-44z" fill="#d8434f" />
+      <path d="M17 8h30v8H17z" fill="#ffd23f" />
+      <path d="M26 20l-4 30M38 20l4 30" fill="none" />
+    </>
+  ),
+  dragon_wings: (
+    <>
+      <path d="M30 46Q26 16 5 11q-3 20 2 36 6-7 11 0 5-7 12-1zM34 46q4-30 25-35 3 20-2 36-6-7-11 0-5-7-12-1z" fill="#58b98a" />
+      <path d="M29 42Q20 26 8 14M35 42q9-16 21-28" fill="none" />
+    </>
+  ),
+  golden_carrot_wand: (
+    <>
+      <path d="M12 58l24-30" fill="none" strokeWidth="6" />
+      <path d="M44 7l5 11 11 3-9 8 1 12-10-6-11 5 3-12-8-8 12-2z" fill="#ffd23f" />
+    </>
+  ),
+  moon: <path d="M42 6Q18 8 17 32t27 26Q8 63 7 32 8 3 42 6z" fill="#ffe08a" transform="translate(6)" />,
+  crystal: (
+    <>
+      <path d="M18 10h28l13 15-27 32L5 25z" fill="#7fd0f5" />
+      <path d="M5 25h54M18 10l6 15 8 32 8-32 6-15M24 25l8-15 8 15" fill="none" strokeWidth="1.8" />
+    </>
+  ),
+  puppy: (
+    <>
+      <circle cx="32" cy="34" r="22" fill="#f1d3a4" />
+      <path d="M13 22Q2 22 5 44q10 2 12-14zM51 22q11 0 8 22-10 2-12-14z" fill="#a8703a" />
+      <circle cx="24" cy="31" r="3" fill={OUTLINE} />
+      <circle cx="40" cy="31" r="3" fill={OUTLINE} />
+      <path d="M27 38h10l-5 6z" fill={OUTLINE} />
+      <path d="M32 44q-4 6-8 2M32 44q4 6 8 2" fill="none" />
+    </>
+  ),
+  star: <path d={STAR} fill="#ffd23f" />,
+  fire: (
+    <>
+      <path d="M33 4q3 12 13 20 14 14 4 27-8 9-18 9T14 51Q5 38 17 25q3 7 7 7 0-17 9-28z" fill="#ff8a3c" />
+      <path d="M33 32q11 11 7 20-8 7-16 0-4-10 9-20z" fill="#ffd94f" />
+    </>
+  ),
+  palette: (
+    <>
+      <path d="M32 9q26 1 26 21 0 12-13 11-9 0-6 8 1 7-8 7Q6 55 6 32 7 10 32 9z" fill="#e8b878" />
+      <circle cx="20" cy="24" r="4" fill="#ec5f6f" />
+      <circle cx="34" cy="19" r="4" fill="#ffd23f" />
+      <circle cx="46" cy="28" r="4" fill="#4c9be0" />
+      <circle cx="17" cy="38" r="4" fill="#5fb85a" />
+    </>
+  ),
+  search: (
+    <>
+      <path d="M40 40l17 17" fill="none" strokeWidth="8" />
+      <circle cx="27" cy="27" r="19" fill="#d3f0ff" strokeWidth="4" />
+      <path d="M17 24q2-7 9-8" fill="none" stroke="#fff" strokeWidth="3.5" />
+    </>
+  ),
+  target: (
+    <>
+      <circle cx="30" cy="34" r="24" fill="#ec5f6f" />
+      <circle cx="30" cy="34" r="16" fill="#fff" />
+      <circle cx="30" cy="34" r="8" fill="#ec5f6f" />
+      <path d="M30 34L52 12" fill="none" strokeWidth="3.5" />
+      <path d="M48 16l1-9 5-4 1 6 6 1-4 5z" fill="#4c9be0" />
+    </>
+  ),
+  castle: (
+    <>
+      <path d="M12 58V26h40v32z" fill="#cdbdf0" />
+      <path d="M6 58V22h14v36zM44 58V22h14v36z" fill="#b7a3e8" />
+      <path d="M4 22L13 6l9 16zM42 22l9-16 9 16z" fill="#ec5f8f" />
+      <path d="M25 58V46q7-10 14 0v12z" fill="#8a5a2b" />
+    </>
+  ),
+  puzzle: (
+    <>
+      <path d="M8 18h14q-4-12 6-12t6 12h14v14q12-4 12 6t-12 6v14H8z" fill="#6cc566" />
+      <path d="M17 28h20M17 38h24M17 48h14" fill="none" stroke="#fff" strokeWidth="4" />
+    </>
+  ),
+  bowl: (
+    <>
+      <path d="M22 25l6-14 5 14zM34 25l9-13 2 14z" fill="#ff9a4a" />
+      <path d="M6 28h52q0 26-15 28H21Q6 54 6 28z" fill="#4c9be0" />
+      <ellipse cx="32" cy="28" rx="26" ry="6" fill="#8fc4f2" />
+      <path d="M32 40q-6-6-8 0 0 5 8 9 8-4 8-9-2-6-8 0z" fill="#fff" stroke="none" />
+    </>
+  ),
+  done: (
+    <>
+      <circle cx="32" cy="32" r="25" fill="#5fc583" />
+      <path d="M20 33l9 9 16-19" fill="none" stroke="#fff" strokeWidth="6" />
+    </>
+  ),
+  heart: <path d="M32 56Q6 38 8 22 12 8 24 11q6 2 8 8 2-6 8-8 12-3 16 11 2 16-24 34z" fill="#f0607c" />,
+  sunflower: flower('#ffd23f'),
+  daisy: flower('#ffffff'),
+  tulip: (
+    <>
+      <path d="M32 32v26M32 54q-12-2-14-14 12 2 14 14" fill="#5fb85a" />
+      <path d="M17 10l8 7 7-10 7 10 8-7q3 24-15 25-18-1-15-25z" fill="#f47ca4" />
+    </>
+  ),
+  mushroom: (
+    <>
+      <path d="M24 34h16l3 24H21z" fill="#fff4dd" />
+      <path d="M6 37Q8 9 32 9t26 28q-26 8-52 0z" fill="#e2574c" />
+      <circle cx="22" cy="24" r="4" fill="#fff" />
+      <circle cx="37" cy="19" r="4" fill="#fff" />
+      <circle cx="45" cy="31" r="3" fill="#fff" />
+    </>
+  ),
+  tree: (
+    <>
+      <path d="M27 46h10v13H27z" fill="#9a6a43" />
+      <path d="M32 4l15 20h-7l13 23H11l13-23h-7z" fill="#4fae5a" />
+    </>
+  ),
+} satisfies Record<string, ReactNode>;
+
+export type ArtName = keyof typeof PICTURES;
+
+interface ArtProps extends SVGProps<SVGSVGElement> {
+  name: ArtName;
+}
+
+/** Sized by the surrounding font, like an emoji, unless given a size. */
+export function Art({ name, className = '', ...rest }: ArtProps) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      width="1em"
+      height="1em"
+      className={`art ${className}`}
+      stroke={OUTLINE}
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...rest}
+    >
+      {PICTURES[name]}
+    </svg>
+  );
+}

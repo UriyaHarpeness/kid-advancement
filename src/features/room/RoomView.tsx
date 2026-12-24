@@ -1,0 +1,174 @@
+import { useRef, useState } from 'react';
+import type { ActivityMode, GameState } from '../../domain/types';
+import type { SoundKind } from '../../audio/soundEngine';
+import { computeLevel, getNextStage } from '../../domain/progression';
+import { SHOP_CATALOG } from '../../content/shopCatalog';
+import { RabbitSvg, type RabbitMood } from '../../pet/RabbitSvg';
+import { Art, type ArtName } from '../../ui/Art';
+import { Bar, Coin } from '../../ui/widgets';
+import { Icon } from '../../ui/Icon';
+import { Scene } from './Scene';
+
+interface RoomViewProps {
+  state: GameState;
+  mood: RabbitMood;
+  toast: string | null;
+  /** Food that is flying to the rabbit right now. */
+  feeding: ArtName | null;
+  onReact: (mood: RabbitMood, message: string, sound?: SoundKind) => void;
+  onOpenFood: () => void;
+  onPlay: (mode: ActivityMode) => void;
+  onOpenGrowth: () => void;
+  onOpenName: () => void;
+  onOpenParents: () => void;
+  onToggleSound: () => void;
+  onClaimDaily: () => void;
+}
+
+const MODES: { mode: ActivityMode; label: string; picture: ArtName }[] = [
+  { mode: 'reading_mcq', label: 'קְרִיאָה וּשְׁאֵלָה', picture: 'search' },
+  { mode: 'read_and_do', label: 'קְרָא וַעֲשֵׂה', picture: 'target' },
+  { mode: 'word_games', label: 'מִשְׂחֲקֵי מִלִּים', picture: 'puzzle' },
+  { mode: 'story', label: 'סִפּוּר', picture: 'castle' },
+];
+
+const TOY_SOUNDS: Record<string, SoundKind> = {
+  toy_ball: 'bounce',
+  toy_bubbles: 'bubble',
+  toy_drums: 'drum',
+  toy_rocket: 'whoosh',
+};
+
+/** The rabbit visibly grows from stage to stage. */
+export function rabbitScale(level: number): number {
+  return 0.72 + (level - 1) * 0.04;
+}
+
+export function RoomView(props: RoomViewProps) {
+  const { state, mood, toast } = props;
+  const [hearts, setHearts] = useState<{ id: number; x: number }[]>([]);
+  const [playingToy, setPlayingToy] = useState<string | null>(null);
+  const nextHeart = useRef(0);
+  const foodCount = Object.values(state.inventory.pantry).reduce((sum, n) => sum + n, 0);
+  const stage = computeLevel(state.pet.xp);
+  const next = getNextStage(stage.level);
+  const progress = next ? (state.pet.xp - stage.minXp) / (next.minXp - stage.minXp) : 1;
+  const daily = state.progress.dailyMission;
+  const isToday = daily.date === new Date().toISOString().slice(0, 10);
+  const dailyDone = isToday ? Math.min(daily.completed, daily.target) : 0;
+  const chestReady = isToday && dailyDone >= daily.target && !daily.claimed;
+
+  function pet() {
+    const id = nextHeart.current++;
+    // Hearts fan out from tap to tap instead of covering each other.
+    setHearts((prev) => [...prev.slice(-7), { id, x: 50 + ((id * 37) % 60) - 30 }]);
+    props.onReact('petted', 'אֵיזֶה כֵּיף! עוֹד לִטּוּף!', 'giggle');
+  }
+
+  return (
+    <div className="room">
+      <div className="room-stage">
+        <Scene id={state.equipped.background} />
+
+        <div className="hud">
+          <button type="button" className="hud-level" onClick={props.onOpenGrowth} aria-label="מפת הגדילה">
+            <span className="level-badge">{stage.level}</span>
+            <span className="hud-level-body">
+              <span className="hud-stage-title">{stage.title}</span>
+              <Bar value={progress} label="התקדמות לשלב הבא" />
+            </span>
+            <span className="hud-next" aria-hidden="true"><Art name={next ? 'carrot' : 'crown'} /></span>
+          </button>
+          <div className="hud-side">
+            <Coin amount={state.wallet.balance} />
+            <button type="button" className="round-btn" onClick={props.onToggleSound} aria-label="צלילים">
+              <Icon name={state.settings.soundEnabled ? 'sound' : 'mute'} size={20} />
+            </button>
+            <button type="button" className="round-btn" onClick={props.onOpenParents} aria-label="אזור הורים">
+              <Icon name="gear" size={20} />
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className={`daily ${chestReady ? 'daily-ready' : ''}`}
+          onClick={chestReady ? props.onClaimDaily : undefined}
+          disabled={!chestReady}
+          aria-label={`משימה יומית: ${dailyDone} מתוך ${daily.target}`}
+        >
+          <span className="daily-chest"><Art name={isToday && daily.claimed ? 'done' : 'gift'} /></span>
+          <span className="daily-steps">
+            {Array.from({ length: daily.target }, (_, i) => (
+              <span key={i} className={i < dailyDone ? 'on' : ''}><Art name="carrot" /></span>
+            ))}
+          </span>
+        </button>
+
+        {toast && <div className="toast" role="status">{toast}</div>}
+
+        <div className="room-rabbit" style={{ '--grow': rabbitScale(stage.level) } as React.CSSProperties}>
+          <RabbitSvg
+            appearance={state.appearance}
+            equipped={state.equipped}
+            level={stage.level}
+            mood={mood}
+            onPet={pet}
+            onNoseTap={() => props.onReact('sneeze', 'אַפְּצִ׳י!')}
+            onEarTap={() => props.onReact('happy', 'הָאָזְנַיִם מְנַפְנְפוֹת!')}
+          />
+          {hearts.map((h) => (
+            <span key={h.id} className="float-heart" style={{ left: `${h.x}%` }} onAnimationEnd={() => setHearts((prev) => prev.filter((x) => x.id !== h.id))}>
+              <Art name="heart" />
+            </span>
+          ))}
+          {props.feeding && <span className="flying-food"><Art name={props.feeding} /></span>}
+        </div>
+
+        {state.equipped.roomToys.length > 0 && (
+          <div className="toys">
+            {state.equipped.roomToys.map((id) => {
+              const toy = SHOP_CATALOG.find((i) => i.id === id);
+              return toy ? (
+                <button key={id} type="button" className={`toy ${playingToy === id ? `play-${id}` : ''}`}
+                  aria-label={toy.name}
+                  onClick={() => {
+                    setPlayingToy(id);
+                    props.onReact('happy', `${toy.name}!`, TOY_SOUNDS[id]);
+                  }}
+                  onAnimationEnd={() => setPlayingToy(null)}
+                >
+                  <Art name={toy.art} />
+                </button>
+              ) : null;
+            })}
+          </div>
+        )}
+
+        <button type="button" className="food-btn" onClick={props.onOpenFood} aria-label={`קערת אוכל: ${foodCount}`}>
+          <Art name="bowl" />
+          {foodCount > 0 && <span>{foodCount}</span>}
+        </button>
+
+        <button type="button" className="name-tag" onClick={props.onOpenName} aria-label="שינוי שם הארנב">
+          {state.pet.name}
+          <Icon name="pencil" size={18} />
+        </button>
+      </div>
+
+      <div className="play-panel">
+        <button type="button" className="play-btn" onClick={() => props.onPlay('mixed')}>
+          בּוֹא נִקְרָא!
+        </button>
+        <div className="mode-row">
+          {MODES.map((m) => (
+            <button key={m.mode} type="button" className="mode-tile" onClick={() => props.onPlay(m.mode)}>
+              <span aria-hidden="true"><Art name={m.picture} /></span>
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

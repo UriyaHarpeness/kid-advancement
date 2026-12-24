@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type {
   ActiveSession,
+  ActivityMode,
   AttemptRecord,
   ClickEvent,
   ContentItem,
@@ -13,41 +14,55 @@ import {
   shuffleArray,
 } from '../../domain/progression';
 import { formatPetText } from '../../content';
+import { SYLLABLES } from '../../content/syllables';
 import { loadActiveSession, saveActiveSession } from '../../storage/storage';
-import { RabbitSvg, type RabbitMood } from '../../pet/RabbitSvg';
+import { RabbitSvg } from '../../pet/RabbitSvg';
 import { playSound } from '../../audio/soundEngine';
+import { Coin, Sheet } from '../../ui/widgets';
+import { Icon } from '../../ui/Icon';
+import { Art } from '../../ui/Art';
+import { speakWord, useHebrewVoice } from '../../audio/speech';
+
+export interface CompletedItem {
+  attempt: AttemptRecord;
+  coins: number;
+  xp: number;
+  storyGroupId?: string | null;
+}
 
 interface ReadingSessionViewProps {
   state: GameState;
   item: ContentItem;
+  mode: ActivityMode;
   roundIndex: number;
   roundTarget: number;
-  onCompleteItem: (result: {
-    attempt: AttemptRecord;
-    coins: number;
-    xp: number;
-    storyGroupId?: string | null;
-  }) => void;
+  /** Called once, as soon as the item is solved, so the reward is never lost. */
+  onSolved: (result: CompletedItem) => void;
+  onNext: () => void;
   onExit: () => void;
 }
 
-export function ReadingSessionView({
-  state,
-  item,
-  roundIndex,
-  roundTarget,
-  onCompleteItem,
-  onExit,
-}: ReadingSessionViewProps) {
+const TICK_MS = 200;
+
+/** Never leaves words or pictures in the solved order. */
+function shuffleOptions(item: ContentItem): string[] {
+  const ids = item.options.map((o) => o.id);
+  const shuffled = shuffleArray(ids);
+  const isSolved = shuffled.every((id, i) => id === ids[i]);
+  return isSolved && (item.type === 'match_pairs' || item.type === 'order_words') ? shuffled.reverse() : shuffled;
+}
+
+export function ReadingSessionView(props: ReadingSessionViewProps) {
+  const { state, item, mode, roundIndex, roundTarget, onSolved, onNext, onExit } = props;
+  const { settings } = state;
+
   const [session, setSession] = useState<ActiveSession>(() => {
     const saved = loadActiveSession();
-    if (saved && saved.questionId === item.id) {
-      return saved;
-    }
-    const delayMs = computeReadingDelayMs(item, state.settings.readingDelaySeconds);
-    const fresh: ActiveSession = {
+    if (saved && saved.questionId === item.id) return saved;
+    const delayMs = computeReadingDelayMs(item, settings.readingDelaySeconds);
+    return {
       questionId: item.id,
-      optionsOrder: shuffleArray(item.options.map((o) => o.id)),
+      optionsOrder: shuffleOptions(item),
       wrongClicks: [],
       startedAt: Date.now(),
       activeElapsedMs: 0,
@@ -55,312 +70,370 @@ export function ReadingSessionView({
       delayCompleted: delayMs === 0,
       decodedWords: [],
       clickSequence: [],
+      stepsDone: [],
+      mode,
+      roundIndex,
+      roundTarget,
     };
-    saveActiveSession(fresh);
-    return fresh;
   });
+  const [reward, setReward] = useState<{ coins: number; stars: number } | null>(null);
+  const [openWord, setOpenWord] = useState<string | null>(null);
+  const [picked, setPicked] = useState<{ id: string; side: 'word' | 'picture' } | null>(null);
+  const voice = useHebrewVoice();
+  const solved = reward !== null;
+  const solvedRef = useRef(false);
+  const nextRef = useRef<HTMLButtonElement>(null);
 
-  const [solved, setSolved] = useState(false);
-  const [rewardBanner, setRewardBanner] = useState<string | null>(null);
-  const [decodingWord, setDecodingWord] = useState<{
-    word: string;
-    parts: string[];
-  } | null>(null);
-  const isVisibleRef = useRef(true);
-
-  // Sync session to localStorage whenever it changes
   useEffect(() => {
-    if (!solved) {
-      saveActiveSession(session);
-    }
-  }, [session, solved]);
+    if (!solvedRef.current) saveActiveSession(session);
+  }, [session]);
 
-  // Active timer that pauses when tab/app is hidden or blurred
+  useEffect(() => {
+    if (solved) nextRef.current?.focus();
+  }, [solved]);
+
+  // Counts only time in which the game is really on screen.
   useEffect(() => {
     if (solved) return;
-
-    const handleVisibility = () => {
-      isVisibleRef.current = document.visibilityState === 'visible';
-    };
-    const handleBlur = () => {
-      isVisibleRef.current = false;
-    };
-    const handleFocus = () => {
-      isVisibleRef.current = true;
-    };
-
-    document.addEventListener('visibilitychange', handleVisibility);
-    window.addEventListener('blur', handleBlur);
-    window.addEventListener('focus', handleFocus);
-
-    const interval = window.setInterval(() => {
-      if (!isVisibleRef.current) return;
+    let focused = true;
+    const onBlur = () => (focused = false);
+    const onFocus = () => (focused = true);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    const timer = window.setInterval(() => {
+      if (!focused || document.visibilityState !== 'visible') return;
       setSession((prev) => {
-        const nextElapsed = prev.activeElapsedMs + 200;
-        const delayCompleted =
-          prev.delayCompleted || nextElapsed >= prev.delayDurationMs;
+        const activeElapsedMs = prev.activeElapsedMs + TICK_MS;
         return {
           ...prev,
-          activeElapsedMs: nextElapsed,
-          delayCompleted,
+          activeElapsedMs,
+          delayCompleted: prev.delayCompleted || activeElapsedMs >= prev.delayDurationMs,
         };
       });
-    }, 200);
-
+    }, TICK_MS);
     return () => {
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', handleVisibility);
-      window.removeEventListener('blur', handleBlur);
-      window.removeEventListener('focus', handleFocus);
+      window.clearInterval(timer);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
     };
   }, [solved]);
 
-  const orderedOptions = useMemo(() => {
-    const byId = new Map(item.options.map((o) => [o.id, o]));
-    return session.optionsOrder
-      .map((id) => byId.get(id))
-      .filter((o): o is NonNullable<typeof o> => Boolean(o));
-  }, [item.options, session.optionsOrder]);
+  const options = useMemo(
+    () => session.optionsOrder.flatMap((id) => item.options.filter((o) => o.id === id)),
+    [item.options, session.optionsOrder],
+  );
 
-  const formattedText = formatPetText(item.text, state.pet.name);
-  const formattedQuestion = formatPetText(item.question, state.pet.name);
-  const formattedHint = item.hintSentence
-    ? formatPetText(item.hintSentence, state.pet.name)
-    : null;
-  const formattedExplanation = item.explanation
-    ? formatPetText(item.explanation, state.pet.name)
-    : null;
-
-  const isMale = state.settings.addressing === 'male';
-  const readFirstText = isMale ? 'קְרָא קֹדֶם...' : 'קִרְאִי קֹדֶם...';
-  const tryAgainText = isMale ? 'נַסֵּה עוֹד פַּעַם!' : 'נַסִּי עוֹד פַּעַם!';
-
-  const remainingMs = Math.max(0, session.delayDurationMs - session.activeElapsedMs);
-  const delayProgress =
-    session.delayDurationMs > 0
-      ? Math.min(100, (session.activeElapsedMs / session.delayDurationMs) * 100)
-      : 100;
-
+  const fill = (text: string) => formatPetText(text, state.pet.name);
+  const isMale = settings.addressing === 'male';
+  const stepsDone = session.stepsDone ?? [];
   const wrongCount = session.wrongClicks.length;
-  const mood: RabbitMood = solved ? 'happy' : 'reading';
+  const hint = wrongCount >= 2 && !solved && item.hintSentence ? fill(item.hintSentence) : null;
+  const isPictureTask = item.type === 'read_and_do';
+  const isMatch = item.type === 'match_pairs';
+  const isOrder = item.type === 'order_words';
+  const cluesShown = solved ? Infinity : (session.cluesShown ?? 1);
+  const canSpeak = settings.wordAudioEnabled && voice !== null;
 
-  function handleOptionClick(optionId: string) {
-    if (!session.delayCompleted || solved) return;
-    if (session.wrongClicks.includes(optionId)) return;
-
-    const opt = item.options.find((o) => o.id === optionId);
-    if (!opt) return;
-
-    const clickEvent: ClickEvent = {
+  function clickEvent(optionId: string, isCorrect: boolean): ClickEvent {
+    return {
       optionId,
-      isCorrect: opt.isCorrect,
+      isCorrect,
       elapsedMsFromStart: session.activeElapsedMs,
-      elapsedMsFromUnlock: Math.max(
-        0,
-        session.activeElapsedMs - session.delayDurationMs,
-      ),
+      elapsedMsFromUnlock: Math.max(0, session.activeElapsedMs - session.delayDurationMs),
     };
+  }
 
-    const nextClicks = [...session.clickSequence, clickEvent];
+  function handlePair(id: string, side: 'word' | 'picture') {
+    if (!session.delayCompleted || solvedRef.current || stepsDone.includes(id)) return;
+    if (!picked || picked.side === side) {
+      playSound('click', settings.soundEnabled);
+      setPicked({ id, side });
+      return;
+    }
+    setPicked(null);
+    const isCorrect = picked.id === id;
+    answer(id, isCorrect, isCorrect && stepsDone.length + 1 === item.options.length);
+  }
 
-    if (opt.isCorrect) {
-      playSound('success', state.settings.soundEnabled);
-      setSolved(true);
-      saveActiveSession(null);
+  function handleOption(optionId: string) {
+    if (!session.delayCompleted || solvedRef.current || stepsDone.includes(optionId)) return;
+    const isCorrect = item.sequence
+      ? item.sequence[stepsDone.length] === optionId
+      : item.options.some((o) => o.id === optionId && o.isCorrect);
+    if (!item.sequence && session.wrongClicks.includes(optionId)) return;
 
-      const firstTryCorrect = session.wrongClicks.length === 0;
-      const reward = computeReward(firstTryCorrect);
-      setRewardBanner(`+${reward.coins} מַטְבְּעוֹת! ${reward.bonusLabel}`);
+    answer(optionId, isCorrect, !item.sequence || stepsDone.length + 1 === item.sequence.length);
+  }
 
-      const attempt: AttemptRecord = {
+  function answer(optionId: string, isCorrect: boolean, isLast: boolean) {
+    const clickSequence = [...session.clickSequence, clickEvent(optionId, isCorrect)];
+
+    if (!isCorrect) {
+      playSound('wrong', settings.soundEnabled);
+      setSession((prev) => ({
+        ...prev,
+        wrongClicks: [...prev.wrongClicks, optionId],
+        clickSequence,
+        // A mistake in a riddle opens another clue.
+        cluesShown: (prev.cluesShown ?? 1) + 1,
+      }));
+      return;
+    }
+
+    const nextSteps = [...stepsDone, optionId];
+    if (!isLast) {
+      playSound('click', settings.soundEnabled);
+      // A picture that was tapped too early may be right for the next step.
+      setSession((prev) => ({ ...prev, stepsDone: nextSteps, clickSequence }));
+      return;
+    }
+
+    solvedRef.current = true;
+    saveActiveSession(null);
+    playSound('success', settings.soundEnabled);
+    const firstTryCorrect = wrongCount === 0;
+    const { coins, xp } = computeReward(firstTryCorrect);
+    setSession((prev) => ({ ...prev, stepsDone: nextSteps, clickSequence }));
+    setReward({ coins, stars: Math.max(1, 3 - wrongCount) });
+    onSolved({
+      attempt: {
         id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         ts: new Date().toISOString(),
         questionId: item.id,
-        questionText: formattedQuestion,
+        questionText: fill(item.question),
         skill: item.skill,
         difficulty: item.difficulty,
         activeDurationMs: session.activeElapsedMs,
         firstTryCorrect,
-        clickSequence: nextClicks,
+        clickSequence,
         decodedWords: session.decodedWords,
-        suspectedGuess: detectSuspectedGuess(item, nextClicks),
-      };
-
-      window.setTimeout(() => {
-        onCompleteItem({
-          attempt,
-          coins: reward.coins,
-          xp: reward.xp,
-          storyGroupId: item.storyGroupId,
-        });
-      }, 950);
-    } else {
-      playSound('wrong', state.settings.soundEnabled);
-      setSession((prev) => ({
-        ...prev,
-        wrongClicks: [...prev.wrongClicks, optionId],
-        clickSequence: nextClicks,
-      }));
-    }
+        suspectedGuess: detectSuspectedGuess(item, clickSequence),
+      },
+      coins,
+      xp,
+      storyGroupId: item.storyGroupId,
+    });
   }
 
-  function openDecoder(word: string, parts: string[]) {
-    setDecodingWord({ word, parts });
-    if (!session.decodedWords.includes(word)) {
-      setSession((prev) => ({
-        ...prev,
-        decodedWords: [...prev.decodedWords, word],
-      }));
-    }
+  function decode(word: string) {
+    setOpenWord(word);
+    setSession((prev) =>
+      prev.decodedWords.includes(word) ? prev : { ...prev, decodedWords: [...prev.decodedWords, word] },
+    );
   }
 
-  const syllableEntries = item.syllables ? Object.entries(item.syllables) : [];
+  function renderText(text: string): ReactNode {
+    const withHelp = (part: string) =>
+      part.split(/([\u0591-\u05EA]+)/).map((word, i) => {
+        const hasSyllables = settings.decodingHelperEnabled && SYLLABLES.has(word);
+        if (!/[\u05D0-\u05EA]/.test(word) || (!hasSyllables && !canSpeak)) return word;
+        // A span, so that the comma after a word never drops to the next line.
+        return (
+          <span
+            key={i}
+            role="button"
+            tabIndex={hasSyllables ? 0 : -1}
+            className={hasSyllables ? 'help-word' : 'tap-word'}
+            onClick={() => decode(word)}
+            onKeyDown={(e) => e.key === 'Enter' && decode(word)}
+          >
+            {word}
+          </span>
+        );
+      });
+    const at = hint ? text.indexOf(hint) : -1;
+    if (!hint || at < 0) return withHelp(text);
+    return (
+      <>
+        {withHelp(text.slice(0, at))}
+        <mark>{withHelp(hint)}</mark>
+        {withHelp(text.slice(at + hint.length))}
+      </>
+    );
+  }
+
+  const textStyle: CSSProperties = {
+    fontSize: `${1.4 * settings.fontScale}rem`,
+    lineHeight: settings.lineHeight,
+  };
+  const delayPct = session.delayDurationMs
+    ? Math.min(100, (session.activeElapsedMs / session.delayDurationMs) * 100)
+    : 100;
 
   return (
-    <div className="reading-layout">
-      <section className="card pet-stage-compact">
-        <div className="stage-header">
-          <span className="pill">
-            מְשִׂימָה {roundIndex + 1} מִתּוֹךְ {roundTarget}
-          </span>
-          <button type="button" className="btn-secondary" onClick={onExit}>
-            לַחֶדֶר
-          </button>
+    <div className="reading">
+      <header className="reading-head">
+        <button type="button" className="round-btn" onClick={onExit} aria-label="חזרה לחדר">
+          <Icon name="close" />
+        </button>
+        <div className="trail" role="img" aria-label={`משימה ${roundIndex + 1} מתוך ${roundTarget}`}>
+          {Array.from({ length: roundTarget }, (_, i) => (
+            <span key={i} className={i < roundIndex || (i === roundIndex && solved) ? 'done' : i === roundIndex ? 'now' : ''}>
+              <Art name="carrot" />
+            </span>
+          ))}
         </div>
+        <Coin amount={state.wallet.balance} />
+      </header>
 
-        <div className="rabbit-wrap-small">
-          <RabbitSvg
-            appearance={state.appearance}
-            equipped={state.equipped}
-            level={state.pet.level}
-            mood={mood}
-          />
-        </div>
-
-        {rewardBanner && <div className="reward-banner">{rewardBanner}</div>}
-      </section>
-
-      <section className="card question-card">
-        {item.type === 'read_and_do' && (
-          <div className="mode-badge">קְרָא וַעֲשֵׂה</div>
-        )}
-        {item.type === 'story_part' && (
-          <div className="mode-badge">סִפּוּר בְּהֶמְשֵׁכִים</div>
-        )}
-
-        <p
-          className="reading-text"
-          style={{
-            fontSize: `${1.35 * state.settings.fontScale}rem`,
-            lineHeight: state.settings.lineHeight,
-          }}
-        >
-          {formattedText}
-        </p>
-
-        {wrongCount >= 2 && formattedHint && (
-          <div className="hint-box">
-            <strong>רֶמֶז מֵהַטֶּקְסְט:</strong> {formattedHint}
-          </div>
-        )}
-
-        {wrongCount >= 3 && formattedExplanation && (
-          <div className="explanation-box">{formattedExplanation}</div>
-        )}
-
-        {state.settings.decodingHelperEnabled && syllableEntries.length > 0 && (
-          <div className="decoder-bar">
-            <span>עֶזְרַת קְרִיאָה:</span>
-            {syllableEntries.map(([word, parts]) => (
+      <div className="reading-body">
+        <section className="text-pane">
+          <div className="text-card">
+            {item.clues ? (
+              <ol className="clues" style={textStyle}>
+                {item.clues.map((clue, i) =>
+                  i < cluesShown ? (
+                    <li key={i}><Art name="search" /><span>{renderText(fill(clue))}</span></li>
+                  ) : (
+                    <li key={i} className="clue-closed"><Art name="search" /><span aria-label="רמז סגור">?</span></li>
+                  ),
+                )}
+              </ol>
+            ) : (
+              <p style={textStyle}>{renderText(fill(item.text))}</p>
+            )}
+            {item.clues && cluesShown < item.clues.length && (
               <button
-                key={word}
                 type="button"
-                className="btn-chip"
-                onClick={() => openDecoder(word, parts)}
+                className="soft-btn"
+                onClick={() => setSession((prev) => ({ ...prev, cluesShown: (prev.cluesShown ?? 1) + 1 }))}
               >
-                🔍 {word}
+                עוֹד רֶמֶז
               </button>
-            ))}
+            )}
           </div>
-        )}
-
-        <h2
-          className="question-prompt"
-          style={{
-            fontSize: `${1.2 * state.settings.fontScale}rem`,
-            lineHeight: state.settings.lineHeight,
-          }}
-        >
-          {formattedQuestion}
-        </h2>
-
-        {!session.delayCompleted && (
-          <div className="delay-box">
-            <div className="delay-label">
-              {readFirstText} ({Math.ceil(remainingMs / 1000)})
-            </div>
-            <div className="progress-track">
-              <div
-                className="progress-fill"
-                style={{ width: `${delayProgress}%` }}
-              />
-            </div>
+          <div className={`reader-rabbit ${solved ? 'jump' : ''}`}>
+            <RabbitSvg
+              appearance={state.appearance}
+              equipped={state.equipped}
+              level={state.pet.level}
+              mood={solved ? 'happy' : 'reading'}
+            />
           </div>
-        )}
+        </section>
 
-        {wrongCount > 0 && !solved && (
-          <p className="gentle-retry">{tryAgainText}</p>
-        )}
+        <section className="answer-pane">
+          <h2 className="question-prompt" style={{ lineHeight: settings.lineHeight }}>
+            {fill(item.question)}
+          </h2>
 
-        <div className="options-grid">
-          {orderedOptions.map((opt) => {
-            const isWrong = session.wrongClicks.includes(opt.id);
-            const isRightSolved = solved && opt.isCorrect;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                disabled={!session.delayCompleted || isWrong || solved}
-                className={`option-btn ${isWrong ? 'option-wrong' : ''} ${
-                  isRightSolved ? 'option-correct' : ''
-                }`}
-                onClick={() => handleOptionClick(opt.id)}
-              >
-                {formatPetText(opt.text, state.pet.name)}
-              </button>
-            );
-          })}
-        </div>
-      </section>
+          {isOrder && (
+            <p className="sentence" style={textStyle} aria-live="polite">
+              <span>{item.starter}</span>
+              {item.sequence?.map((id, i) => (
+                <span key={id} className={i < stepsDone.length ? 'placed' : 'gap'}>
+                  {i < stepsDone.length ? item.options.find((o) => o.id === id)?.text : ''}
+                </span>
+              ))}
+            </p>
+          )}
 
-      {decodingWord && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setDecodingWord(null)}
-        >
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <h3>פֵּרוּק הֲבָרוֹת</h3>
-            <div className="syllables-display">
-              {decodingWord.parts.map((part, idx) => (
-                <span
-                  key={idx}
-                  className={idx % 2 === 0 ? 'syl-a' : 'syl-b'}
-                >
-                  {part}
+          {item.sequence && !isOrder && (
+            <div className="steps" role="img" aria-label={`בוצעו ${stepsDone.length} מתוך ${item.sequence.length} צעדים`}>
+              {item.sequence.map((_, i) => (
+                <span key={i} className={i < stepsDone.length ? 'filled' : ''}>
+                  {i < stepsDone.length ? <Art name={item.options.find((o) => o.id === stepsDone[i])!.picture!} /> : i + 1}
                 </span>
               ))}
             </div>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => setDecodingWord(null)}
-            >
-              סְגֹר
-            </button>
+          )}
+
+          <div className="status-line" aria-live="polite">
+            {!session.delayCompleted ? (
+              <div className="wait">
+                <span>{isMale ? 'קְרָא קֹדֶם' : 'קִרְאִי קֹדֶם'}</span>
+                <div className="wait-track">
+                  <div style={{ width: `${delayPct}%` }} />
+                </div>
+              </div>
+            ) : wrongCount > 0 && !solved ? (
+              <span className="retry">
+                {isOrder ? 'כִּמְעַט! אֵיזוֹ מִלָּה מַתְאִימָה עַכְשָׁו?'
+                  : isMatch ? 'כִּמְעַט! אוּלַי תְּמוּנָה אַחֶרֶת?'
+                  : item.clues ? 'כִּמְעַט! הָרְמָזִים יַעַזְרוּ'
+                  : hint
+                  ? isMale ? 'הִסְתַּכֵּל בַּחֵלֶק הַמֻּדְגָּשׁ' : 'הִסְתַּכְּלִי בַּחֵלֶק הַמֻּדְגָּשׁ'
+                  : isMale ? 'כִּמְעַט! חֲזֹר אֶל הַטֶּקְסְט וְנַסֵּה שׁוּב' : 'כִּמְעַט! חִזְרִי אֶל הַטֶּקְסְט וְנַסִּי שׁוּב'}
+              </span>
+            ) : null}
           </div>
-        </div>
+
+          {isMatch ? (
+            <div className="match">
+              {(['word', 'picture'] as const).map((side) => (
+                <div key={side} className={`match-${side}s`}>
+                  {(side === 'word' ? item.options : options).map((opt, i) => {
+                    const done = stepsDone.includes(opt.id);
+                    const isPicked = picked?.side === side && picked.id === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        className={`option-btn ${done ? `right pair-${stepsDone.indexOf(opt.id)}` : ''} ${isPicked ? 'picked' : ''}`}
+                        disabled={!session.delayCompleted || done}
+                        aria-pressed={isPicked}
+                        aria-label={side === 'picture' ? `תמונה ${i + 1}` : undefined}
+                        data-option={opt.id}
+                        onClick={() => handlePair(opt.id, side)}
+                      >
+                        {side === 'word' ? opt.text : <Art name={opt.picture!} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          ) : (
+          <div className={isPictureTask ? 'options pictures' : isOrder ? 'options words' : 'options'}>
+            {options.map((opt) => {
+              const done = stepsDone.includes(opt.id) || (solved && !item.sequence && opt.isCorrect);
+              const wrong = !item.sequence && session.wrongClicks.includes(opt.id);
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={`option-btn ${done ? 'right' : ''} ${wrong ? 'wrong' : ''} ${isOrder && !solved && wrongCount >= 2 && item.sequence?.[stepsDone.length] === opt.id ? 'nudge' : ''}`}
+                  disabled={!session.delayCompleted || done || wrong || solved}
+                  onClick={() => handleOption(opt.id)}
+                  aria-label={isPictureTask ? opt.text : undefined}
+                >
+                  {isPictureTask && opt.picture ? <Art name={opt.picture} /> : fill(opt.text)}
+                </button>
+              );
+            })}
+          </div>
+          )}
+        </section>
+      </div>
+
+      {reward && (
+        <footer className="reward" role="status">
+          <div className="reward-top">
+            <span className="stars" role="img" aria-label={`${reward.stars} כוכבים`}>
+              {[1, 2, 3].map((n) => (
+                <span key={n} className={n <= reward.stars ? 'on' : ''}>★</span>
+              ))}
+            </span>
+            <span className="reward-coins">+<Coin amount={reward.coins} /></span>
+          </div>
+          {item.explanation && <p>{fill(item.explanation)}</p>}
+          <button ref={nextRef} type="button" className="big-btn" onClick={onNext}>
+            הָלְאָה
+          </button>
+        </footer>
+      )}
+
+      {openWord && (
+        <Sheet title="נִקְרָא לְאַט" onClose={() => setOpenWord(null)}>
+          <div className="syllables">
+            {(SYLLABLES.get(openWord) ?? [openWord]).map((part, i) => <span key={i}>{part}</span>)}
+          </div>
+          {canSpeak && voice && (
+            <button type="button" className="big-btn speak-btn" onClick={() => speakWord(openWord, voice)}>
+              <Icon name="sound" /> לִשְׁמֹעַ
+            </button>
+          )}
+        </Sheet>
       )}
     </div>
   );
