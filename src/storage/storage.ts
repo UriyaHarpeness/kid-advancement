@@ -1,0 +1,112 @@
+import { openDB, type IDBPDatabase } from 'idb';
+import type { ActiveSession, GameState } from '../domain/types';
+import { createDefaultGameState, mergeWithDefaults } from '../domain/defaults';
+import { computeBalance } from '../domain/wallet';
+
+const DB_NAME = 'rabbit_reading_game_db_v1';
+const STORE_NAME = 'state';
+const STATE_KEY = 'game_state';
+const ACTIVE_SESSION_KEY = 'rabbit_reading_game_active_session_v1';
+
+let memoryStateFallback: GameState | null = null;
+let memorySessionFallback: ActiveSession | null = null;
+
+async function getDb(): Promise<IDBPDatabase> {
+  return openDB(DB_NAME, 1, {
+    upgrade(db) {
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    },
+  });
+}
+
+export async function loadGameState(): Promise<{
+  state: GameState;
+  storageWarning: string | null;
+}> {
+  try {
+    const db = await getDb();
+    const stored = await db.get(STORE_NAME, STATE_KEY);
+    if (!stored) {
+      return { state: createDefaultGameState(), storageWarning: null };
+    }
+    const merged = mergeWithDefaults(stored);
+    merged.wallet.balance = computeBalance(merged.wallet.ledger);
+    return { state: merged, storageWarning: null };
+  } catch {
+    return {
+      state: memoryStateFallback ?? createDefaultGameState(),
+      storageWarning: 'לא ניתן לגשת לאחסון המקומי; הנתונים נשמרים בזיכרון זמני בלבד.',
+    };
+  }
+}
+
+export async function saveGameState(state: GameState): Promise<{
+  ok: boolean;
+  storageWarning: string | null;
+}> {
+  const normalized: GameState = {
+    ...state,
+    wallet: {
+      ...state.wallet,
+      balance: computeBalance(state.wallet.ledger),
+    },
+  };
+  memoryStateFallback = normalized;
+
+  try {
+    const db = await getDb();
+    await db.put(STORE_NAME, normalized, STATE_KEY);
+    return { ok: true, storageWarning: null };
+  } catch {
+    return {
+      ok: false,
+      storageWarning: 'שמירה לאחסון המקומי נכשלה; מומלץ לייצא גיבוי.',
+    };
+  }
+}
+
+export function loadActiveSession(): ActiveSession | null {
+  try {
+    const raw = window.localStorage.getItem(ACTIVE_SESSION_KEY);
+    if (!raw) return memorySessionFallback;
+    return JSON.parse(raw) as ActiveSession;
+  } catch {
+    return memorySessionFallback;
+  }
+}
+
+export function saveActiveSession(session: ActiveSession | null): void {
+  memorySessionFallback = session;
+  try {
+    if (session === null) {
+      window.localStorage.removeItem(ACTIVE_SESSION_KEY);
+    } else {
+      window.localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(session));
+    }
+  } catch {
+    // Fallback already stored in memorySessionFallback
+  }
+}
+
+export function exportGameStateJson(state: GameState): string {
+  return JSON.stringify(state, null, 2);
+}
+
+export function parseImportedGameState(jsonText: string): {
+  state: GameState | null;
+  error: string | null;
+} {
+  try {
+    const parsed = JSON.parse(jsonText);
+    if (!parsed || typeof parsed !== 'object' || !('pet' in parsed)) {
+      return { state: null, error: 'קובץ הגיבוי אינו תקין.' };
+    }
+    const merged = mergeWithDefaults(parsed);
+    merged.wallet.balance = computeBalance(merged.wallet.ledger);
+    return { state: merged, error: null };
+  } catch {
+    return { state: null, error: 'לא ניתן לקרוא את קוד הגיבוי (JSON לא תקין).' };
+  }
+}

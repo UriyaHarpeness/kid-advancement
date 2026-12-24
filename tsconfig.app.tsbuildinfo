@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/domain/defaults.ts","./src/domain/types.ts","./src/domain/wallet.test.ts","./src/domain/wallet.ts","./src/storage/storage.test.ts","./src/storage/storage.ts","./src/test/setup.ts"],"version":"5.9.3"}
