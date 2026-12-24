@@ -7,6 +7,7 @@ import { RabbitSvg, type RabbitMood } from '../../pet/RabbitSvg';
 import { Art, type ArtName } from '../../ui/Art';
 import { Bar, Coin } from '../../ui/widgets';
 import { Icon } from '../../ui/Icon';
+import { RABBIT_LINES } from '../../content/rabbitTalk';
 import { Scene } from './Scene';
 
 interface RoomViewProps {
@@ -48,6 +49,8 @@ export function RoomView(props: RoomViewProps) {
   const { state, mood, toast } = props;
   const [hearts, setHearts] = useState<{ id: number; x: number }[]>([]);
   const [playingToy, setPlayingToy] = useState<string | null>(null);
+  // A new line on every visit, in order, so none is missed.
+  const [line, setLine] = useState(() => (state.attempts.length + new Date().getDate()) % RABBIT_LINES.length);
   const nextHeart = useRef(0);
   const foodCount = Object.values(state.inventory.pantry).reduce((sum, n) => sum + n, 0);
   const stage = computeLevel(state.pet.xp);
@@ -105,7 +108,19 @@ export function RoomView(props: RoomViewProps) {
           </span>
         </button>
 
-        {toast && <div className="toast" role="status">{toast}</div>}
+        {toast ? (
+          <div className="toast" role="status">{toast}</div>
+        ) : (
+          <button
+            key={line}
+            type="button"
+            className="bubble"
+            style={{ fontSize: `${1.05 * state.settings.fontScale}rem` }}
+            onClick={() => setLine((line + 1) % RABBIT_LINES.length)}
+          >
+            {RABBIT_LINES[line]}
+          </button>
+        )}
 
         <div className="room-rabbit" style={{ '--grow': rabbitScale(stage.level) } as React.CSSProperties}>
           <RabbitSvg

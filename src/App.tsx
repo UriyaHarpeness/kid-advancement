@@ -5,6 +5,7 @@ import { recordTransaction } from './domain/wallet';
 import { computeLevel, selectNextItem, updateReviewQueue } from './domain/progression';
 import { loadActiveSession, loadGameState, saveActiveSession, saveGameState } from './storage/storage';
 import { getContent, getStoryGroups } from './content';
+import { awardStickers, STICKERS } from './content/stickers';
 import type { ShopItem } from './content/shopCatalog';
 import type { RabbitMood } from './pet/RabbitSvg';
 import { ReadingSessionView, type CompletedItem } from './features/reading/ReadingSessionView';
@@ -18,7 +19,7 @@ import { ParentGate } from './features/parent/ParentGate';
 import { ParentDashboard } from './features/parent/ParentDashboard';
 import { RabbitSvg } from './pet/RabbitSvg';
 import { Icon, type IconName } from './ui/Icon';
-import { Sheet } from './ui/widgets';
+import { Coin, Sheet } from './ui/widgets';
 import { Art, type ArtName } from './ui/Art';
 import { Confetti } from './ui/Confetti';
 import { playSound, type SoundKind } from './audio/soundEngine';
@@ -31,6 +32,10 @@ interface Round {
   item: ContentItem;
   index: number;
   target: number;
+  coins: number;
+  stars: number;
+  /** Stickers owned when the round began, to show the new ones at its end. */
+  stickersBefore: string[];
 }
 
 const ROUND_TARGET = 3;
@@ -57,14 +62,11 @@ function applyCompletedItem(prev: GameState, result: CompletedItem, items: Conte
       ? prev.progress.dailyMission
       : { date: today(), completed: 0, target: 3, claimed: false };
 
-  let { unlockedStoryIds, unlockedStickers } = prev.inventory;
+  let { unlockedStoryIds } = prev.inventory;
   const story = getStoryGroups(items).find((s) => s.id === result.storyGroupId);
   if (story?.parts.every((p) => answered.has(p.id))) {
     unlockedStoryIds = withItem(unlockedStoryIds, story.id);
   }
-  unlockedStickers = withItem(unlockedStickers, 'first_read');
-  if (streak >= 3) unlockedStickers = withItem(unlockedStickers, 'streak_3');
-  if (unlockedStoryIds.length > 0) unlockedStickers = withItem(unlockedStickers, 'story_hero');
 
   return {
     ...prev,
@@ -81,7 +83,7 @@ function applyCompletedItem(prev: GameState, result: CompletedItem, items: Conte
       amount: result.coins,
       reason: `השלמת שאלה: ${attempt.questionId}`,
     }),
-    inventory: { ...prev.inventory, unlockedStoryIds, unlockedStickers },
+    inventory: { ...prev.inventory, unlockedStoryIds },
     progress: {
       ...prev.progress,
       dailyMission: { ...daily, completed: daily.completed + 1 },
@@ -128,7 +130,6 @@ function applyShopItem(prev: GameState, item: ShopItem): GameState {
     inventory: {
       ...prev.inventory,
       ownedItems: withItem(prev.inventory.ownedItems, item.id),
-      unlockedStickers: withItem(prev.inventory.unlockedStickers, 'fashion_star'),
     },
   };
 }
@@ -165,7 +166,7 @@ export function App() {
   const feedTimer = useRef<number | undefined>(undefined);
 
   const update = useCallback((change: (prev: GameState) => GameState) => {
-    const next = change(stateRef.current);
+    const next = awardStickers(change(stateRef.current));
     stateRef.current = next;
     setState(next);
     void saveGameState(next).then((res) => setStorageWarning(res.storageWarning));
@@ -187,10 +188,15 @@ export function App() {
           item,
           index: saved.roundIndex ?? 0,
           target: saved.roundTarget ?? ROUND_TARGET,
+          coins: 0,
+          stars: 0,
+          stickersBefore: loaded.inventory.unlockedStickers,
         });
         setScreen('reading');
       }
       setLoading(false);
+      // Asks the browser not to clear the save when space runs low.
+      void navigator.storage?.persist?.().catch(() => undefined);
     });
     return () => {
       active = false;
@@ -232,13 +238,15 @@ export function App() {
       const parts = getStoryGroups(allItems).find((s) => s.id === item.storyGroupId)?.parts ?? [];
       target = Math.max(1, parts.length - parts.findIndex((p) => p.id === item.id));
     }
-    setRound({ mode, item, index: 0, target });
+    const stickersBefore = stateRef.current.inventory.unlockedStickers;
+    setRound({ mode, item, index: 0, target, coins: 0, stars: 0, stickersBefore });
     setScreen('reading');
   }
 
   function handleSolved(result: CompletedItem) {
     const before = computeLevel(stateRef.current.pet.xp).level;
     update((prev) => applyCompletedItem(prev, result, allItems));
+    setRound((prev) => prev && { ...prev, coins: prev.coins + result.coins, stars: prev.stars + result.stars });
     if (computeLevel(stateRef.current.pet.xp).level > before) setLevelUp(true);
   }
 
@@ -353,6 +361,20 @@ export function App() {
             <div className="done-carrots" role="img" aria-label={`${round.target} משימות הושלמו`}>
               {Array.from({ length: round.target }, (_, i) => <Art key={i} name="carrot" />)}
             </div>
+            <div className="done-loot">
+              <span className="done-stars" role="img" aria-label={`${round.stars} כוכבים`}>
+                {Array.from({ length: round.stars }, (_, i) => (
+                  <Art key={i} name="star" style={{ animationDelay: `${i * 0.12}s` }} />
+                ))}
+              </span>
+              <span className="reward-coins">+<Coin amount={round.coins} /></span>
+            </div>
+            {STICKERS.filter((s) => state.inventory.unlockedStickers.includes(s.id) && !round.stickersBefore.includes(s.id)).map((s) => (
+              <button key={s.id} type="button" className="new-sticker" onClick={() => { setLevelUp(false); setScreen('stickers'); }}>
+                <Art name={s.art} />
+                <span>מַדְבֵּקָה חֲדָשָׁה!<strong>{s.title}</strong></span>
+              </button>
+            ))}
             <button type="button" className="big-btn" onClick={() => { setLevelUp(false); startRound(round.mode); }}>
               עוֹד סֶבֶב
             </button>

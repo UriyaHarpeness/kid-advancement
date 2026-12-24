@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { checkHebrewNikud, validateContentItems } from './validator';
 import { ALL_CONTENT_ITEMS, getContent } from './index';
+import { RABBIT_LINES } from './rabbitTalk';
+import { STICKERS } from './stickers';
 import { SYLLABLES } from './syllables';
 import type { ContentItem } from '../domain/types';
 
@@ -22,6 +24,11 @@ describe('content validator', () => {
       const n = ALL_CONTENT_ITEMS.filter((i) => i.type === type && i.difficulty === d).length;
       expect(n).toBeGreaterThanOrEqual(least as number);
     }
+  });
+
+  it('has valid nikud in the rabbit lines and stickers', () => {
+    const texts = [...RABBIT_LINES, ...STICKERS.flatMap((s) => [s.title, s.description])];
+    expect(texts.flatMap(checkHebrewNikud)).toEqual([]);
   });
 
   it('leaves out trademarked characters when the home pack is off', () => {

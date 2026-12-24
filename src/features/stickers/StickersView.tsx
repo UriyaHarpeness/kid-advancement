@@ -1,7 +1,7 @@
 import type { GameState } from '../../domain/types';
-import { STICKERS } from '../../content/shopCatalog';
+import { STICKERS } from '../../content/stickers';
 import { Art } from '../../ui/Art';
-import { ScreenHead } from '../../ui/widgets';
+import { Bar, ScreenHead } from '../../ui/widgets';
 
 export function StickersView({ state }: { state: GameState }) {
   return (
@@ -15,6 +15,7 @@ export function StickersView({ state }: { state: GameState }) {
               <span className="tile-pic" aria-hidden="true"><Art name={s.art} /></span>
               <span className="tile-name">{s.title}</span>
               <span className="tile-note">{s.description}</span>
+              {!has && <Bar value={s.count(state) / s.goal} label="התקדמות למדבקה" />}
             </div>
           );
         })}

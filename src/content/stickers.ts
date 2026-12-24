@@ -1,0 +1,46 @@
+import type { AttemptRecord, GameState } from '../domain/types';
+import type { ArtName } from '../ui/Art';
+
+export interface StickerDef {
+  id: string;
+  title: string;
+  art: ArtName;
+  description: string;
+  goal: number;
+  count: (state: GameState) => number;
+}
+
+const attempts = (test: (a: AttemptRecord) => boolean) => (s: GameState) => s.attempts.filter(test).length;
+const all = (s: GameState) => s.attempts.length;
+/** Different days in total. A missed day never sets the child back. */
+const days = (s: GameState) => new Set(s.attempts.map((a) => new Date(a.ts).toDateString())).size;
+const stories = (s: GameState) => s.inventory.unlockedStoryIds.length;
+
+export const STICKERS: StickerDef[] = [
+  { id: 'first_read', title: 'קוֹרֵא מַתְחִיל', art: 'star', description: 'מְשִׂימָה רִאשׁוֹנָה', goal: 1, count: all },
+  { id: 'streak_3', title: 'הַתְחָלָה טוֹבָה', art: 'fire', description: 'שָׁלוֹשׁ מְשִׂימוֹת', goal: 3, count: all },
+  { id: 'fashion_star', title: 'מְעַצֵּב אַרְנָבִים', art: 'palette', description: 'קְנִיַּת פְּרִיט בַּחֲנוּת', goal: 1, count: (s) => s.inventory.ownedItems.filter((i) => i !== 'sunny_garden').length },
+  { id: 'story_hero', title: 'אוֹהֵב סִפּוּרִים', art: 'book', description: 'סִפּוּר שָׁלֵם', goal: 1, count: stories },
+  { id: 'read_10', title: 'עֲשָׂרָה גְּזָרִים', art: 'carrot', description: 'עֶשֶׂר מְשִׂימוֹת', goal: 10, count: all },
+  { id: 'first_try_10', title: 'קוֹרֵא מְדֻיָּק', art: 'target', description: 'עֶשֶׂר הַצְלָחוֹת בַּנִּסָּיוֹן הָרִאשׁוֹן', goal: 10, count: attempts((a) => a.firstTryCorrect) },
+  { id: 'riddles_5', title: 'בַּלָּשׁ חִידוֹת', art: 'search', description: 'חָמֵשׁ חִידוֹת', goal: 5, count: attempts((a) => a.skill === 'riddle') },
+  { id: 'match_5', title: 'אַלּוּף הַהַתְאָמוֹת', art: 'puzzle', description: 'חָמֵשׁ הַתְאָמוֹת', goal: 5, count: attempts((a) => a.skill === 'matching') },
+  { id: 'order_5', title: 'בּוֹנֵה מִשְׁפָּטִים', art: 'key', description: 'חֲמִשָּׁה מִשְׁפָּטִים', goal: 5, count: attempts((a) => a.skill === 'word_order') },
+  { id: 'tasks_10', title: 'עוֹזֵר נֶאֱמָן', art: 'gift', description: 'עֶשֶׂר מְשִׂימוֹת שֶׁל קְרָא וַעֲשֵׂה', goal: 10, count: attempts((a) => a.skill === 'instruction') },
+  { id: 'days_3', title: 'גִּנָּה פּוֹרַחַת', art: 'sunflower', description: 'קְרִיאָה בִּשְׁלוֹשָׁה יָמִים', goal: 3, count: days },
+  { id: 'toys_2', title: 'חָבֵר לְמִשְׂחָק', art: 'ball', description: 'שְׁנֵי צַעֲצוּעִים', goal: 2, count: (s) => s.inventory.ownedItems.filter((i) => i.startsWith('toy_')).length },
+  { id: 'read_30', title: 'טִיל קְרִיאָה', art: 'rocket', description: 'שְׁלוֹשִׁים מְשִׂימוֹת', goal: 30, count: all },
+  { id: 'stories_2', title: 'חוֹקֵר סִפּוּרִים', art: 'moon', description: 'שְׁנֵי סִפּוּרִים שְׁלֵמִים', goal: 2, count: stories },
+  { id: 'hard_10', title: 'אוֹהֵב אֶתְגָּרִים', art: 'crystal', description: 'עֶשֶׂר מְשִׂימוֹת קָשׁוֹת', goal: 10, count: attempts((a) => a.difficulty === 'hard') },
+  { id: 'days_10', title: 'עֵץ חָזָק', art: 'tree', description: 'קְרִיאָה בַּעֲשָׂרָה יָמִים', goal: 10, count: days },
+  { id: 'read_75', title: 'שׁוֹמֵר הַטִּירָה', art: 'castle', description: 'שִׁבְעִים וְחָמֵשׁ מְשִׂימוֹת', goal: 75, count: all },
+  { id: 'read_150', title: 'כֶּתֶר הַקְּרִיאָה', art: 'crown', description: 'מֵאָה וַחֲמִשִּׁים מְשִׂימוֹת', goal: 150, count: all },
+];
+
+/** Adds every sticker that was just earned. Stickers are never taken away. */
+export function awardStickers(state: GameState): GameState {
+  const have = state.inventory.unlockedStickers;
+  const earned = STICKERS.filter((s) => !have.includes(s.id) && s.count(state) >= s.goal).map((s) => s.id);
+  if (earned.length === 0) return state;
+  return { ...state, inventory: { ...state.inventory, unlockedStickers: [...have, ...earned] } };
+}

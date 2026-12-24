@@ -27,6 +27,7 @@ export interface CompletedItem {
   attempt: AttemptRecord;
   coins: number;
   xp: number;
+  stars: number;
   storyGroupId?: string | null;
 }
 
@@ -194,7 +195,8 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
     const firstTryCorrect = wrongCount === 0;
     const { coins, xp } = computeReward(firstTryCorrect);
     setSession((prev) => ({ ...prev, stepsDone: nextSteps, clickSequence }));
-    setReward({ coins, stars: Math.max(1, 3 - wrongCount) });
+    const stars = Math.max(1, 3 - wrongCount);
+    setReward({ coins, stars });
     onSolved({
       attempt: {
         id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -211,6 +213,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
       },
       coins,
       xp,
+      stars,
       storyGroupId: item.storyGroupId,
     });
   }

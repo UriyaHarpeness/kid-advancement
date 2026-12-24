@@ -56,17 +56,3 @@ export const SHOP_CATALOG: ShopItem[] = [
   { id: 'toy_drums', name: 'מַעֲרֶכֶת תֻּפִּים', category: 'toy', price: 95, art: 'drum' },
   { id: 'toy_rocket', name: 'טִיל קַרְטוֹן', category: 'toy', price: 140, art: 'rocket' },
 ];
-
-export interface StickerDef {
-  id: string;
-  title: string;
-  art: ArtName;
-  description: string;
-}
-
-export const STICKERS: StickerDef[] = [
-  { id: 'first_read', title: 'קוֹרֵא מַתְחִיל', art: 'star', description: 'הַשְׁלָמַת שְׁאֵלָה רִאשׁוֹנָה' },
-  { id: 'streak_3', title: 'שָׁלוֹשׁ בְּרֶצֶף', art: 'fire', description: 'שָׁלוֹשׁ מְשִׂימוֹת' },
-  { id: 'story_hero', title: 'אוֹהֵב סִפּוּרִים', art: 'book', description: 'פְּתִיחַת סִפּוּר בַּסִּפְרִיָּה' },
-  { id: 'fashion_star', title: 'מְעַצֵּב אַרְנָבִים', art: 'palette', description: 'קְנִיַּת פְּרִיט בַּחֲנוּת' },
-];
