@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { App } from './App';
-import { ALL_CONTENT_ITEMS as RAW_ITEMS, formatPetText } from './content';
+import { ALL_CONTENT_ITEMS as RAW_ITEMS, formatPetText, getContent } from './content';
 import { personalizeItem } from './content/personalize';
 import { createDefaultGameState } from './domain/defaults';
 import { loadGameState, saveActiveSession, saveGameState } from './storage/storage';
@@ -22,6 +22,13 @@ function solveCurrentTask(): string {
     fireEvent.click(screen.getByRole('button', { name: label }));
   }
   return item.id;
+}
+
+async function enterParentArea() {
+  fireEvent.click(await screen.findByRole('button', { name: 'אזור הורים' }));
+  const [a, b] = document.querySelector('.gate-sum')!.textContent!.split('×').map(Number);
+  fireEvent.change(document.querySelector('#gate-input')!, { target: { value: String(a! * b!) } });
+  fireEvent.click(screen.getByRole('button', { name: 'כניסה' }));
 }
 
 describe('read-and-do round', () => {
@@ -247,10 +254,7 @@ describe('word games and the rabbit at home', () => {
     state.inventory.foundEndings = ['adv_cave/water'];
     await saveGameState(state);
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: 'אזור הורים' }));
-    const [a, b] = document.querySelector('.gate-sum')!.textContent!.split('×').map(Number);
-    fireEvent.change(document.querySelector('#gate-input')!, { target: { value: String(a! * b!) } });
-    fireEvent.click(screen.getByRole('button', { name: 'כניסה' }));
+    await enterParentArea();
     fireEvent.click(screen.getByRole('button', { name: 'הגדרות' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'איפוס' }));
@@ -269,4 +273,84 @@ describe('word games and the rabbit at home', () => {
       expect(next.settings).toMatchObject({ fontScale: 1.2, reviewedQuestionIds: ['g_who_bat'] });
     });
   });
+});
+
+describe('parent area', () => {
+  beforeEach(async () => {
+    saveActiveSession(null);
+    const state = createDefaultGameState();
+    state.settings.soundEnabled = false;
+    state.pet = { ...state.pet, name: 'בֹּדֶק', nameChosen: true };
+    await saveGameState(state);
+    render(<App />);
+    await enterParentArea();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('says whether the backup code was copied', async () => {
+    const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('blocked'));
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    fireEvent.click(screen.getByRole('button', { name: 'גיבוי' }));
+    const copy = screen.getByRole('button', { name: 'העתקת קוד גיבוי' });
+    fireEvent.click(copy);
+    expect(await screen.findByText('קוד הגיבוי הועתק')).toBeInTheDocument();
+    expect(JSON.parse(writeText.mock.calls[0]![0] as string).pet.name).toBe('בֹּדֶק');
+    fireEvent.click(copy);
+    expect(await screen.findByText(/הדפדפן לא אפשר להעתיק/)).toBeInTheDocument();
+  });
+
+  it('restores a backup file, and can take it back', async () => {
+    const backup = createDefaultGameState();
+    backup.pet = { ...backup.pet, name: 'גִּבּוּי', nameChosen: true };
+    const file = new File([], 'backup.json');
+    file.text = () => Promise.resolve(JSON.stringify(backup));
+    fireEvent.click(screen.getByRole('button', { name: 'גיבוי' }));
+    fireEvent.change(screen.getByLabelText('בחירת קובץ גיבוי'), { target: { files: [file] } });
+    fireEvent.click(await screen.findByRole('button', { name: 'שחזור הגיבוי' }));
+    expect(screen.getByText('הגיבוי שוחזר')).toBeInTheDocument();
+    await waitFor(async () => expect((await loadGameState()).state.pet.name).toBe('גִּבּוּי'));
+    fireEvent.click(screen.getByRole('button', { name: 'ביטול' }));
+    await waitFor(async () => expect((await loadGameState()).state.pet.name).toBe('בֹּדֶק'));
+  });
+
+  it('finds a question, approves it, and can take it back', async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'שאלות' }));
+    const rows = () => document.querySelectorAll('article').length;
+    fireEvent.change(screen.getByLabelText('חיפוש בשאלות'), { target: { value: 'רכבת ינשוף' } });
+    const found = rows();
+    expect(found).toBeGreaterThan(0);
+    expect(found).toBeLessThan(20);
+    fireEvent.click(screen.getAllByRole('button', { name: 'אישור' })[0]!);
+    expect(rows()).toBe(found - 1);
+    fireEvent.click(screen.getByRole('button', { name: 'ביטול' }));
+    expect(rows()).toBe(found);
+    fireEvent.click(screen.getByRole('button', { name: 'ניקוי הסינון' }));
+    expect(rows()).toBe(getContent().length);
+  });
+});
+
+it('keeps what the round collected after a reload', async () => {
+  saveActiveSession(null);
+  const state = createDefaultGameState();
+  state.settings.readingDelaySeconds = 0;
+  state.settings.soundEnabled = false;
+  state.pet.nameChosen = true;
+  await saveGameState(state);
+  render(<App />);
+  fireEvent.click(await screen.findByRole('button', { name: /קְרָא וַעֲשֵׂה/ }));
+  solveCurrentTask();
+  fireEvent.click(screen.getByRole('button', { name: 'הָלְאָה' }));
+  await waitFor(async () => expect((await loadGameState()).state.wallet.balance).toBe(15));
+  cleanup();
+  render(<App />);
+  await waitFor(() => expect(document.querySelector('.question-prompt')).toBeInTheDocument());
+  for (let i = 0; i < 2; i++) {
+    solveCurrentTask();
+    fireEvent.click(screen.getByRole('button', { name: 'הָלְאָה' }));
+  }
+  expect(screen.getByRole('img', { name: '9 כוכבים' })).toBeInTheDocument();
+  cleanup();
 });

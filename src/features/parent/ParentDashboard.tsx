@@ -15,52 +15,32 @@ import { InstallCard } from './InstallCard';
 import { SettingsPanel } from './SettingsPanel';
 import { formatPetText } from '../../content';
 import { Bar } from '../../ui/widgets';
-import { Art } from '../../ui/Art';
 import { Icon } from '../../ui/Icon';
-import { getWalletSummary } from '../../domain/wallet';
-import {
-  exportGameStateJson,
-  parseImportedGameState,
-} from '../../storage/storage';
+import { downloadFile } from '../../ui/files';
+import type { Notify } from '../../ui/Notice';
+import { exportGameStateJson } from '../../storage/storage';
+import { BackupPanel } from './BackupPanel';
+import { MODE_LABELS, SKILL_LABELS } from './labels';
+import { NO_FILTER, type QuestionFilter } from './questionFilter';
+import { QuestionsPanel } from './QuestionsPanel';
 
 interface ParentDashboardProps {
   state: GameState;
   allItems: ContentItem[];
   storageWarning: string | null;
-  onUpdateSettings: (settings: ParentSettings) => void;
+  notify: Notify;
+  onUpdateSettings: (change: (prev: ParentSettings) => ParentSettings) => void;
   onRename: (name: string) => void;
   onImportState: (nextState: GameState) => void;
   onReset: () => void;
   onClose: () => void;
 }
 
-const SKILL_LABELS: Record<ReadingSkill, string> = {
-  comprehension: 'הבנת הנקרא',
-  detail: 'פרט קטן בטקסט',
-  sentence_completion: 'השלמת משפט',
-  riddle: 'חידת מי אני',
-  negation: 'מילות שלילה',
-  true_false: 'נכון / לא נכון',
-  instruction: 'קרא ועשה',
-  story: 'מיני-סיפור',
-  matching: 'התאמת מילים לתמונות',
-  word_order: 'סידור משפט',
-  bare_word: 'מילה בלי ניקוד',
-};
-
-const MODE_LABELS = [
-  ['reading_mcq', 'קריאה ושאלה'],
-  ['word_games', 'משחקי מילים'],
-  ['read_and_do', 'קרא ועשה'],
-  ['story', 'פרקים בסיפורים'],
-] as const;
-
-const DIFFICULTY_LABELS = { easy: 'קל', medium: 'בינוני', hard: 'מאתגר' };
-
 export function ParentDashboard({
   state,
   allItems,
   storageWarning,
+  notify,
   onUpdateSettings,
   onRename,
   onImportState,
@@ -72,12 +52,7 @@ export function ParentDashboard({
   const [onlyErrors, setOnlyErrors] = useState(false);
   const [onlyGuesses, setOnlyGuesses] = useState(false);
   const [skillFilter, setSkillFilter] = useState<string>('all');
-  const [onlyUnreviewed, setOnlyUnreviewed] = useState(true);
-  const [importText, setImportText] = useState('');
-  const [importError, setImportError] = useState<string | null>(null);
-  const [pendingImport, setPendingImport] = useState<GameState | null>(null);
-
-  const walletSummary = useMemo(() => getWalletSummary(state.wallet), [state.wallet]);
+  const [questionFilter, setQuestionFilter] = useState<QuestionFilter>({ ...NO_FILTER, status: 'unreviewed' });
 
   const kpis = useMemo(() => {
     const total = state.attempts.length;
@@ -128,70 +103,50 @@ export function ParentDashboard({
 
   const known = knownWords(state.progress.words);
 
-  function patchSettings(partial: Partial<ParentSettings>) {
-    onUpdateSettings({ ...state.settings, ...partial });
-  }
+  const patchSettings = (part: Partial<ParentSettings>) => onUpdateSettings((prev) => ({ ...prev, ...part }));
 
-  function toggleHiddenQuestion(id: string) {
-    const exists = state.settings.hiddenQuestionIds.includes(id);
-    const next = exists
-      ? state.settings.hiddenQuestionIds.filter((q) => q !== id)
-      : [...state.settings.hiddenQuestionIds, id];
-    patchSettings({ hiddenQuestionIds: next });
+  /** Adds a question to a list or takes it out, and offers to take that back. */
+  function toggleIn(list: 'hiddenQuestionIds' | 'reviewedQuestionIds', id: string, added: string, removed: string) {
+    const has = state.settings[list].includes(id);
+    const put = (on: boolean) =>
+      onUpdateSettings((prev) => {
+        const others = prev[list].filter((q) => q !== id);
+        return { ...prev, [list]: on ? [...others, id] : others };
+      });
+    put(!has);
+    notify(has ? removed : added, () => put(has));
   }
+  const toggleHidden = (id: string) => toggleIn('hiddenQuestionIds', id, 'השאלה הוסתרה מהמשחק', 'השאלה חזרה למשחק');
+  const toggleReviewed = (id: string) => toggleIn('reviewedQuestionIds', id, 'השאלה אושרה', 'האישור הוסר');
 
-  function toggleReviewed(id: string) {
-    const ids = state.settings.reviewedQuestionIds;
-    patchSettings({
-      reviewedQuestionIds: ids.includes(id) ? ids.filter((q) => q !== id) : [...ids, id],
-    });
+  function rename(name: string) {
+    if (name === state.pet.name) return;
+    onRename(name);
+    notify('השם נשמר');
   }
 
   function exportCsv() {
     const header = 'date,questionId,skill,difficulty,durationSec,firstTry,suspectedGuess,decodedWords\n';
-    const rows = state.attempts
-      .map((a) =>
-        [
-          a.ts,
-          a.questionId,
-          a.skill,
-          a.difficulty,
-          (a.activeDurationMs / 1000).toFixed(1),
-          a.firstTryCorrect,
-          a.suspectedGuess,
-          `"${a.decodedWords.join(';')}"`,
-        ].join(','),
-      )
-      .join('\n');
-    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'rabbit-reading-log.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+    const rows = state.attempts.map((a) =>
+      [
+        a.ts,
+        a.questionId,
+        a.skill,
+        a.difficulty,
+        (a.activeDurationMs / 1000).toFixed(1),
+        a.firstTryCorrect,
+        a.suspectedGuess,
+        `"${a.decodedWords.join(';')}"`,
+      ].join(','),
+    );
+    // Excel reads Hebrew correctly only with this mark at the start.
+    downloadFile('rabbit-reading-log.csv', 'text/csv;charset=utf-8', `\uFEFF${header}${rows.join('\n')}`);
+    notify('קובץ היומן נשלח להורדה');
   }
 
   function downloadBackup() {
-    const json = exportGameStateJson(state);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `rabbit-backup-${dayOf()}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function handlePrepareImport() {
-    const { state: parsed, error } = parseImportedGameState(importText);
-    if (error || !parsed) {
-      setImportError(error ?? 'שגיאה בייבוא');
-      setPendingImport(null);
-    } else {
-      setImportError(null);
-      setPendingImport(parsed);
-    }
+    downloadFile(`rabbit-backup-${dayOf()}.json`, 'application/json', exportGameStateJson(state));
+    notify('קובץ הגיבוי נשלח להורדה');
   }
 
   return (
@@ -306,11 +261,14 @@ export function ParentDashboard({
                 </option>
               ))}
             </select>
-            <button type="button" className="soft-btn" onClick={exportCsv}>
+            <button type="button" className="soft-btn" disabled={state.attempts.length === 0} onClick={exportCsv}>
               ייצוא CSV
             </button>
           </div>
 
+          {filteredAttempts.length === 0 && (
+            <p className="muted-text">{state.attempts.length === 0 ? 'היומן יתמלא אחרי השאלה הראשונה.' : 'אין תשובות שמתאימות לסינון.'}</p>
+          )}
           <div className="log-list">
             {filteredAttempts.map((a) => (
               <div key={a.id} className="log-row">
@@ -328,7 +286,7 @@ export function ParentDashboard({
                 <button
                   type="button"
                   className="chip"
-                  onClick={() => toggleHiddenQuestion(a.questionId)}
+                  onClick={() => toggleHidden(a.questionId)}
                 >
                   {state.settings.hiddenQuestionIds.includes(a.questionId)
                     ? 'החזר שאלה'
@@ -341,115 +299,22 @@ export function ParentDashboard({
       )}
 
       {tab === 'settings' && (
-        <SettingsPanel petKind={characterOf(state).words.plain} onBackup={downloadBackup} onReset={onReset} settings={state.settings} petName={state.pet.name} onChange={patchSettings} onRename={onRename} />
+        <SettingsPanel petKind={characterOf(state).words.plain} onBackup={downloadBackup} onReset={onReset} settings={state.settings} petName={state.pet.name} onChange={patchSettings} onRename={rename} />
       )}
 
       {tab === 'questions' && (
-        <>
-          <p className="muted-text">
-            אישרתם {state.settings.reviewedQuestionIds.length} מתוך {allItems.length}. הניקוד נבדק אוטומטית, אבל רק קריאה שלכם מוודאת שהוא נכון.
-          </p>
-          <label className="set-card set-row">
-            להציג רק שאלות שטרם אושרו
-            <input type="checkbox" role="switch" className="switch" checked={onlyUnreviewed} onChange={(e) => setOnlyUnreviewed(e.target.checked)} />
-          </label>
-          <div className="log-list">
-            {allItems
-              .filter((item) => !onlyUnreviewed || !state.settings.reviewedQuestionIds.includes(item.id))
-              .map((item) => {
-                const isHidden = state.settings.hiddenQuestionIds.includes(item.id);
-                const isReviewed = state.settings.reviewedQuestionIds.includes(item.id);
-                return (
-                  <article key={item.id} className={`log-row ${isHidden ? 'hidden-item' : ''}`}>
-                    <span className="muted-text">
-                      {DIFFICULTY_LABELS[item.difficulty]}, {SKILL_LABELS[item.skill]}
-                    </span>
-                    <p className="item-text">{fill(item.text)}</p>
-                    <p className="item-text"><strong>{fill(item.question)}</strong></p>
-                    <p className="item-text">
-                      {item.starter && `${item.starter} `}
-                      {item.options.map((o, i) => (
-                        <span key={o.id}>
-                          {i > 0 && (item.starter ? ' ' : ' | ')}
-                          {o.isCorrect && !item.starter && '✓ '}
-                          {o.picture && <Art name={o.picture} />} {fill(o.text)}
-                        </span>
-                      ))}
-                    </p>
-                    <p className="muted-text item-text">{fill(item.explanation ?? '')}</p>
-                    <div className="row-actions">
-                      <button type="button" className={`chip ${isReviewed ? 'active' : ''}`} onClick={() => toggleReviewed(item.id)}>
-                        {isReviewed ? 'מאושר' : 'אישור'}
-                      </button>
-                      <button type="button" className="chip" onClick={() => toggleHiddenQuestion(item.id)}>
-                        {isHidden ? 'להחזיר למשחק' : 'להסתיר'}
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-          </div>
-        </>
+        <QuestionsPanel
+          state={state}
+          items={allItems}
+          filter={questionFilter}
+          fill={fill}
+          onFilter={setQuestionFilter}
+          onToggleReviewed={toggleReviewed}
+          onToggleHidden={toggleHidden}
+        />
       )}
 
-      {tab === 'backup' && (
-        <div className="panel">
-          <h3>ארנק</h3>
-          <p>
-            סך הכנסות ({walletSummary.totalEarned}) − סך הוצאות (
-            {walletSummary.totalSpent}) = יתרה ({walletSummary.balance}){' '}
-            {walletSummary.isConsistent ? 'תקין' : 'אי-התאמה'}
-          </p>
-
-          <h3>גיבוי ושחזור</h3>
-          <div className="row-actions">
-            <button type="button" className="soft-btn" onClick={downloadBackup}>
-              הורדת קובץ גיבוי (.json)
-            </button>
-            <button
-              type="button"
-              className="soft-btn"
-              onClick={() => {
-                void navigator.clipboard?.writeText(exportGameStateJson(state));
-              }}
-            >
-              העתקת קוד גיבוי
-            </button>
-          </div>
-
-          <textarea
-            rows={4}
-            placeholder="הדביקו כאן קוד גיבוי JSON לשחזור..."
-            value={importText}
-            onChange={(e) => setImportText(e.target.value)}
-            />
-          {importError && <p className="error-text">{importError}</p>}
-          <button type="button" className="soft-btn" onClick={handlePrepareImport}>
-            בדיקת קוד גיבוי
-          </button>
-
-          {pendingImport && (
-            <div className="warning-box">
-              <p>
-                נמצא גיבוי תקין: ארנב בשם {pendingImport.pet.name}, יתרה{' '}
-                {pendingImport.wallet.balance} מטבעות,{' '}
-                {pendingImport.attempts.length} שאלות בהיסטוריה.
-              </p>
-              <button
-                type="button"
-                className="soft-btn"
-                onClick={() => {
-                  onImportState(pendingImport);
-                  setPendingImport(null);
-                  setImportText('');
-                }}
-              >
-                אישור ושחזור (דריסת מצב נוכחי)
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+      {tab === 'backup' && <BackupPanel state={state} notify={notify} onDownload={downloadBackup} onImport={onImportState} />}
     </div>
   );
 }

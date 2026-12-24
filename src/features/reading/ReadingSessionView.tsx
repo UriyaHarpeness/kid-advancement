@@ -5,7 +5,7 @@ import type {
   AttemptRecord,
   ClickEvent,
   ContentItem,
-  GameState,
+  GameState, RoundSoFar,
 } from '../../domain/types';
 import {
   computeReadingDelayMs,
@@ -41,6 +41,8 @@ interface ReadingSessionViewProps {
   mode: ActivityMode;
   roundIndex: number;
   roundTarget: number;
+  /** Kept with the open question, so a reload does not lose it. */
+  soFar: RoundSoFar;
   /** Called once, as soon as the item is solved, so the reward is never lost. */
   onSolved: (result: CompletedItem) => void;
   onNext: () => void;
@@ -58,7 +60,7 @@ function shuffleOptions(item: ContentItem): string[] {
 }
 
 export function ReadingSessionView(props: ReadingSessionViewProps) {
-  const { state, item, mode, roundIndex, roundTarget, onSolved, onNext, onExit } = props;
+  const { state, item, mode, roundIndex, roundTarget, soFar, onSolved, onNext, onExit } = props;
   const { settings } = state;
 
   const [session, setSession] = useState<ActiveSession>(() => {
@@ -79,6 +81,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
       mode,
       roundIndex,
       roundTarget,
+      soFar,
     };
   });
   // Chosen once, so the text does not change under the child's eyes.
