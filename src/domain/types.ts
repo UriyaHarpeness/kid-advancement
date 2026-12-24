@@ -137,6 +137,19 @@ export interface ActiveSession {
   mode?: ActivityMode;
   roundIndex?: number;
   roundTarget?: number;
+  /** What the round has collected before this question. */
+  soFar?: RoundSoFar;
+}
+
+export interface RoundSoFar {
+  coins: number;
+  stars: number;
+  /** The companion grew during the round. */
+  levelUp: boolean;
+  /** Stickers owned when the round began, to show the new ones at its end. */
+  stickersBefore: string[];
+  /** The same, for words that are read without nikud. */
+  wordsBefore: string[];
 }
 
 export interface DailyMission {

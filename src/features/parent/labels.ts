@@ -1,0 +1,25 @@
+import type { ActivityRules } from '../../domain/activities';
+import type { Difficulty, ReadingSkill } from '../../domain/types';
+
+export const SKILL_LABELS: Record<ReadingSkill, string> = {
+  comprehension: 'הבנת הנקרא',
+  detail: 'פרט קטן בטקסט',
+  sentence_completion: 'השלמת משפט',
+  riddle: 'חידת מי אני',
+  negation: 'מילות שלילה',
+  true_false: 'נכון / לא נכון',
+  instruction: 'קרא ועשה',
+  story: 'מיני-סיפור',
+  matching: 'התאמת מילים לתמונות',
+  word_order: 'סידור משפט',
+  bare_word: 'מילה בלי ניקוד',
+};
+
+export const MODE_LABELS: [ActivityRules['mode'], string][] = [
+  ['reading_mcq', 'קריאה ושאלה'],
+  ['word_games', 'משחקי מילים'],
+  ['read_and_do', 'קרא ועשה'],
+  ['story', 'פרקים בסיפורים'],
+];
+
+export const DIFFICULTY_LABELS: Record<Difficulty, string> = { easy: 'קל', medium: 'בינוני', hard: 'מאתגר' };
