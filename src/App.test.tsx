@@ -152,6 +152,43 @@ describe('word games and the rabbit at home', () => {
     await waitFor(async () => expect((await loadGameState()).state.inventory.pantry.food_carrot).toBe(1));
   });
 
+  it('stops buying a food once the pantry holds six of it', async () => {
+    saveActiveSession(null);
+    const state = createDefaultGameState();
+    state.settings.soundEnabled = false;
+    state.pet.nameChosen = true;
+    state.wallet.ledger = [{ id: 't', ts: state.pet.lastPlayedAt, amount: 200, reason: 'test' }];
+    state.inventory.pantry = { food_carrot: 6 };
+    await saveGameState(state);
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'חֲנוּת' }));
+    const carrot = screen.getByRole('button', { name: /גֶּזֶר טָרִי/ });
+    expect(carrot).toBeDisabled();
+    expect(carrot).toHaveTextContent('מָלֵא');
+    fireEvent.click(carrot);
+    await waitFor(async () => expect((await loadGameState()).state.wallet.balance).toBe(200));
+    expect((await loadGameState()).state.inventory.pantry.food_carrot).toBe(6);
+  });
+
+  it('shows a gentle hunger hint, and feeding ends it', async () => {
+    saveActiveSession(null);
+    const state = createDefaultGameState();
+    state.settings.soundEnabled = false;
+    state.pet.nameChosen = true;
+    state.pet.lastFedAt = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
+    state.inventory.pantry = { food_carrot: 2 };
+    await saveGameState(state);
+    render(<App />);
+    expect(await screen.findByText(/מְקַרְקֶרֶת/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /רעב/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /קערת אוכל/ }));
+    // The room bubble asks, and the food sheet repeats it.
+    expect(screen.getAllByText(/מְקַרְקֶרֶת/)).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: /גֶּזֶר טָרִי/ }));
+    await waitFor(async () => expect((await loadGameState()).state.inventory.pantry.food_carrot).toBe(1));
+    await waitFor(() => expect(screen.queryByText(/מְקַרְקֶרֶת/)).not.toBeInTheDocument(), { timeout: 4000 });
+  });
+
   it('adds nikud at the caret when naming the rabbit', async () => {
     await saveGameState(createDefaultGameState());
     render(<App />);

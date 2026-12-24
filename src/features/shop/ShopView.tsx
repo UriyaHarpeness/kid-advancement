@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { GameState } from '../../domain/types';
-import { SHOP_CATALOG, type ShopCategory, type ShopItem } from '../../content/shopCatalog';
+import { PANTRY_LIMIT, SHOP_CATALOG, type ShopCategory, type ShopItem } from '../../content/shopCatalog';
 import { Avatar } from '../../characters/Avatar';
 import { Art } from '../../ui/Art';
 import { Bar, Coin, ScreenHead } from '../../ui/widgets';
@@ -49,7 +49,9 @@ export function ShopView({ state, onBuyOrEquip }: ShopViewProps) {
         {SHOP_CATALOG.filter((i) => i.category === category).map((item) => {
           const owned = item.category !== 'food' && state.inventory.ownedItems.includes(item.id);
           const inUse = isInUse(state, item);
-          const canBuy = owned || balance >= item.price;
+          const pantryCount = state.inventory.pantry[item.id] ?? 0;
+          const pantryFull = item.category === 'food' && pantryCount >= PANTRY_LIMIT;
+          const canBuy = !pantryFull && (owned || balance >= item.price);
           const fixed = inUse && item.category === 'background';
           return (
             <button
@@ -65,13 +67,14 @@ export function ShopView({ state, onBuyOrEquip }: ShopViewProps) {
                 <span className="tile-state">{inUse ? 'בְּשִׁמּוּשׁ' : 'שֶׁלִּי'}</span>
               ) : (
                 <>
-                  <Coin amount={item.price} />
-                  {(state.inventory.pantry[item.id] ?? 0) > 0 && (
-                    <span className="food-count" role="img" aria-label={`במזווה: ${state.inventory.pantry[item.id]}`}>
-                      {Array.from({ length: Math.min(6, state.inventory.pantry[item.id]!) }, (_, i) => <i key={i} />)}
+                  {pantryFull ? <span className="tile-state">מָלֵא</span> : <Coin amount={item.price} />}
+                  {pantryCount > 0 && (
+                    <span className="food-count" role="img" aria-label={`במזווה: ${pantryCount}`}>
+                      {Array.from({ length: Math.min(PANTRY_LIMIT, pantryCount) }, (_, i) => <i key={i} />)}
+                      {pantryCount > PANTRY_LIMIT && <b>{pantryCount}</b>}
                     </span>
                   )}
-                  {!canBuy && <Bar value={balance / item.price} label="כמה מטבעות כבר נאספו" />}
+                  {!canBuy && !pantryFull && <Bar value={balance / item.price} label="כמה מטבעות כבר נאספו" />}
                 </>
               )}
             </button>

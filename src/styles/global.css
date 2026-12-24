@@ -639,6 +639,8 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
   background: var(--paper);
   box-shadow: var(--shadow);
 }
+.food-btn.hungry { animation: nudge 1.2s ease-in-out infinite; }
+.food-count b { color: var(--ink-soft); font-size: 0.85rem; }
 .food-btn span { position: absolute; top: -4px; inset-inline-start: -4px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px; background: var(--carrot-deep); color: #fff; font-size: 0.85rem; font-weight: 800; line-height: 24px; }
 .food-count { display: flex; gap: 4px; min-height: 10px; }
 .food-count i { width: 10px; height: 10px; border-radius: 50%; background: var(--leaf); }

@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import type { GameState } from '../../domain/types';
 import { dayOf } from '../../domain/day';
-import { computeLevel, GROWTH_STAGES } from '../../domain/progression';
+import { computeLevel, GROWTH_STAGES, isHungry } from '../../domain/progression';
+import { inGender } from '../../content/personalize';
 import { characterOf } from '../../characters';
 import { Avatar } from '../../characters/Avatar';
 import { Art } from '../../ui/Art';
 import { NikudBar } from '../../ui/NikudBar';
 import { Bar, Sheet } from '../../ui/widgets';
-import { SHOP_CATALOG, type ShopItem } from '../../content/shopCatalog';
+import { PANTRY_LIMIT, SHOP_CATALOG, type ShopItem } from '../../content/shopCatalog';
 import { rabbitScale } from './RoomView';
 
 const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
@@ -124,16 +125,23 @@ export function FoodSheet({ state, onFeed, onShop, onClose }: FoodSheetProps) {
   return (
     <Sheet title="מַה נֹאכַל?" onClose={onClose}>
       {foods.length === 0 && <p>הַקְּעָרָה רֵיקָה. בַּחֲנוּת יֵשׁ אֹכֶל טָעִים!</p>}
+      {isHungry(state.pet) && (
+        <p className="item-text">{inGender('בִּטְנִי מְקַרְקֶרֶת! {בּוֹא|בּוֹאִי} נֹאכַל מַשֶּׁהוּ טָעִים.', state.settings.addressing)}</p>
+      )}
       <div className="tiles food-tiles">
-        {foods.map((item) => (
-          <button key={item.id} type="button" className="tile" onClick={() => onFeed(item)}>
-            <span className="tile-pic"><Art name={item.art} /></span>
-            <span className="tile-name">{item.name}</span>
-            <span className="food-count" role="img" aria-label={`נשארו ${state.inventory.pantry[item.id]}`}>
-              {Array.from({ length: Math.min(6, state.inventory.pantry[item.id]!) }, (_, i) => <i key={i} />)}
-            </span>
-          </button>
-        ))}
+        {foods.map((item) => {
+          const count = state.inventory.pantry[item.id] ?? 0;
+          return (
+            <button key={item.id} type="button" className="tile" onClick={() => onFeed(item)}>
+              <span className="tile-pic"><Art name={item.art} /></span>
+              <span className="tile-name">{item.name}</span>
+              <span className="food-count" role="img" aria-label={`נשארו ${count}`}>
+                {Array.from({ length: Math.min(PANTRY_LIMIT, count) }, (_, i) => <i key={i} />)}
+                {count > PANTRY_LIMIT && <b>{count}</b>}
+              </span>
+            </button>
+          );
+        })}
       </div>
       <button type="button" className={foods.length ? 'soft-btn' : 'big-btn'} onClick={onShop}>
         לַחֲנוּת
