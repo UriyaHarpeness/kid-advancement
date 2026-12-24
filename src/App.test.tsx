@@ -1,9 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { App } from './App';
-import { ALL_CONTENT_ITEMS, formatPetText } from './content';
+import { ALL_CONTENT_ITEMS as RAW_ITEMS, formatPetText } from './content';
+import { personalizeItem } from './content/personalize';
 import { createDefaultGameState } from './domain/defaults';
 import { loadGameState, saveActiveSession, saveGameState } from './storage/storage';
+
+/** The items as the default settings show them. */
+const ALL_CONTENT_ITEMS = RAW_ITEMS.map((i) => personalizeItem(i, createDefaultGameState().settings));
 
 /** Solves the picture task on screen, tapping its steps in order. */
 function solveCurrentTask(): string {
@@ -107,8 +111,17 @@ describe('word games and the rabbit at home', () => {
   it('builds a sentence in order', async () => {
     const item = await only('g_order_bear');
     for (const o of item.options) fireEvent.click(screen.getByRole('button', { name: o.text }));
-    expect(document.querySelector('.sentence')).toHaveTextContent('הַדֹּביָשֵׁןכָּלהַחֹרֶףבַּמְּעָרָה.');
+    expect(document.querySelector('.sentence:not(.sentence-room)')).toHaveTextContent('הַדֹּביָשֵׁןכָּלהַחֹרֶףבַּמְּעָרָה.');
     expect(screen.getByRole('button', { name: 'הָלְאָה' })).toBeInTheDocument();
+  });
+
+  it('does not move the screen when an answer is right', async () => {
+    const item = await only('g_order_bear');
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    for (const o of item.options) fireEvent.click(screen.getByRole('button', { name: o.text }));
+    expect(screen.getByRole('button', { name: 'הָלְאָה' })).toHaveFocus();
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+    focus.mockRestore();
   });
 
   it('opens riddle clues one by one, and another one after a mistake', async () => {

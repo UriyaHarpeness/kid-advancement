@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { GameState } from '../../domain/types';
+import { dayOf } from '../../domain/day';
 import { computeLevel, GROWTH_STAGES } from '../../domain/progression';
 import { characterOf } from '../../characters';
 import { Avatar } from '../../characters/Avatar';
@@ -59,20 +60,16 @@ export function NameSheet({ state, onSave, onClose }: NameSheetProps) {
   );
 }
 
-function localDay(date: Date): string {
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-}
-
 export function GrowthSheet({ state, onClose }: { state: GameState; onClose: () => void }) {
   const current = computeLevel(state.pet.xp);
   const { words, stageTitles } = characterOf(state);
   const week = Array.from({ length: 7 }, (_, i) => {
     const date = new Date();
     date.setDate(date.getDate() - (6 - i));
-    const key = localDay(date);
+    const key = dayOf(date);
     return {
       label: DAYS[date.getDay()]!,
-      count: state.attempts.filter((a) => localDay(new Date(a.ts)) === key).length,
+      count: state.attempts.filter((a) => dayOf(new Date(a.ts)) === key).length,
     };
   });
 

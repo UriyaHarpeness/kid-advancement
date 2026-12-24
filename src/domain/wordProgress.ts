@@ -51,6 +51,8 @@ export function isWordGameOpen(item: ContentItem, state: GameState): boolean {
 }
 
 export interface WordReading {
+  /** What was really on screen. A riddle may be solved before all its clues are open. */
+  shownText: string;
   /** Shown without nikud. */
   bare: string[];
   /** The child brought the nikud back, or asked for help with the word. */
@@ -63,7 +65,7 @@ export interface WordReading {
 export function recordWords(words: Words, item: ContentItem, reading: WordReading): Words {
   if (!hasOwnText(item)) return words;
   const next = { ...words };
-  for (const id of bareWordsIn(item.text)) {
+  for (const id of bareWordsIn(reading.shownText)) {
     const w = next[id] ?? { texts: 0, days: 0, lastDay: '', bareReads: 0 };
     const newDay = w.lastDay !== reading.day;
     if (reading.helped.includes(id)) {

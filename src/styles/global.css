@@ -300,7 +300,7 @@ button:disabled { cursor: default; }
 .reading-body { flex: 1; padding: 4px 16px 24px; display: grid; gap: 14px; align-content: start; }
 .text-pane { position: relative; padding-bottom: 54px; }
 .text-card { background: var(--paper); border-radius: var(--radius); padding: 12px 20px 18px; box-shadow: var(--shadow); font-weight: 500; }
-.text-card mark { background: #ffeaa0; color: inherit; border-radius: 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.text-card mark, .question-prompt mark { background: #ffeaa0; color: inherit; border-radius: 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .help-word { display: inline; border-bottom: 3px dotted #7db8ee; line-height: 1.5; }
 .reader-rabbit { position: absolute; bottom: -14px; inset-inline-end: 14px; width: 92px; height: 92px; }
 .question-prompt { font-size: 1.3rem; }
@@ -642,7 +642,9 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .clues { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
 .clues li { display: flex; gap: 10px; align-items: baseline; }
 .clue-closed { opacity: 0.4; }
-.sentence { display: flex; flex-wrap: wrap; gap: 4px 10px; background: var(--paper); border-radius: 20px; padding: 6px 16px; margin: 6px 0; font-weight: 700; }
+.sentence-box { display: grid; background: var(--paper); border-radius: 20px; padding: 6px 16px; margin: 6px 0; font-weight: 700; }
+.sentence { grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-content: start; gap: 4px 10px; }
+.sentence-room, .keep-room { visibility: hidden; }
 .sentence .gap { min-width: 58px; min-height: 1.6em; border-bottom: 3px dashed #a9bfd6; margin-bottom: 8px; }
 .sentence .placed { color: var(--leaf-deep); animation: pop 0.25s; }
 .words { display: flex; flex-wrap: wrap; }

@@ -49,7 +49,7 @@ export function LibraryView({ state, items, onPlayStory }: LibraryViewProps) {
       {open && (
         <Sheet title={open.title} onClose={() => setOpenId(null)}>
           <p className="book-page" style={{ fontSize: `${1.4 * state.settings.fontScale}rem`, lineHeight: state.settings.lineHeight }}>
-            {formatPetText(open.parts[page]!.text, state.pet.name, state.settings.petGender)}
+            {formatPetText(open.parts[page]!.text, state.pet.name)}
           </p>
           <div className="book-nav">
             <button type="button" className="soft-btn" disabled={page === 0} onClick={() => setPage(page - 1)}>

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ActivityMode, GameState } from '../../domain/types';
-import type { SoundKind } from '../../audio/soundEngine';
+import { dayOf } from '../../domain/day';
+import { inGender } from '../../content/personalize';
 import { computeLevel, getNextStage, shuffleArray } from '../../domain/progression';
 import { SHOP_CATALOG } from '../../content/shopCatalog';
 import { characterOf } from '../../characters';
@@ -9,7 +10,7 @@ import type { CharacterMood } from '../../characters/types';
 import { Art, type ArtName } from '../../ui/Art';
 import { Bar, Coin } from '../../ui/widgets';
 import { Icon } from '../../ui/Icon';
-import { playSound } from '../../audio/soundEngine';
+import { playSound, type SoundKind } from '../../audio/soundEngine';
 import { Scene } from './Scene';
 
 interface RoomViewProps {
@@ -32,7 +33,7 @@ interface RoomViewProps {
 const MODES: { mode: ActivityMode; label: string; picture: ArtName }[] = [
   { mode: 'reading_mcq', label: 'קְרִיאָה וּשְׁאֵלָה', picture: 'search' },
   { mode: 'word_games', label: 'מִשְׂחֲקֵי מִלִּים', picture: 'puzzle' },
-  { mode: 'read_and_do', label: 'קְרָא וַעֲשֵׂה', picture: 'target' },
+  { mode: 'read_and_do', label: '{קְרָא וַעֲשֵׂה|קִרְאִי וַעֲשִׂי}', picture: 'target' },
   { mode: 'story', label: 'סִפּוּר', picture: 'castle' },
 ];
 
@@ -71,7 +72,7 @@ export function RoomView(props: RoomViewProps) {
   const next = getNextStage(stage.level);
   const progress = next ? (state.pet.xp - stage.minXp) / (next.minXp - stage.minXp) : 1;
   const daily = state.progress.dailyMission;
-  const isToday = daily.date === new Date().toISOString().slice(0, 10);
+  const isToday = daily.date === dayOf();
   const dailyDone = isToday ? Math.min(daily.completed, daily.target) : 0;
   const chestReady = isToday && dailyDone >= daily.target && !daily.claimed;
 
@@ -195,13 +196,13 @@ export function RoomView(props: RoomViewProps) {
 
       <div className="play-panel">
         <button type="button" className="play-btn" onClick={() => props.onPlay('mixed')}>
-          בּוֹא נִקְרָא!
+          {inGender('{בּוֹא|בּוֹאִי} נִקְרָא!', state.settings.addressing)}
         </button>
         <div className="mode-row">
           {MODES.map((m) => (
             <button key={m.mode} type="button" className="mode-tile" onClick={() => props.onPlay(m.mode)}>
               <span aria-hidden="true"><Art name={m.picture} /></span>
-              {m.label}
+              {inGender(m.label, state.settings.addressing)}
             </button>
           ))}
           <button type="button" className="mode-tile" onClick={props.onAdventure}>

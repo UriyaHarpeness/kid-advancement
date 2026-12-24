@@ -37,7 +37,7 @@ describe('words without nikud', () => {
   });
 
   const item = { id: 'x', type: 'reading_mcq', text: 'הַיָּרֵחַ מֵאִיר.' } as ContentItem;
-  const read = (over: Partial<WordReading>): WordReading => ({ bare: [], helped: [], glasses: false, day: '1', ...over });
+  const read = (over: Partial<WordReading>): WordReading => ({ shownText: item.text, bare: [], helped: [], glasses: false, day: '1', ...over });
 
   it('removes nikud only from a familiar word, collects it, and returns it after help', () => {
     const state = createDefaultGameState();
@@ -58,6 +58,11 @@ describe('words without nikud', () => {
     step({ day: '4', bare: ['ירח'], helped: ['ירח'] });
     expect(knownWords(state.progress.words)).toEqual([]);
     expect(chooseBareWords(item, state)).toEqual([]);
+  });
+
+  it('counts only words that were on screen', () => {
+    expect(recordWords({}, item, read({ shownText: 'הָעֵץ גָּבוֹהַּ.' }))).not.toHaveProperty('ירח');
+    expect(recordWords({}, item, read({}))).toHaveProperty('ירח');
   });
 
   it('follows the parent setting', () => {

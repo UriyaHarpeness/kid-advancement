@@ -6,6 +6,7 @@ import type {
   ReadingSkill,
 } from '../../domain/types';
 import { characterOf } from '../../characters';
+import { dayOf } from '../../domain/day';
 import { modeOf } from '../../domain/activities';
 import { getAllowedItems } from '../../domain/progression';
 import { BARE_WORDS } from '../../content/bareWords';
@@ -66,7 +67,7 @@ export function ParentDashboard({
   onReset,
   onClose,
 }: ParentDashboardProps) {
-  const fill = (text: string) => formatPetText(text, state.pet.name, state.settings.petGender);
+  const fill = (text: string) => formatPetText(text, state.pet.name);
   const [tab, setTab] = useState<'overview' | 'log' | 'settings' | 'questions' | 'backup'>('overview');
   const [onlyErrors, setOnlyErrors] = useState(false);
   const [onlyGuesses, setOnlyGuesses] = useState(false);
@@ -177,7 +178,7 @@ export function ParentDashboard({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `rabbit-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `rabbit-backup-${dayOf()}.json`;
     link.click();
     URL.revokeObjectURL(url);
   }

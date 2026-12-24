@@ -14,7 +14,7 @@ import {
   shuffleArray,
 } from '../../domain/progression';
 import { ACTIVITIES } from '../../domain/activities';
-import { chooseBareWords } from '../../domain/wordProgress';
+import { chooseBareWords, type WordReading } from '../../domain/wordProgress';
 import { findBareWord } from '../../content/bareWords';
 import { formatPetText } from '../../content';
 import { loadActiveSession, saveActiveSession } from '../../storage/storage';
@@ -26,16 +26,13 @@ import { Art } from '../../ui/Art';
 import { BOARDS, type BoardProps } from './boards';
 import { HelpText, WordSheet } from './WordHelp';
 
-export interface CompletedItem {
+export interface CompletedItem extends Omit<WordReading, 'day'> {
   attempt: AttemptRecord;
   coins: number;
   xp: number;
   stars: number;
   storyGroupId?: string | null;
   item: ContentItem;
-  bare: string[];
-  helped: string[];
-  glasses: boolean;
 }
 
 interface ReadingSessionViewProps {
@@ -99,7 +96,8 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
   }, [session]);
 
   useEffect(() => {
-    if (solved) nextRef.current?.focus();
+    // Without preventScroll the browser runs after the panel while it is still sliding in.
+    if (solved) nextRef.current?.focus({ preventScroll: true });
   }, [solved]);
 
   // Counts only time in which the game is really on screen.
@@ -133,13 +131,17 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
     [item.options, session.optionsOrder],
   );
 
-  const fill = (text: string) => formatPetText(text, state.pet.name, settings.petGender);
+  const fill = (text: string) => formatPetText(text, state.pet.name);
   const isMale = settings.addressing === 'male';
   const stepsDone = session.stepsDone ?? [];
   const wrongCount = session.wrongClicks.length;
-  const hint = wrongCount >= 2 && !solved && item.hintSentence ? fill(item.hintSentence) : null;
+  const text = fill(item.text);
+  const question = fill(item.question);
+  const hintSentence = wrongCount >= 2 && item.hintSentence ? fill(item.hintSentence) : null;
+  // Only a hint that can really be highlighted. In a task it is the instruction itself.
+  const hint = hintSentence && (text.includes(hintSentence) || question === hintSentence) ? hintSentence : null;
   const { Board, Above, retry } = BOARDS[item.type];
-  const cluesShown = solved ? Infinity : (session.cluesShown ?? 1);
+  const cluesShown = session.cluesShown ?? 1;
 
   function clickEvent(optionId: string, isCorrect: boolean): ClickEvent {
     return {
@@ -187,7 +189,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
         id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         ts: new Date().toISOString(),
         questionId: item.id,
-        questionText: fill(item.question),
+        questionText: question,
         skill: item.skill,
         difficulty: item.difficulty,
         activeDurationMs: session.activeElapsedMs,
@@ -201,6 +203,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
       stars,
       storyGroupId: item.storyGroupId,
       item,
+      shownText: item.clues ? item.clues.slice(0, cluesShown).join(' ') : item.text,
       bare: bareWords,
       helped: [...revealed, ...session.decodedWords.flatMap((w) => findBareWord(w)?.id ?? [])],
       glasses: session.glasses ?? false,
@@ -283,10 +286,10 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
                 )}
               </ol>
             ) : (
-              <p style={textStyle} className={item.type === 'bare_word' ? 'one-word' : undefined}>{renderText(fill(item.text))}</p>
+              <p style={textStyle} className={item.type === 'bare_word' ? 'one-word' : undefined}>{renderText(text)}</p>
             )}
-            {stillBare.length > 0 && !solved && (
-              <button type="button" className="soft-btn glasses-btn" onClick={() => setSession((prev) => ({ ...prev, glasses: true }))}>
+            {bareWords.length > 0 && (
+              <button type="button" className={`soft-btn glasses-btn ${stillBare.length === 0 ? 'keep-room' : ''}`} onClick={() => setSession((prev) => ({ ...prev, glasses: true }))}>
                 <Art name="sunglasses" /> מִשְׁקְפֵי קֶסֶם
               </button>
             )}
@@ -300,17 +303,14 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
               </button>
             )}
           </div>
-          <div className={`reader-rabbit ${solved ? 'jump' : ''}`}>
-            <Avatar
-              state={state}
-              mood={solved ? 'happy' : 'reading'}
-            />
+          <div className="reader-rabbit">
+            <Avatar state={state} mood={solved ? 'happy' : 'reading'} />
           </div>
         </section>
 
         <section className="answer-pane">
           <h2 className="question-prompt" style={{ lineHeight: settings.lineHeight }}>
-            {fill(item.question)}
+            {hint === question ? <mark>{question}</mark> : question}
           </h2>
 
           {Above && <Above {...board} />}
@@ -323,8 +323,8 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
                   <div style={{ width: `${delayPct}%` }} />
                 </div>
               </div>
-            ) : wrongCount > 0 && !solved ? (
-              <span className="retry">
+            ) : wrongCount > 0 ? (
+              <span className={`retry ${solved ? 'keep-room' : ''}`}>
                 {retry ? retry
                   : item.clues ? 'כִּמְעַט! הָרְמָזִים יַעַזְרוּ'
                   : hint
