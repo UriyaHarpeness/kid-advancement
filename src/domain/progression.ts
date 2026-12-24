@@ -45,7 +45,7 @@ export function countWords(text: string): number {
 }
 
 export function computeReadingDelayMs(
-  item: ContentItem,
+  item: Pick<ContentItem, 'text' | 'question' | 'clues'>,
   setting: number | 'auto',
 ): number {
   if (typeof setting === 'number') {
@@ -216,6 +216,8 @@ export function selectNextItem(
   allItems: ContentItem[],
   state: GameState,
   modeOverride?: ActivityMode,
+  /** Keeps a story round inside the story that was chosen. */
+  storyId?: string | null,
   now: Date = new Date(),
 ): ContentItem | null {
   const { settings, attempts } = state;
@@ -227,7 +229,9 @@ export function selectNextItem(
   );
 
   const storyParts = getNextStoryParts(available, attempts);
-  if (mode === 'story') return storyParts[0] ?? null;
+  if (mode === 'story') {
+    return storyParts.find((p) => !storyId || p.storyGroupId === storyId) ?? null;
+  }
 
   const lastId = attempts[attempts.length - 1]?.questionId;
   let pool = available.filter((item) => item.type !== 'story_part');

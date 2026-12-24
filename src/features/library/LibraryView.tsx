@@ -7,7 +7,7 @@ import { ScreenHead, Sheet } from '../../ui/widgets';
 interface LibraryViewProps {
   state: GameState;
   items: ContentItem[];
-  onPlayStory: () => void;
+  onPlayStory: (storyId?: string) => void;
 }
 
 export function LibraryView({ state, items, onPlayStory }: LibraryViewProps) {
@@ -29,7 +29,7 @@ export function LibraryView({ state, items, onPlayStory }: LibraryViewProps) {
               type="button"
               className={`tile book ${unlocked ? '' : 'book-closed'}`}
               onClick={() => {
-                if (!unlocked) return onPlayStory();
+                if (!unlocked) return onPlayStory(story.id);
                 setPage(0);
                 setOpenId(story.id);
               }}
@@ -43,7 +43,7 @@ export function LibraryView({ state, items, onPlayStory }: LibraryViewProps) {
           );
         })}
       </div>
-      <button type="button" className="big-btn" onClick={onPlayStory}>
+      <button type="button" className="big-btn" onClick={() => onPlayStory()}>
         הַפֶּרֶק הַבָּא
       </button>
 

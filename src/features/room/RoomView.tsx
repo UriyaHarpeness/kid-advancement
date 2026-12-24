@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import type { ActivityMode, GameState } from '../../domain/types';
 import type { SoundKind } from '../../audio/soundEngine';
-import { computeLevel, getNextStage } from '../../domain/progression';
+import { computeLevel, getNextStage, shuffleArray } from '../../domain/progression';
 import { SHOP_CATALOG } from '../../content/shopCatalog';
 import { RabbitSvg, type RabbitMood } from '../../pet/RabbitSvg';
 import { Art, type ArtName } from '../../ui/Art';
 import { Bar, Coin } from '../../ui/widgets';
 import { Icon } from '../../ui/Icon';
-import { RABBIT_LINES } from '../../content/rabbitTalk';
+import { momentLines, RABBIT_LINES } from '../../content/rabbitTalk';
+import { playSound } from '../../audio/soundEngine';
 import { Scene } from './Scene';
 
 interface RoomViewProps {
@@ -19,6 +20,7 @@ interface RoomViewProps {
   onReact: (mood: RabbitMood, message: string, sound?: SoundKind) => void;
   onOpenFood: () => void;
   onPlay: (mode: ActivityMode) => void;
+  onAdventure: () => void;
   onOpenGrowth: () => void;
   onOpenName: () => void;
   onOpenParents: () => void;
@@ -28,13 +30,14 @@ interface RoomViewProps {
 
 const MODES: { mode: ActivityMode; label: string; picture: ArtName }[] = [
   { mode: 'reading_mcq', label: 'קְרִיאָה וּשְׁאֵלָה', picture: 'search' },
-  { mode: 'read_and_do', label: 'קְרָא וַעֲשֵׂה', picture: 'target' },
   { mode: 'word_games', label: 'מִשְׂחֲקֵי מִלִּים', picture: 'puzzle' },
+  { mode: 'read_and_do', label: 'קְרָא וַעֲשֵׂה', picture: 'target' },
   { mode: 'story', label: 'סִפּוּר', picture: 'castle' },
 ];
 
 const TOY_SOUNDS: Record<string, SoundKind> = {
   toy_ball: 'bounce',
+  toy_pokeball: 'bounce',
   toy_bubbles: 'bubble',
   toy_drums: 'drum',
   toy_rocket: 'whoosh',
@@ -49,8 +52,17 @@ export function RoomView(props: RoomViewProps) {
   const { state, mood, toast } = props;
   const [hearts, setHearts] = useState<{ id: number; x: number }[]>([]);
   const [playingToy, setPlayingToy] = useState<string | null>(null);
-  // A new line on every visit, in order, so none is missed.
-  const [line, setLine] = useState(() => (state.attempts.length + new Date().getDate()) % RABBIT_LINES.length);
+  // Shuffled once per visit, so nothing repeats before everything was said.
+  // Every other visit opens with something about this very moment.
+  const [lines] = useState(() => {
+    const now = shuffleArray(momentLines(state, new Date().getHours()));
+    const rest = shuffleArray([...now.slice(1), ...RABBIT_LINES]);
+    return now[0] && Math.random() < 0.5 ? [now[0], ...rest] : [...rest, ...now.slice(0, 1)];
+  });
+  const [line, setLine] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const said = lines[line % lines.length]!;
+  const isJoke = Array.isArray(said);
   const nextHeart = useRef(0);
   const foodCount = Object.values(state.inventory.pantry).reduce((sum, n) => sum + n, 0);
   const stage = computeLevel(state.pet.xp);
@@ -114,11 +126,20 @@ export function RoomView(props: RoomViewProps) {
           <button
             key={line}
             type="button"
-            className="bubble"
+            className={`bubble ${isJoke && !revealed ? 'bubble-joke' : ''}`}
             style={{ fontSize: `${1.05 * state.settings.fontScale}rem` }}
-            onClick={() => setLine((line + 1) % RABBIT_LINES.length)}
+            onClick={() => {
+              if (isJoke && !revealed) {
+                playSound('giggle', state.settings.soundEnabled);
+                setRevealed(true);
+                return;
+              }
+              setRevealed(false);
+              setLine(line + 1);
+            }}
           >
-            {RABBIT_LINES[line]}
+            {isJoke ? said[0] : said}
+            {isJoke && revealed && <strong>{said[1]}</strong>}
           </button>
         )}
 
@@ -182,6 +203,10 @@ export function RoomView(props: RoomViewProps) {
               {m.label}
             </button>
           ))}
+          <button type="button" className="mode-tile" onClick={props.onAdventure}>
+            <span aria-hidden="true"><Art name="map" /></span>
+            הַרְפַּתְקָה
+          </button>
         </div>
       </div>
     </div>

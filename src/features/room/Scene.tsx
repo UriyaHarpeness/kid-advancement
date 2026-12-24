@@ -13,6 +13,7 @@ const PALETTES: Record<string, Palette> = {
   sunny_garden: { sky: ['#8fd8ff', '#e3f7ff'], far: '#a9df8f', near: '#82cf72', ground: '#62b95b', decor: ['sunflower', 'tulip', 'daisy'] },
   magic_forest: { sky: ['#4fb3a5', '#c9f2df'], far: '#4f9f7c', near: '#3a8566', ground: '#2f7057', decor: ['mushroom', 'tree', 'mushroom'] },
   cloud_kingdom: { sky: ['#9db8ff', '#fbe6ff'], far: '#ffffff', near: '#f1f3ff', ground: '#dfe6ff', decor: ['star', 'castle', 'star'] },
+  rescue_bay: { sky: ['#7fd0ff', '#e6f8ff'], far: '#6cc3ec', near: '#3f9fd8', ground: '#f3d99b', decor: ['puppy', 'umbrella', 'star'] },
   crystal_planet: { sky: ['#1c1b4b', '#6a4bb8'], far: '#7d62cf', near: '#5f48ae', ground: '#46358c', night: true, decor: ['crystal', 'rocket', 'crystal'] },
 };
 

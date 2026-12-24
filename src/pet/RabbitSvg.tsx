@@ -149,6 +149,15 @@ export function RabbitSvg({
             strokeWidth="3"
           />
         )}
+        {equipped.body === 'overalls' && (
+          <g fill="#4c86d1" stroke="#2c4f82" strokeWidth="3" strokeLinejoin="round">
+            <path d="M98 150 L90 126 M142 150 L150 126" fill="none" strokeWidth="6" />
+            <path d="M98 146 H142 V170 H163 Q160 206 120 208 Q80 206 77 170 H98 Z" />
+            <rect x="110" y="154" width="20" height="14" rx="3" fill="#3f6fb5" />
+            <circle cx="101" cy="150" r="3" fill="#f5c542" strokeWidth="1.5" />
+            <circle cx="139" cy="150" r="3" fill="#f5c542" strokeWidth="1.5" />
+          </g>
+        )}
         {equipped.body === 'scarf' && (
           <path
             d="M86 128 Q120 142 154 128 L150 142 Q120 154 90 142 Z"
@@ -288,6 +297,22 @@ export function RabbitSvg({
         <g>
           <path d="M84 68 Q120 34 156 68 Z" fill="#e0463c" stroke="#852019" strokeWidth="3" />
           <rect x="78" y="64" width="84" height="8" rx="4" fill="#f5c542" stroke="#852019" strokeWidth="2.5" />
+        </g>
+      )}
+
+      {equipped.hat === 'plumber_cap' && (
+        <g stroke="#7d1b17" strokeWidth="3" strokeLinejoin="round">
+          <path d="M80 68 Q80 30 121 30 Q160 30 160 68 Z" fill="#e2403a" />
+          <path d="M76 68 Q120 52 164 68 Q160 80 120 72 Q80 80 76 68 Z" fill="#c93029" />
+          <circle cx="120" cy="47" r="11" fill="#ffffff" strokeWidth="2" />
+          <path d="M114 53 V42 L120 48 L126 42 V53" fill="none" stroke="#e2403a" />
+        </g>
+      )}
+      {equipped.hat === 'pup_cap' && (
+        <g stroke="#1d2f50" strokeWidth="3" strokeLinejoin="round">
+          <path d="M74 46 Q90 26 120 26 Q150 26 166 46 L154 64 H86 Z" fill="#3f7fd0" />
+          <path d="M84 62 Q120 54 156 62 Q146 76 120 74 Q94 76 84 62 Z" fill="#2b3a55" />
+          <path d="M120 32 l3.5 7 7.5 1 -5.5 5 1.5 7.5 -7-3.5 -7 3.5 1.5-7.5 -5.5-5 7.5-1 z" fill="#f5c542" strokeWidth="1.5" />
         </g>
       )}
 

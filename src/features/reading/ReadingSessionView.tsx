@@ -14,14 +14,13 @@ import {
   shuffleArray,
 } from '../../domain/progression';
 import { formatPetText } from '../../content';
-import { SYLLABLES } from '../../content/syllables';
 import { loadActiveSession, saveActiveSession } from '../../storage/storage';
 import { RabbitSvg } from '../../pet/RabbitSvg';
 import { playSound } from '../../audio/soundEngine';
-import { Coin, Sheet } from '../../ui/widgets';
+import { Coin } from '../../ui/widgets';
 import { Icon } from '../../ui/Icon';
 import { Art } from '../../ui/Art';
-import { speakWord, useHebrewVoice } from '../../audio/speech';
+import { HelpText, WordSheet } from './WordHelp';
 
 export interface CompletedItem {
   attempt: AttemptRecord;
@@ -80,7 +79,6 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
   const [reward, setReward] = useState<{ coins: number; stars: number } | null>(null);
   const [openWord, setOpenWord] = useState<string | null>(null);
   const [picked, setPicked] = useState<{ id: string; side: 'word' | 'picture' } | null>(null);
-  const voice = useHebrewVoice();
   const solved = reward !== null;
   const solvedRef = useRef(false);
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -133,7 +131,6 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
   const isMatch = item.type === 'match_pairs';
   const isOrder = item.type === 'order_words';
   const cluesShown = solved ? Infinity : (session.cluesShown ?? 1);
-  const canSpeak = settings.wordAudioEnabled && voice !== null;
 
   function clickEvent(optionId: string, isCorrect: boolean): ClickEvent {
     return {
@@ -226,24 +223,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
   }
 
   function renderText(text: string): ReactNode {
-    const withHelp = (part: string) =>
-      part.split(/([\u0591-\u05EA]+)/).map((word, i) => {
-        const hasSyllables = settings.decodingHelperEnabled && SYLLABLES.has(word);
-        if (!/[\u05D0-\u05EA]/.test(word) || (!hasSyllables && !canSpeak)) return word;
-        // A span, so that the comma after a word never drops to the next line.
-        return (
-          <span
-            key={i}
-            role="button"
-            tabIndex={hasSyllables ? 0 : -1}
-            className={hasSyllables ? 'help-word' : 'tap-word'}
-            onClick={() => decode(word)}
-            onKeyDown={(e) => e.key === 'Enter' && decode(word)}
-          >
-            {word}
-          </span>
-        );
-      });
+    const withHelp = (part: string) => <HelpText text={part} settings={settings} onOpen={decode} />;
     const at = hint ? text.indexOf(hint) : -1;
     if (!hint || at < 0) return withHelp(text);
     return (
@@ -426,18 +406,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
         </footer>
       )}
 
-      {openWord && (
-        <Sheet title="נִקְרָא לְאַט" onClose={() => setOpenWord(null)}>
-          <div className="syllables">
-            {(SYLLABLES.get(openWord) ?? [openWord]).map((part, i) => <span key={i}>{part}</span>)}
-          </div>
-          {canSpeak && voice && (
-            <button type="button" className="big-btn speak-btn" onClick={() => speakWord(openWord, voice)}>
-              <Icon name="sound" /> לִשְׁמֹעַ
-            </button>
-          )}
-        </Sheet>
-      )}
+      {openWord && <WordSheet word={openWord} settings={settings} onClose={() => setOpenWord(null)} />}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import type { ContentItem, Difficulty } from '../domain/types';
 import type { ArtName } from '../ui/Art';
 
 /** Each phrase belongs to exactly one picture. */
-function match(id: string, difficulty: Difficulty, pairs: [ArtName, string][]): ContentItem {
+export function match(id: string, difficulty: Difficulty, pairs: [ArtName, string][]): ContentItem {
   return {
     id,
     status: 'draft',
@@ -20,7 +20,7 @@ function match(id: string, difficulty: Difficulty, pairs: [ArtName, string][]): 
  * The first word is given and the last one carries the full stop, so only one
  * order makes a good sentence.
  */
-function order(id: string, difficulty: Difficulty, text: string, starter: string, words: string[]): ContentItem {
+export function order(id: string, difficulty: Difficulty, text: string, starter: string, words: string[]): ContentItem {
   const options = words.map((word, i) => ({ id: `w${i + 1}`, text: word, isCorrect: true }));
   return {
     id,
@@ -38,7 +38,7 @@ function order(id: string, difficulty: Difficulty, text: string, starter: string
 }
 
 /** Clues go from vague to clear. The first answer is the correct one. */
-function clueRiddle(id: string, difficulty: Difficulty, clues: string[], answers: string[], explanation: string): ContentItem {
+export function clueRiddle(id: string, difficulty: Difficulty, clues: string[], answers: string[], explanation: string): ContentItem {
   return {
     id,
     status: 'draft',
