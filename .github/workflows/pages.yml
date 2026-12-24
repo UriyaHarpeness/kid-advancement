@@ -28,8 +28,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      # The site is public, so trademarked characters stay out unless the
-      # repository variable HOME_PACK is set to "on".
+      # Well-known characters are included only while the repository variable
+      # HOME_PACK is "on".
       - run: npm run build -- --base=/${{ github.event.repository.name }}/
         env:
           VITE_HOME_PACK: ${{ vars.HOME_PACK || 'off' }}
