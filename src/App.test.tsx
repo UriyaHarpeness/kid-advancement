@@ -221,7 +221,7 @@ describe('word games and the rabbit at home', () => {
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'סִפּוּרִים' }));
     fireEvent.click(screen.getByRole('button', { name: /הֶעָנָן שֶׁהָלַךְ לְאִבּוּד/ }));
-    expect(document.querySelector('.reading-text')).toHaveTextContent('בֶּלָּה מָצְאָה');
+    expect(screen.getByText(/בֶּלָּה מָצְאָה/)).toBeInTheDocument();
   });
 
   it('resets the game after a confirmation, and keeps the parent settings', async () => {
