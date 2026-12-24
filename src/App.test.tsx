@@ -187,6 +187,29 @@ describe('word games and the rabbit at home', () => {
     expect(screen.getByRole('button', { name: 'עוֹד סֶבֶב' })).toBeInTheDocument();
   });
 
+  it('shows known words without nikud, and brings it back on request', async () => {
+    saveActiveSession(null);
+    const state = createDefaultGameState();
+    state.settings.readingDelaySeconds = 0;
+    state.settings.soundEnabled = false;
+    state.settings.nikud = 'advanced';
+    state.settings.reviewedOnly = true;
+    state.settings.reviewedQuestionIds = ['w_bear_honey'];
+    state.pet.nameChosen = true;
+    await saveGameState(state);
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /קְרִיאָה וּשְׁאֵלָה/ }));
+    const bare = () => document.querySelectorAll('.bare-word');
+    const before = bare().length;
+    expect(before).toBeGreaterThan(1);
+    const id = bare()[0]!.textContent;
+    fireEvent.click(bare()[0]!);
+    expect(bare().length).toBeLessThan(before);
+    expect([...bare()].map((w) => w.textContent)).not.toContain(id);
+    fireEvent.click(screen.getByRole('button', { name: 'מִשְׁקְפֵי קֶסֶם' }));
+    expect(bare()).toHaveLength(0);
+  });
+
   it('resets the game after a confirmation, and keeps the parent settings', async () => {
     const state = createDefaultGameState();
     state.settings.soundEnabled = false;

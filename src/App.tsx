@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ActivityMode, ContentItem, GameState } from './domain/types';
 import { createDefaultGameState } from './domain/defaults';
 import { recordTransaction } from './domain/wallet';
+import { knownWords, recordWords } from './domain/wordProgress';
 import { computeLevel, markDone, selectNextItem, updateReviewQueue } from './domain/progression';
 import { loadActiveSession, loadGameState, saveActiveSession, saveGameState } from './storage/storage';
 import { getContent, getStoryGroups } from './content';
@@ -41,6 +42,8 @@ interface Round {
   stars: number;
   /** Stickers owned when the round began, to show the new ones at its end. */
   stickersBefore: string[];
+  /** The same, for words that are read without nikud. */
+  wordsBefore: string[];
 }
 
 const ROUND_TARGET = 3;
@@ -92,6 +95,7 @@ function applyCompletedItem(prev: GameState, result: CompletedItem, items: Conte
     progress: {
       ...prev.progress,
       done,
+      words: recordWords(prev.progress.words, result.item, { ...result, day: today() }),
       dailyMission: { ...daily, completed: daily.completed + 1 },
       streak,
       reviewQueue: updateReviewQueue(prev.progress.reviewQueue, attempt.skill, attempt.firstTryCorrect),
@@ -215,6 +219,7 @@ export function App() {
           coins: 0,
           stars: 0,
           stickersBefore: loaded.inventory.unlockedStickers,
+          wordsBefore: knownWords(loaded.progress.words),
         });
         setScreen('reading');
       }
@@ -263,7 +268,7 @@ export function App() {
       target = Math.max(1, parts.length - parts.findIndex((p) => p.id === item.id));
     }
     const stickersBefore = stateRef.current.inventory.unlockedStickers;
-    setRound({ mode, storyId: mode === 'story' ? (item.storyGroupId ?? null) : null, item, index: 0, target, coins: 0, stars: 0, stickersBefore });
+    setRound({ mode, storyId: mode === 'story' ? (item.storyGroupId ?? null) : null, item, index: 0, target, coins: 0, stars: 0, stickersBefore, wordsBefore: knownWords(stateRef.current.progress.words) });
     setScreen('reading');
   }
 
@@ -333,6 +338,7 @@ export function App() {
   const isTab = TABS.some((t) => t.id === screen);
   const stage = computeLevel(state.pet.xp);
   const character = characterOf(state);
+  const newWords = round ? knownWords(state.progress.words).filter((id) => !round.wordsBefore.includes(id)) : [];
 
   return (
     <main className={`app ${isTab ? 'with-tabs' : ''}`}>
@@ -423,6 +429,12 @@ export function App() {
                 <span>מַדְבֵּקָה חֲדָשָׁה!<strong>{s.title}</strong></span>
               </button>
             ))}
+            {newWords.length > 0 && (
+              <button type="button" className="new-sticker" onClick={() => { setLevelUp(false); setScreen('stickers'); }}>
+                <Art name="sunglasses" />
+                <span>קוֹרְאִים בְּלִי נִקּוּד!<strong>{newWords.join(', ')}</strong></span>
+              </button>
+            )}
             <button type="button" className="big-btn" onClick={() => { setLevelUp(false); startRound(round.mode); }}>
               עוֹד סֶבֶב
             </button>

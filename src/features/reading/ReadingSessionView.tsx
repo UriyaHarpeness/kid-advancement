@@ -14,6 +14,8 @@ import {
   shuffleArray,
 } from '../../domain/progression';
 import { ACTIVITIES } from '../../domain/activities';
+import { chooseBareWords } from '../../domain/wordProgress';
+import { findBareWord } from '../../content/bareWords';
 import { formatPetText } from '../../content';
 import { loadActiveSession, saveActiveSession } from '../../storage/storage';
 import { Avatar } from '../../characters/Avatar';
@@ -30,6 +32,10 @@ export interface CompletedItem {
   xp: number;
   stars: number;
   storyGroupId?: string | null;
+  item: ContentItem;
+  bare: string[];
+  helped: string[];
+  glasses: boolean;
 }
 
 interface ReadingSessionViewProps {
@@ -78,6 +84,10 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
       roundTarget,
     };
   });
+  // Chosen once, so the text does not change under the child's eyes.
+  const [bareWords] = useState(() => chooseBareWords(item, state));
+  const revealed = session.revealed ?? [];
+  const stillBare = session.glasses ? [] : bareWords.filter((id) => !revealed.includes(id));
   const [reward, setReward] = useState<{ coins: number; stars: number } | null>(null);
   const [openWord, setOpenWord] = useState<string | null>(null);
   const solved = reward !== null;
@@ -190,6 +200,10 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
       xp,
       stars,
       storyGroupId: item.storyGroupId,
+      item,
+      bare: bareWords,
+      helped: [...revealed, ...session.decodedWords.flatMap((w) => findBareWord(w)?.id ?? [])],
+      glasses: session.glasses ?? false,
     });
   }
 
@@ -200,8 +214,13 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
     );
   }
 
+  function reveal(id: string) {
+    playSound('click', settings.soundEnabled);
+    setSession((prev) => ({ ...prev, revealed: [...(prev.revealed ?? []), id] }));
+  }
+
   function renderText(text: string): ReactNode {
-    const withHelp = (part: string) => <HelpText text={part} settings={settings} onOpen={decode} />;
+    const withHelp = (part: string) => <HelpText text={part} settings={settings} onOpen={decode} bare={stillBare} onReveal={reveal} />;
     const at = hint ? text.indexOf(hint) : -1;
     if (!hint || at < 0) return withHelp(text);
     return (
@@ -264,7 +283,12 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
                 )}
               </ol>
             ) : (
-              <p style={textStyle}>{renderText(fill(item.text))}</p>
+              <p style={textStyle} className={item.type === 'bare_word' ? 'one-word' : undefined}>{renderText(fill(item.text))}</p>
+            )}
+            {stillBare.length > 0 && !solved && (
+              <button type="button" className="soft-btn glasses-btn" onClick={() => setSession((prev) => ({ ...prev, glasses: true }))}>
+                <Art name="sunglasses" /> מִשְׁקְפֵי קֶסֶם
+              </button>
             )}
             {item.clues && cluesShown < item.clues.length && (
               <button

@@ -3,6 +3,8 @@ import type { ArtName } from '../ui/Art';
 import basePack from './basePack.json';
 import homePack from './homePack.json';
 import { gamesPack } from './gamesPack';
+import { growPack } from './growPack';
+import { wordPack } from './wordPack';
 import { heroesPack } from './heroesPack';
 import { knowledgePack } from './knowledgePack';
 import { morePack } from './morePack';
@@ -18,6 +20,7 @@ export const ALL_CONTENT_ITEMS: ContentItem[] = [
   ...moonStory,
   ...worldsPack,
   ...morePack,
+  ...growPack, ...wordPack,
   ...heroesPack,
 ];
 
@@ -40,6 +43,7 @@ export const STORIES: Record<string, { title: string; cover: ArtName }> = {
   story_forest_map: { title: 'הַמַּפָּה הַסּוֹדִית בַּיַּעַר', cover: 'map' },
   story_moon_letter: { title: 'מִכְתָּב מִן הַיָּרֵחַ', cover: 'moon' },
   story_lost_cloud: { title: 'הֶעָנָן שֶׁהָלַךְ לְאִבּוּד', cover: 'umbrella' },
+  story_night_train: { title: 'רַכֶּבֶת הַלַּיְלָה', cover: 'star' },
   story_paw_storm: { title: 'סְעָרָה בַּמִּפְרָץ', cover: 'puppy' },
   story_time_crystal: { title: 'קְרִיסְטַל הַזְּמַן', cover: 'crystal' },
   story_last_banana: { title: 'הַבָּנָנָה הָאַחֲרוֹנָה', cover: 'banana' },
