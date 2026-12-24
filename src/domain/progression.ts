@@ -152,23 +152,8 @@ export function updateReviewQueue(
   ];
 }
 
-export function computeReward(firstTryCorrect: boolean): {
-  coins: number;
-  xp: number;
-  bonusLabel: string;
-} {
-  if (firstTryCorrect) {
-    return {
-      coins: 15,
-      xp: 20,
-      bonusLabel: 'בּוֹנוּס הַצְלָחָה בַּנִּסָּיוֹן הָרִאשׁוֹן!',
-    };
-  }
-  return {
-    coins: 12,
-    xp: 15,
-    bonusLabel: 'כָּל הַכָּבוֹד שֶׁחָזַרְתָּ לַטֶּקְסְט!',
-  };
+export function computeReward(firstTryCorrect: boolean): { coins: number; xp: number } {
+  return firstTryCorrect ? { coins: 15, xp: 20 } : { coins: 12, xp: 15 };
 }
 
 export function shuffleArray<T>(items: T[], rng: () => number = Math.random): T[] {

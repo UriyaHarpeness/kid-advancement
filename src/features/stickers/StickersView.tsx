@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { GameState } from '../../domain/types';
 import { BARE_WORDS } from '../../content/bareWords';
+import { inGender } from '../../content/personalize';
 import { STICKERS } from '../../content/stickers';
 import { isKnown, knownWords, KNOWN_READS } from '../../domain/wordProgress';
 import { Art } from '../../ui/Art';
@@ -38,14 +39,16 @@ function WordCollection({ state }: { state: GameState }) {
   );
 }
 
-export function StickersView({ state }: { state: GameState }) {
-  const [tab, setTab] = useState<'stickers' | 'words'>('stickers');
+export type CollectionTab = 'stickers' | 'words';
+
+export function StickersView({ state, tab, onTab }: { state: GameState; tab: CollectionTab; onTab: (tab: CollectionTab) => void }) {
+  const toChild = (text: string) => inGender(text, state.settings.addressing);
   return (
     <div className="page">
       <ScreenHead title="הָאֹסֶף שֶׁלִּי" />
       <div className="segmented">
-        <button type="button" className={tab === 'stickers' ? 'active' : ''} onClick={() => setTab('stickers')}>מַדְבֵּקוֹת</button>
-        <button type="button" className={tab === 'words' ? 'active' : ''} onClick={() => setTab('words')}>מִלִּים</button>
+        <button type="button" className={tab === 'stickers' ? 'active' : ''} onClick={() => onTab('stickers')}>מַדְבֵּקוֹת</button>
+        <button type="button" className={tab === 'words' ? 'active' : ''} onClick={() => onTab('words')}>מִלִּים</button>
       </div>
       {tab === 'words' ? <WordCollection state={state} /> : (
         <div className="tiles">
@@ -54,8 +57,8 @@ export function StickersView({ state }: { state: GameState }) {
             return (
               <div key={s.id} className={`tile sticker ${has ? 'has' : ''}`}>
                 <span className="tile-pic" aria-hidden="true"><Art name={s.art} /></span>
-                <span className="tile-name">{s.title}</span>
-                <span className="tile-note">{s.description}</span>
+                <span className="tile-name">{toChild(s.title)}</span>
+                <span className="tile-note">{toChild(s.description)}</span>
                 {!has && <Bar value={s.count(state) / s.goal} label="התקדמות למדבקה" />}
               </div>
             );

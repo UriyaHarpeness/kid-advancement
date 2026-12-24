@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import type { GameState } from '../../domain/types';
 import { computeReadingDelayMs } from '../../domain/progression';
 import { formatPetText } from '../../content';
@@ -10,11 +10,14 @@ import { Confetti } from '../../ui/Confetti';
 import { Icon } from '../../ui/Icon';
 import { Coin } from '../../ui/widgets';
 import { Scene } from '../room/Scene';
+import { useScrollReset } from '../../ui/useScrollReset';
 import { HelpText, WordSheet } from '../reading/WordHelp';
 
 export const ENDING_COINS = 20;
 
 interface AdventureViewProps {
+  /** The element that scrolls. */
+  scroller: RefObject<HTMLElement | null>;
   state: GameState;
   adventures: Adventure[];
   /** Returns whether this ending is new, and whether the rabbit grew. */
@@ -23,7 +26,7 @@ interface AdventureViewProps {
   onExit: () => void;
 }
 
-export function AdventureView({ state, adventures, onEnding, onStep, onExit }: AdventureViewProps) {
+export function AdventureView({ scroller, state, adventures, onEnding, onStep, onExit }: AdventureViewProps) {
   const [open, setOpen] = useState<Adventure | null>(null);
   const [pageId, setPageId] = useState('start');
   const [result, setResult] = useState<{ isNew: boolean; grew: boolean } | null>(null);
@@ -32,7 +35,9 @@ export function AdventureView({ state, adventures, onEnding, onStep, onExit }: A
   const { settings } = state;
   const found = state.inventory.foundEndings;
   const page = open?.pages[pageId];
-  const text = page ? formatPetText(page.text, state.pet.name, state.settings.petGender) : '';
+  const text = page ? formatPetText(page.text, state.pet.name) : '';
+
+  useScrollReset(scroller, `${open?.id}/${pageId}`);
 
   // A short pause, so that a choice is made after reading and not before.
   useEffect(() => {
