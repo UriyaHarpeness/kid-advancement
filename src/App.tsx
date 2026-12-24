@@ -10,7 +10,7 @@ import { getContent, getStoryGroups } from './content';
 import { getAdventures } from './content/adventures';
 import { inGender, personalizeAdventure, personalizeItem } from './content/personalize';
 import { awardStickers, STICKERS } from './content/stickers';
-import type { ShopItem } from './content/shopCatalog';
+import { PANTRY_LIMIT, type ShopItem } from './content/shopCatalog';
 import type { CharacterMood } from './characters/types';
 import { characterOf } from './characters';
 import { ReadingSessionView, type CompletedItem } from './features/reading/ReadingSessionView';
@@ -82,7 +82,6 @@ function applyCompletedItem(prev: GameState, result: CompletedItem, items: Conte
       ...prev.pet,
       xp,
       level: computeLevel(xp).level,
-      happiness: Math.min(100, prev.pet.happiness + 5),
       lastPlayedAt: attempt.ts,
     },
     wallet: recordTransaction(prev.wallet, {
@@ -124,6 +123,7 @@ function applyShopItem(prev: GameState, item: ShopItem): GameState {
   const ts = new Date().toISOString();
   if (item.category === 'food') {
     const { pantry } = prev.inventory;
+    if ((pantry[item.id] ?? 0) >= PANTRY_LIMIT) return prev;
     return {
       ...prev,
       inventory: { ...prev.inventory, pantry: { ...pantry, [item.id]: (pantry[item.id] ?? 0) + 1 } },
@@ -167,8 +167,7 @@ function applyFeeding(prev: GameState, item: ShopItem): GameState {
     ...prev,
     pet: {
       ...prev.pet,
-      fullness: Math.min(100, prev.pet.fullness + 15),
-      happiness: Math.min(100, prev.pet.happiness + 10),
+      lastFedAt: new Date().toISOString(),
     },
     inventory: { ...prev.inventory, pantry: { ...prev.inventory.pantry, [item.id]: left } },
   };
@@ -325,6 +324,7 @@ export function App() {
 
   function handleShop(item: ShopItem) {
     const { wallet, inventory } = stateRef.current;
+    if (item.category === 'food' && (inventory.pantry[item.id] ?? 0) >= PANTRY_LIMIT) return;
     const owned = item.category !== 'food' && inventory.ownedItems.includes(item.id);
     if (!owned && wallet.balance < item.price) return;
     update((prev) => applyShopItem(prev, item));

@@ -9,6 +9,7 @@ import type {
   DoneRecord,
   GameState,
   ParentSettings,
+  PetState,
   ReadingSkill,
   ReviewScheduleItem,
 } from './types';
@@ -16,6 +17,15 @@ import type {
 export interface GrowthStage {
   level: number;
   minXp: number;
+}
+
+export const HUNGRY_AFTER_MS = 2 * 60 * 60 * 1000;
+
+/** Two hours without a meal and the rabbit mentions her tummy. No stat goes down and no game is blocked to say so. */
+export function isHungry(pet: Pick<PetState, 'lastFedAt'>, now: Date = new Date()): boolean {
+  if (!pet.lastFedAt) return true;
+  const since = now.getTime() - Date.parse(pet.lastFedAt);
+  return Number.isNaN(since) || since >= HUNGRY_AFTER_MS;
 }
 
 export const GROWTH_STAGES: GrowthStage[] = [

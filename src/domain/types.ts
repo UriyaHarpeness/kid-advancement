@@ -36,10 +36,9 @@ export interface PetState {
   name: string;
   xp: number;
   level: number;
-  happiness: number;
-  fullness: number;
-  energy: number;
   lastPlayedAt: string;
+  /** When the rabbit was last fed. Hunger is only a gentle cue: nothing ever goes down, and reading is never blocked. */
+  lastFedAt?: string;
   /** False until the child picks a name for the rabbit. */
   nameChosen: boolean;
 }

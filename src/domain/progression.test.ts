@@ -4,6 +4,7 @@ import {
   computeLevel,
   computeReadingDelayMs,
   detectSuspectedGuess,
+  isHungry,
   markDone,
   selectNextItem,
   updateReviewQueue,
@@ -31,6 +32,15 @@ describe('progression', () => {
     expect(computeLevel(0).level).toBe(1);
     expect(computeLevel(60).level).toBe(2);
     expect(computeLevel(1300).level).toBe(8);
+  });
+
+  it('is hungry only after two hours without a meal', () => {
+    const now = new Date(2026, 0, 5, 12, 0);
+    const fedAt = (minutesAgo: number) => new Date(now.getTime() - minutesAgo * 60_000).toISOString();
+    expect(isHungry({ lastFedAt: fedAt(119) }, now)).toBe(false);
+    expect(isHungry({ lastFedAt: fedAt(120) }, now)).toBe(true);
+    expect(isHungry({}, now)).toBe(true);
+    expect(isHungry({ lastFedAt: 'לא תאריך' }, now)).toBe(true);
   });
 
   it('scales reading delay by word count in auto mode and respects manual setting', () => {

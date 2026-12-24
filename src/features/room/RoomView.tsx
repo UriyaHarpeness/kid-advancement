@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { ActivityMode, GameState } from '../../domain/types';
 import { dayOf } from '../../domain/day';
 import { inGender } from '../../content/personalize';
-import { computeLevel, getNextStage, shuffleArray } from '../../domain/progression';
+import { computeLevel, getNextStage, isHungry, shuffleArray } from '../../domain/progression';
 import { SHOP_CATALOG } from '../../content/shopCatalog';
 import { characterOf } from '../../characters';
 import { Avatar } from '../../characters/Avatar';
@@ -55,13 +55,19 @@ export function RoomView(props: RoomViewProps) {
   const character = characterOf(state);
   const [hearts, setHearts] = useState<{ id: number; x: number }[]>([]);
   const [playingToy, setPlayingToy] = useState<string | null>(null);
+  const hungry = isHungry(state.pet);
   // Shuffled once per visit, so nothing repeats before everything was said.
-  // Every other visit opens with something about this very moment.
-  const [lines] = useState(() => {
+  // Every other visit opens with something about this very moment. A hungry rabbit asks
+  // for a meal first; feeding her reshuffles, so the request does not linger.
+  const lines = useMemo(() => {
     const now = shuffleArray(character.momentLines(state, new Date().getHours()));
     const rest = shuffleArray([...now.slice(1), ...character.lines]);
-    return now[0] && Math.random() < 0.5 ? [now[0], ...rest] : [...rest, ...now.slice(0, 1)];
-  });
+    const everyday = now[0] && Math.random() < 0.5 ? [now[0], ...rest] : [...rest, ...now.slice(0, 1)];
+    if (!hungry) return everyday;
+    const ask = inGender('בִּטְנִי מְקַרְקֶרֶת! אֲנִי {רוֹצֶה|רוֹצָה} מַשֶּׁהוּ טָעִים מִן הַקְּעָרָה.', state.settings.petGender);
+    return [ask, ...everyday];
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reshuffle only when hunger flips
+  }, [hungry]);
   const [line, setLine] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const said = lines[line % lines.length]!;
@@ -183,7 +189,12 @@ export function RoomView(props: RoomViewProps) {
           </div>
         )}
 
-        <button type="button" className="food-btn" onClick={props.onOpenFood} aria-label={`קערת אוכל: ${foodCount}`}>
+        <button
+          type="button"
+          className={`food-btn ${hungry ? 'hungry' : ''}`}
+          onClick={props.onOpenFood}
+          aria-label={hungry ? `קערת אוכל: ${foodCount}, ${character.words.plain} ${inGender('{רעב|רעבה}', state.settings.petGender)}` : `קערת אוכל: ${foodCount}`}
+        >
           <Art name="bowl" />
           {foodCount > 0 && <span>{foodCount}</span>}
         </button>
