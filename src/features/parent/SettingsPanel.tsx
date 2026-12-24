@@ -6,6 +6,8 @@ import { Sheet } from '../../ui/widgets';
 interface SettingsPanelProps {
   settings: ParentSettings;
   petName: string;
+  /** The kind of companion, such as "הארנב". */
+  petKind: string;
   onChange: (part: Partial<ParentSettings>) => void;
   onRename: (name: string) => void;
   onBackup: () => void;
@@ -60,7 +62,7 @@ function Slider({ label, value, text, min, max, step, onChange }: { label: strin
   );
 }
 
-export function SettingsPanel({ settings, petName, onChange, onRename, onBackup, onReset }: SettingsPanelProps) {
+export function SettingsPanel({ settings, petName, petKind, onChange, onRename, onBackup, onReset }: SettingsPanelProps) {
   const [confirmReset, setConfirmReset] = useState(false);
   const [name, setName] = useState(petName);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -73,10 +75,10 @@ export function SettingsPanel({ settings, petName, onChange, onRename, onBackup,
 
   return (
     <div className="settings">
-      <Group title="הארנב והילד">
+      <Group title={`${petKind} והילד`}>
         <div className="set-row stacked">
           <label className="set-split">
-            <span>שם הארנב</span>
+            <span>שם {petKind}</span>
             <input
               ref={nameRef}
               className="set-input"
@@ -125,13 +127,14 @@ export function SettingsPanel({ settings, petName, onChange, onRename, onBackup,
       <Group title="כללי">
         <Toggle label="צלילים" checked={settings.soundEnabled} onChange={(soundEnabled) => onChange({ soundEnabled })} />
         <Toggle label="רק שאלות שאישרתי" note="שאלות מאשרים בלשונית השאלות. ההרפתקאות נסגרות." checked={settings.reviewedOnly} onChange={(reviewedOnly) => onChange({ reviewedOnly })} />
+        <Toggle label="חזרה כשנגמרות השאלות" note="כבוי: שאלה שנפתרה לא חוזרת לעולם. דלוק: אחרי שהכול נפתר, מתחילים סיבוב נוסף." checked={settings.allowRepeats} onChange={(allowRepeats) => onChange({ allowRepeats })} />
       </Group>
 
       <Group title="התחלה מחדש">
         <div className="set-row">
           <span>
             איפוס המשחק
-            <small>ארנב חדש ומשחק מההתחלה. ההגדרות כאן נשמרות.</small>
+            <small>משחק חדש מההתחלה, וכל השאלות שוב חדשות. ההגדרות כאן נשמרות.</small>
           </span>
           <button type="button" className="danger-btn" onClick={() => setConfirmReset(true)}>איפוס</button>
         </div>
@@ -140,7 +143,7 @@ export function SettingsPanel({ settings, petName, onChange, onRename, onBackup,
       {confirmReset && (
         <Sheet title="לאפס את המשחק?" onClose={() => setConfirmReset(false)}>
           <p>
-            יימחקו הארנב, המטבעות, הפריטים, המדבקות, הסופים ויומן התשובות. ההגדרות, השאלות שאישרת והשאלות
+            יימחקו {petKind}, המטבעות, הפריטים, המדבקות, הסופים ויומן התשובות. ההגדרות, השאלות שאישרת והשאלות
             שהסתרת יישארו. אי אפשר לבטל, אלא אם יש גיבוי.
           </p>
           <div className="reset-actions">

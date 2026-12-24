@@ -1,18 +1,6 @@
 import { useId } from 'react';
-import type { EquippedItems, PetAppearance } from '../domain/types';
+import type { FigureProps } from '../characters/types';
 import { computeFurPalette } from './colorUtils';
-
-export type RabbitMood = 'idle' | 'reading' | 'happy' | 'eating' | 'sneeze' | 'petted';
-
-interface RabbitSvgProps {
-  appearance: PetAppearance;
-  equipped: EquippedItems;
-  level: number;
-  mood: RabbitMood;
-  onPet?: () => void;
-  onNoseTap?: () => void;
-  onEarTap?: () => void;
-}
 
 export function RabbitSvg({
   appearance,
@@ -22,7 +10,7 @@ export function RabbitSvg({
   onPet,
   onNoseTap,
   onEarTap,
-}: RabbitSvgProps) {
+}: FigureProps) {
   const furId = `fur${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const palette = computeFurPalette(appearance.furColor);
   const leftEarLop = appearance.earStyle === 'lop';

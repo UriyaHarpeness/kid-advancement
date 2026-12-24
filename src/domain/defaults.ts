@@ -1,15 +1,14 @@
-import type { GameState } from './types';
+import { CHARACTERS } from '../characters';
+import type { CharacterDef } from '../characters/types';
+import type { CharacterSave, GameState } from './types';
 
-export const CURRENT_SCHEMA_VERSION = 1;
+/** Raise it together with a new step in `storage/migrations.ts`. */
+export const CURRENT_SCHEMA_VERSION = 2;
 
-export function createDefaultGameState(now: Date = new Date()): GameState {
-  const iso = now.toISOString();
-  const dateOnly = iso.slice(0, 10);
-
+function newCharacter(character: CharacterDef, iso: string): CharacterSave {
   return {
-    schemaVersion: CURRENT_SCHEMA_VERSION,
     pet: {
-      name: 'קְפִיצִי',
+      name: character.defaultName,
       xp: 0,
       level: 1,
       happiness: 100,
@@ -18,22 +17,20 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       lastPlayedAt: iso,
       nameChosen: false,
     },
-    appearance: {
-      furColor: '#f4f1ea',
-      secondaryColor: '#ffffff',
-      innerEarColor: '#f7b2c4',
-      eyeColor: '#3d2c2e',
-      earStyle: 'upright',
-      furPattern: 'belly',
-    },
-    equipped: {
-      hat: null,
-      face: null,
-      body: null,
-      hand: null,
-      background: 'sunny_garden',
-      roomToys: [],
-    },
+    appearance: { ...character.defaultAppearance },
+    equipped: { hat: null, face: null, body: null, hand: null, background: 'sunny_garden', roomToys: [] },
+  };
+}
+
+export function createDefaultGameState(now: Date = new Date()): GameState {
+  const iso = now.toISOString();
+  const first = CHARACTERS[0]!;
+
+  return {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    activeCharacter: first.id,
+    parkedCharacters: {},
+    ...newCharacter(first, iso),
     inventory: {
       ownedItems: ['sunny_garden'],
       unlockedStoryIds: [],
@@ -41,10 +38,7 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       foundEndings: [],
       pantry: { food_carrot: 2 },
     },
-    wallet: {
-      balance: 0,
-      ledger: [],
-    },
+    wallet: { balance: 0, ledger: [] },
     settings: {
       difficulty: 'mixed',
       activityMode: 'mixed',
@@ -59,15 +53,11 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       hiddenQuestionIds: [],
       reviewedQuestionIds: [],
       reviewedOnly: false,
+      allowRepeats: false,
     },
     progress: {
-      shuffleBags: { easy: [], medium: [], hard: [] },
-      dailyMission: {
-        date: dateOnly,
-        completed: 0,
-        target: 3,
-        claimed: false,
-      },
+      done: {},
+      dailyMission: { date: iso.slice(0, 10), completed: 0, target: 3, claimed: false },
       streak: 0,
       reviewQueue: [],
     },
@@ -75,81 +65,40 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
   };
 }
 
-export function mergeWithDefaults(partial: unknown): GameState {
-  const base = createDefaultGameState();
-  if (!partial || typeof partial !== 'object') {
-    return base;
-  }
-
-  const raw = partial as Partial<GameState>;
-
+/**
+ * Puts another companion on screen. Each keeps its own name, look and growth.
+ * What was read, the coins and the settings belong to the child and stay.
+ */
+export function switchCharacter(state: GameState, next: CharacterDef, now: Date = new Date()): GameState {
+  if (next.id === state.activeCharacter) return state;
+  const { [next.id]: returning, ...others } = state.parkedCharacters;
+  const { pet, appearance, equipped } = state;
   return {
-    schemaVersion: CURRENT_SCHEMA_VERSION,
-    pet: { ...base.pet, ...(raw.pet ?? {}) },
-    appearance: { ...base.appearance, ...(raw.appearance ?? {}) },
-    equipped: {
-      ...base.equipped,
-      ...(raw.equipped ?? {}),
-      roomToys: Array.isArray(raw.equipped?.roomToys)
-        ? raw.equipped.roomToys
-        : base.equipped.roomToys,
-    },
-    inventory: {
-      ownedItems: Array.isArray(raw.inventory?.ownedItems)
-        ? raw.inventory.ownedItems
-        : base.inventory.ownedItems,
-      unlockedStoryIds: Array.isArray(raw.inventory?.unlockedStoryIds)
-        ? raw.inventory.unlockedStoryIds
-        : base.inventory.unlockedStoryIds,
-      unlockedStickers: Array.isArray(raw.inventory?.unlockedStickers)
-        ? raw.inventory.unlockedStickers
-        : base.inventory.unlockedStickers,
-      foundEndings: Array.isArray(raw.inventory?.foundEndings) ? raw.inventory.foundEndings : [],
-      pantry: { ...(raw.inventory?.pantry ?? base.inventory.pantry) },
-    },
-    wallet: {
-      balance:
-        typeof raw.wallet?.balance === 'number'
-          ? raw.wallet.balance
-          : base.wallet.balance,
-      ledger: Array.isArray(raw.wallet?.ledger)
-        ? raw.wallet.ledger
-        : base.wallet.ledger,
-    },
-    settings: {
-      ...base.settings,
-      ...(raw.settings ?? {}),
-      hiddenQuestionIds: Array.isArray(raw.settings?.hiddenQuestionIds)
-        ? raw.settings.hiddenQuestionIds
-        : base.settings.hiddenQuestionIds,
-      reviewedQuestionIds: Array.isArray(raw.settings?.reviewedQuestionIds)
-        ? raw.settings.reviewedQuestionIds
-        : base.settings.reviewedQuestionIds,
-    },
-    progress: {
-      shuffleBags: {
-        easy: Array.isArray(raw.progress?.shuffleBags?.easy)
-          ? raw.progress.shuffleBags.easy
-          : base.progress.shuffleBags.easy,
-        medium: Array.isArray(raw.progress?.shuffleBags?.medium)
-          ? raw.progress.shuffleBags.medium
-          : base.progress.shuffleBags.medium,
-        hard: Array.isArray(raw.progress?.shuffleBags?.hard)
-          ? raw.progress.shuffleBags.hard
-          : base.progress.shuffleBags.hard,
-      },
-      dailyMission: {
-        ...base.progress.dailyMission,
-        ...(raw.progress?.dailyMission ?? {}),
-      },
-      streak:
-        typeof raw.progress?.streak === 'number'
-          ? raw.progress.streak
-          : base.progress.streak,
-      reviewQueue: Array.isArray(raw.progress?.reviewQueue)
-        ? raw.progress.reviewQueue
-        : base.progress.reviewQueue,
-    },
-    attempts: Array.isArray(raw.attempts) ? raw.attempts : base.attempts,
+    ...state,
+    ...(returning ?? newCharacter(next, now.toISOString())),
+    activeCharacter: next.id,
+    parkedCharacters: { ...others, [state.activeCharacter]: { pet, appearance, equipped } },
   };
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Missing or broken fields get the default. Unknown fields are kept, never dropped. */
+function fill<T>(base: T, raw: unknown): T {
+  if (Array.isArray(base)) return Array.isArray(raw) ? (raw as T) : base;
+  if (isObject(base)) {
+    if (!isObject(raw)) return base;
+    const merged: Record<string, unknown> = { ...raw };
+    for (const key of Object.keys(base)) merged[key] = fill(base[key], raw[key]);
+    return merged as T;
+  }
+  return raw === undefined || (raw === null && base !== null) ? base : (raw as T);
+}
+
+export function mergeWithDefaults(partial: unknown): GameState {
+  const merged = fill(createDefaultGameState(), partial);
+  const pantry = (partial as Partial<GameState> | null)?.inventory?.pantry;
+  // Food that is not in the save was eaten, so the starting food is not given again.
+  if (isObject(pantry)) merged.inventory.pantry = { ...pantry };
+  return merged;
 }

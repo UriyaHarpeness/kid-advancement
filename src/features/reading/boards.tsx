@@ -1,0 +1,138 @@
+import { useState, type ComponentType, type CSSProperties } from 'react';
+import type { ContentItem, ContentOption, QuestionType } from '../../domain/types';
+import { Art } from '../../ui/Art';
+
+export interface BoardProps {
+  item: ContentItem;
+  /** The options in the order they are shown. */
+  options: ContentOption[];
+  /** False while the child is still reading. */
+  ready: boolean;
+  solved: boolean;
+  /** Correct steps so far, in order. */
+  stepsDone: string[];
+  wrongClicks: string[];
+  textStyle: CSSProperties;
+  fill: (text: string) => string;
+  /** Reports a tap. `isLast` means that a correct answer solves the item. */
+  onAnswer: (optionId: string, isCorrect: boolean, isLast: boolean) => void;
+  /** A tap that is not an answer yet. */
+  onTouch: () => void;
+}
+
+/** Tapping options: one right answer, or several steps in order. */
+function OptionsBoard({ item, options, ready, solved, stepsDone, wrongClicks, fill, onAnswer }: BoardProps) {
+  const isPicture = item.type === 'read_and_do';
+  const isOrder = item.type === 'order_words';
+  const { sequence } = item;
+  return (
+    <div className={isPicture ? 'options pictures' : isOrder ? 'options words' : 'options'}>
+      {options.map((opt) => {
+        const done = stepsDone.includes(opt.id) || (solved && !sequence && opt.isCorrect);
+        const wrong = !sequence && wrongClicks.includes(opt.id);
+        const isNext = sequence?.[stepsDone.length] === opt.id;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            className={`option-btn ${done ? 'right' : ''} ${wrong ? 'wrong' : ''} ${isOrder && !solved && wrongClicks.length >= 2 && isNext ? 'nudge' : ''}`}
+            disabled={!ready || done || wrong || solved}
+            onClick={() => onAnswer(opt.id, sequence ? isNext : opt.isCorrect, !sequence || stepsDone.length + 1 === sequence.length)}
+            aria-label={isPicture ? opt.text : undefined}
+          >
+            {isPicture && opt.picture ? <Art name={opt.picture} /> : fill(opt.text)}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function MatchBoard({ item, options, ready, stepsDone, onAnswer, onTouch }: BoardProps) {
+  const [picked, setPicked] = useState<{ id: string; side: 'word' | 'picture' } | null>(null);
+
+  function handlePair(id: string, side: 'word' | 'picture') {
+    if (!picked || picked.side === side) {
+      onTouch();
+      setPicked({ id, side });
+      return;
+    }
+    setPicked(null);
+    onAnswer(id, picked.id === id, stepsDone.length + 1 === item.options.length);
+  }
+
+  return (
+    <div className="match">
+      {(['word', 'picture'] as const).map((side) => (
+        <div key={side} className={`match-${side}s`}>
+          {(side === 'word' ? item.options : options).map((opt, i) => {
+            const done = stepsDone.includes(opt.id);
+            const isPicked = picked?.side === side && picked.id === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                className={`option-btn ${done ? `right pair-${stepsDone.indexOf(opt.id)}` : ''} ${isPicked ? 'picked' : ''}`}
+                disabled={!ready || done}
+                aria-pressed={isPicked}
+                aria-label={side === 'picture' ? `תמונה ${i + 1}` : undefined}
+                data-option={opt.id}
+                onClick={() => handlePair(opt.id, side)}
+              >
+                {side === 'word' ? opt.text : <Art name={opt.picture!} />}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SentenceSoFar({ item, stepsDone, textStyle }: BoardProps) {
+  return (
+    <p className="sentence" style={textStyle} aria-live="polite">
+      <span>{item.starter}</span>
+      {item.sequence?.map((id, i) => (
+        <span key={id} className={i < stepsDone.length ? 'placed' : 'gap'}>
+          {i < stepsDone.length ? item.options.find((o) => o.id === id)?.text : ''}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function StepsSoFar({ item, stepsDone }: BoardProps) {
+  if (!item.sequence) return null;
+  return (
+    <div className="steps" role="img" aria-label={`בוצעו ${stepsDone.length} מתוך ${item.sequence.length} צעדים`}>
+      {item.sequence.map((_, i) => (
+        <span key={i} className={i < stepsDone.length ? 'filled' : ''}>
+          {i < stepsDone.length ? <Art name={item.options.find((o) => o.id === stepsDone[i])!.picture!} /> : i + 1}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+interface BoardDef {
+  Board: ComponentType<BoardProps>;
+  /** Shown between the question and the board. */
+  Above?: ComponentType<BoardProps>;
+  /** Replaces the usual words after a mistake. */
+  retry?: string;
+}
+
+const options: BoardDef = { Board: OptionsBoard };
+
+/** How each kind of activity looks. Its rules are in `domain/activities.ts`. */
+export const BOARDS: Record<QuestionType, BoardDef> = {
+  reading_mcq: options,
+  sentence_completion: options,
+  true_false: options,
+  riddle: options,
+  story_part: options,
+  read_and_do: { Board: OptionsBoard, Above: StepsSoFar },
+  match_pairs: { Board: MatchBoard, retry: 'כִּמְעַט! אוּלַי תְּמוּנָה אַחֶרֶת?' },
+  order_words: { Board: OptionsBoard, Above: SentenceSoFar, retry: 'כִּמְעַט! אֵיזוֹ מִלָּה מַתְאִימָה עַכְשָׁו?' },
+};

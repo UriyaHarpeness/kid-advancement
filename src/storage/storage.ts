@@ -1,7 +1,8 @@
 import { openDB, type IDBPDatabase } from 'idb';
 import type { ActiveSession, GameState } from '../domain/types';
-import { createDefaultGameState, mergeWithDefaults } from '../domain/defaults';
+import { createDefaultGameState, CURRENT_SCHEMA_VERSION, mergeWithDefaults } from '../domain/defaults';
 import { computeBalance } from '../domain/wallet';
+import { migrate, schemaVersionOf } from './migrations';
 
 const DB_NAME = 'rabbit_reading_game_db_v1';
 const STORE_NAME = 'state';
@@ -31,7 +32,12 @@ export async function loadGameState(): Promise<{
     if (!stored) {
       return { state: createDefaultGameState(), storageWarning: null };
     }
-    const merged = mergeWithDefaults(stored);
+    const version = schemaVersionOf(stored);
+    if (version < CURRENT_SCHEMA_VERSION) {
+      // The save as it was, in case an upgrade ever goes wrong.
+      await db.put(STORE_NAME, stored, `${STATE_KEY}_v${version}`);
+    }
+    const merged = mergeWithDefaults(migrate(stored));
     merged.wallet.balance = computeBalance(merged.wallet.ledger);
     return { state: merged, storageWarning: null };
   } catch {
@@ -103,7 +109,10 @@ export function parseImportedGameState(jsonText: string): {
     if (!parsed || typeof parsed !== 'object' || !('pet' in parsed)) {
       return { state: null, error: 'קובץ הגיבוי אינו תקין.' };
     }
-    const merged = mergeWithDefaults(parsed);
+    if (schemaVersionOf(parsed) > CURRENT_SCHEMA_VERSION) {
+      return { state: null, error: 'הגיבוי נוצר בגרסה חדשה יותר. יש לעדכן את המשחק ולנסות שוב.' };
+    }
+    const merged = mergeWithDefaults(migrate(parsed));
     merged.wallet.balance = computeBalance(merged.wallet.ledger);
     return { state: merged, error: null };
   } catch {

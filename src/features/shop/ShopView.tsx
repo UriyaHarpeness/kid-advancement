@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { GameState } from '../../domain/types';
 import { SHOP_CATALOG, type ShopCategory, type ShopItem } from '../../content/shopCatalog';
-import { RabbitSvg } from '../../pet/RabbitSvg';
+import { Avatar } from '../../characters/Avatar';
 import { Art } from '../../ui/Art';
 import { Bar, Coin, ScreenHead } from '../../ui/widgets';
 
@@ -36,7 +36,7 @@ export function ShopView({ state, onBuyOrEquip }: ShopViewProps) {
         <Coin amount={balance} />
       </ScreenHead>
       <div className="shop-preview">
-        <RabbitSvg appearance={state.appearance} equipped={state.equipped} level={state.pet.level} mood="idle" />
+        <Avatar state={state} mood="idle" />
       </div>
       <div className="chips chips-scroll">
         {CATEGORIES.map((c) => (
