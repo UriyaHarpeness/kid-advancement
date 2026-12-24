@@ -1,12 +1,15 @@
 import { useRef, useState, type ReactNode } from 'react';
 import type { ParentSettings } from '../../domain/types';
 import { NikudBar } from '../../ui/NikudBar';
+import { Sheet } from '../../ui/widgets';
 
 interface SettingsPanelProps {
   settings: ParentSettings;
   petName: string;
   onChange: (part: Partial<ParentSettings>) => void;
   onRename: (name: string) => void;
+  onBackup: () => void;
+  onReset: () => void;
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -57,7 +60,8 @@ function Slider({ label, value, text, min, max, step, onChange }: { label: strin
   );
 }
 
-export function SettingsPanel({ settings, petName, onChange, onRename }: SettingsPanelProps) {
+export function SettingsPanel({ settings, petName, onChange, onRename, onBackup, onReset }: SettingsPanelProps) {
+  const [confirmReset, setConfirmReset] = useState(false);
   const [name, setName] = useState(petName);
   const nameRef = useRef<HTMLInputElement>(null);
   const auto = settings.readingDelaySeconds === 'auto';
@@ -122,6 +126,30 @@ export function SettingsPanel({ settings, petName, onChange, onRename }: Setting
         <Toggle label="צלילים" checked={settings.soundEnabled} onChange={(soundEnabled) => onChange({ soundEnabled })} />
         <Toggle label="רק שאלות שאישרתי" note="שאלות מאשרים בלשונית השאלות. ההרפתקאות נסגרות." checked={settings.reviewedOnly} onChange={(reviewedOnly) => onChange({ reviewedOnly })} />
       </Group>
+
+      <Group title="התחלה מחדש">
+        <div className="set-row">
+          <span>
+            איפוס המשחק
+            <small>ארנב חדש ומשחק מההתחלה. ההגדרות כאן נשמרות.</small>
+          </span>
+          <button type="button" className="danger-btn" onClick={() => setConfirmReset(true)}>איפוס</button>
+        </div>
+      </Group>
+
+      {confirmReset && (
+        <Sheet title="לאפס את המשחק?" onClose={() => setConfirmReset(false)}>
+          <p>
+            יימחקו הארנב, המטבעות, הפריטים, המדבקות, הסופים ויומן התשובות. ההגדרות, השאלות שאישרת והשאלות
+            שהסתרת יישארו. אי אפשר לבטל, אלא אם יש גיבוי.
+          </p>
+          <div className="reset-actions">
+            <button type="button" className="soft-btn" onClick={onBackup}>הורדת גיבוי קודם</button>
+            <button type="button" className="danger-btn" onClick={onReset}>כן, לאפס</button>
+            <button type="button" className="soft-btn" onClick={() => setConfirmReset(false)}>ביטול</button>
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }

@@ -452,6 +452,13 @@ export function App() {
               update(() => next);
               setScreen('room');
             }}
+            onReset={() => {
+              saveActiveSession(null);
+              setRound(null);
+              setLevelUp(false);
+              update((prev) => ({ ...createDefaultGameState(), settings: prev.settings }));
+              setScreen('room');
+            }}
             onClose={() => setScreen('room')}
           />
         )}
