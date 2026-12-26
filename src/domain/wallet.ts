@@ -1,5 +1,9 @@
 import type { WalletState, WalletTransaction } from './types';
 
+/** One refund per purchase, because the wallet ignores a repeated id. */
+export const refundId = (txId: string) => `tx_refund_${txId}`;
+const isRefund = (tx: WalletTransaction) => tx.id.startsWith(refundId(''));
+
 export function computeBalance(ledger: WalletTransaction[]): number {
   return ledger.reduce((sum, tx) => sum + tx.amount, 0);
 }
@@ -42,7 +46,10 @@ export function getWalletSummary(wallet: WalletState): {
   let totalEarned = 0;
   let totalSpent = 0;
   for (const tx of wallet.ledger) {
-    if (tx.amount >= 0) {
+    if (isRefund(tx)) {
+      // Coins that came back were neither earned nor spent.
+      totalSpent -= tx.amount;
+    } else if (tx.amount >= 0) {
       totalEarned += tx.amount;
     } else {
       totalSpent += Math.abs(tx.amount);

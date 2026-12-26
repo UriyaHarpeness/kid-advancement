@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { GameState } from '../../domain/types';
-import { getWalletSummary } from '../../domain/wallet';
 import { exportGameStateJson, parseImportedGameState } from '../../storage/storage';
 import { copyText } from '../../ui/files';
 import type { Notify } from '../../ui/Notice';
@@ -16,7 +15,6 @@ export function BackupPanel({ state, notify, onDownload, onImport }: BackupPanel
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [found, setFound] = useState<GameState | null>(null);
-  const wallet = getWalletSummary(state.wallet);
 
   function check(text: string) {
     const parsed = parseImportedGameState(text);
@@ -76,14 +74,6 @@ export function BackupPanel({ state, notify, onDownload, onImport }: BackupPanel
             <button type="button" className="soft-btn" onClick={() => onImport(found)}>שחזור הגיבוי</button>
           </div>
         )}
-      </section>
-
-      <section className="panel">
-        <h3>ארנק</h3>
-        <p>
-          הכנסות {wallet.totalEarned}, הוצאות {wallet.totalSpent}, יתרה {wallet.balance}{' '}
-          ({wallet.isConsistent ? 'תקין' : 'אי־התאמה'})
-        </p>
       </section>
     </>
   );

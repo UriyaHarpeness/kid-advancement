@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { GameState } from '../../domain/types';
 import { inGender } from '../../content/personalize';
-import { PANTRY_LIMIT, SHOP_CATALOG, type ShopCategory, type ShopItem } from '../../content/shopCatalog';
+import { BOUGHT_TEXT, PANTRY_LIMIT, SHOP_CATALOG, type ShopCategory, type ShopItem } from '../../content/shopCatalog';
 import { Avatar } from '../../characters/Avatar';
 import { Art } from '../../ui/Art';
+import { Confetti } from '../../ui/Confetti';
 import { Bar, Coin, ScreenHead, Sheet } from '../../ui/widgets';
 
 interface ShopViewProps {
@@ -30,7 +31,14 @@ function isInUse(state: GameState, item: ShopItem): boolean {
 export function ShopView({ state, onBuyOrEquip }: ShopViewProps) {
   const [category, setCategory] = useState<ShopCategory>('food');
   const [confirmItem, setConfirmItem] = useState<ShopItem | null>(null);
+  const [bought, setBought] = useState<ShopItem | null>(null);
   const { balance } = state.wallet;
+
+  useEffect(() => {
+    if (!bought) return;
+    const timer = window.setTimeout(() => setBought(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [bought]);
 
   return (
     <div className="page">
@@ -38,7 +46,13 @@ export function ShopView({ state, onBuyOrEquip }: ShopViewProps) {
         <Coin amount={balance} />
       </ScreenHead>
       <div className="shop-preview">
-        <Avatar state={state} mood="idle" />
+        <Avatar state={state} mood={bought ? 'happy' : 'idle'} />
+        {bought && <Confetti />}
+        <div role="status">
+          {bought && (
+            <span className="bought"><Art name={bought.art} />{inGender(BOUGHT_TEXT[bought.category], state.settings.addressing)}</span>
+          )}
+        </div>
       </div>
       <div className="chips chips-scroll">
         {CATEGORIES.map((c) => (
@@ -92,7 +106,7 @@ export function ShopView({ state, onBuyOrEquip }: ShopViewProps) {
             <div className="buy-summary">
               <span>מְחִיר: <Coin amount={confirmItem.price} /></span>
               <span>
-                {inGender('{יִשָּׁאֵר לְךָ|יִשָּׁאֵר לָךְ}', state.settings.addressing)}:{' '}
+                {inGender('יִשָּׁאֲרוּ {לְךָ|לָךְ}', state.settings.addressing)}:{' '}
                 <Coin amount={balance - confirmItem.price} />
               </span>
             </div>
@@ -102,6 +116,8 @@ export function ShopView({ state, onBuyOrEquip }: ShopViewProps) {
                 className="big-btn"
                 onClick={() => {
                   onBuyOrEquip(confirmItem);
+                  // A new object each time, so buying the same food again celebrates again.
+                  setBought({ ...confirmItem });
                   setConfirmItem(null);
                 }}
               >

@@ -3,6 +3,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { App } from './App';
 import { ALL_CONTENT_ITEMS as RAW_ITEMS, formatPetText, getContent } from './content';
 import { personalizeItem } from './content/personalize';
+import { SHOP_CATALOG } from './content/shopCatalog';
+import { applyShopItem } from './domain/shop';
 import { createDefaultGameState } from './domain/defaults';
 import { loadGameState, saveActiveAdventure, saveActiveSession, saveGameState } from './storage/storage';
 
@@ -455,5 +457,62 @@ it('resumes an unfinished adventure after a reload', async () => {
   render(<App />);
   expect(await screen.findByText(/קְרִיסְטָלִים/)).toBeInTheDocument();
   saveActiveAdventure(null);
+  cleanup();
+});
+
+it('keeps the place in an adventure after closing it', async () => {
+  saveActiveSession(null);
+  saveActiveAdventure(null);
+  const state = createDefaultGameState();
+  state.settings.soundEnabled = false;
+  state.settings.readingDelaySeconds = 0;
+  state.pet.nameChosen = true;
+  await saveGameState(state);
+  render(<App />);
+  fireEvent.click(await screen.findByRole('button', { name: 'הַרְפַּתְקָה' }));
+  fireEvent.click(screen.getByRole('button', { name: /הַמְּעָרָה הַנּוֹצֶצֶת/ }));
+  const choice = screen.getByRole('button', { name: 'לְהִכָּנֵס אֶל הָאוֹר' });
+  await waitFor(() => expect(choice).toBeEnabled());
+  fireEvent.click(choice);
+  await waitFor(async () => expect((await loadGameState()).state.progress.bookmarks).toHaveProperty('adv_cave'));
+  // A closed and reopened game that only has the save, as after a restore from a backup.
+  cleanup();
+  saveActiveAdventure(null);
+  render(<App />);
+  fireEvent.click(await screen.findByRole('button', { name: 'הַרְפַּתְקָה' }));
+  fireEvent.click(screen.getByRole('button', { name: /הַמְּעָרָה הַנּוֹצֶצֶת.*מַמְשִׁיכִים/ }));
+  expect(screen.getByText(/קְרִיסְטָלִים/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'מֵהַהַתְחָלָה' }));
+  expect(screen.getByRole('button', { name: 'לְהִכָּנֵס אֶל הָאוֹר' })).toBeInTheDocument();
+  saveActiveAdventure(null);
+  cleanup();
+});
+
+it('gives a bonus that waits for the child, and refunds a purchase', async () => {
+  saveActiveSession(null);
+  saveActiveAdventure(null);
+  let state = createDefaultGameState();
+  state.settings.soundEnabled = false;
+  state.pet.nameChosen = true;
+  state.wallet = { balance: 200, ledger: [{ id: 't', ts: state.pet.lastPlayedAt, amount: 200, reason: 'test' }] };
+  const hat = SHOP_CATALOG.find((i) => i.category === 'hat' && i.price <= 200)!;
+  state = applyShopItem(state, hat);
+  await saveGameState(state);
+  render(<App />);
+  await enterParentArea();
+  expect(screen.getByRole('heading', { name: 'הרפתקאות' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'ארנק' }));
+  fireEvent.click(screen.getByRole('button', { name: /^ביטול הקנייה של/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'בונוס של 20 מטבעות' }));
+  await waitFor(async () => {
+    const saved = (await loadGameState()).state;
+    expect(saved.wallet.balance).toBe(220);
+    expect(saved.inventory.ownedItems).not.toContain(hat.id);
+  });
+  cleanup();
+  render(<App />);
+  fireEvent.click(await screen.findByRole('button', { name: 'תּוֹדָה!' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await waitFor(async () => expect((await loadGameState()).state.inventory.giftCoins).toBe(0));
   cleanup();
 });

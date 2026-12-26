@@ -9,7 +9,10 @@ import { characterOf } from '../../characters';
 import { dayOf } from '../../domain/day';
 import { modeOf } from '../../domain/activities';
 import { getAllowedItems } from '../../domain/progression';
-import { BARE_WORDS } from '../../content/bareWords';
+import { BARE_WORDS, stripNikud } from '../../content/bareWords';
+import { hardWords } from '../../domain/hardWords';
+import type { Purchase } from '../../domain/shop';
+import { endingKeys, type Adventure } from '../../content/adventures';
 import { knownWords } from '../../domain/wordProgress';
 import { InstallCard } from './InstallCard';
 import { SettingsPanel } from './SettingsPanel';
@@ -22,11 +25,15 @@ import { exportGameStateJson } from '../../storage/storage';
 import { BackupPanel } from './BackupPanel';
 import { MODE_LABELS, SKILL_LABELS } from './labels';
 import { NO_FILTER, type QuestionFilter } from './questionFilter';
+import { WalletPanel } from './WalletPanel';
 import { QuestionsPanel } from './QuestionsPanel';
 
 interface ParentDashboardProps {
   state: GameState;
   allItems: ContentItem[];
+  adventures: Adventure[];
+  onBonus: (amount: number) => void;
+  onRefund: (purchase: Purchase) => void;
   storageWarning: string | null;
   notify: Notify;
   onUpdateSettings: (change: (prev: ParentSettings) => ParentSettings) => void;
@@ -36,9 +43,14 @@ interface ParentDashboardProps {
   onClose: () => void;
 }
 
+const LOG_PAGE = 50;
+
 export function ParentDashboard({
   state,
   allItems,
+  adventures,
+  onBonus,
+  onRefund,
   storageWarning,
   notify,
   onUpdateSettings,
@@ -48,7 +60,8 @@ export function ParentDashboard({
   onClose,
 }: ParentDashboardProps) {
   const fill = (text: string) => formatPetText(text, state.pet.name);
-  const [tab, setTab] = useState<'overview' | 'log' | 'settings' | 'questions' | 'backup'>('overview');
+  const [tab, setTab] = useState<'overview' | 'log' | 'settings' | 'questions' | 'wallet' | 'backup'>('overview');
+  const [logLimit, setLogLimit] = useState(LOG_PAGE);
   const [onlyErrors, setOnlyErrors] = useState(false);
   const [onlyGuesses, setOnlyGuesses] = useState(false);
   const [skillFilter, setSkillFilter] = useState<string>('all');
@@ -102,6 +115,14 @@ export function ParentDashboard({
   }, [allItems, state.settings, state.progress.done]);
 
   const known = knownWords(state.progress.words);
+  const practising = useMemo(() => hardWords(state.attempts, allItems), [state.attempts, allItems]);
+
+  const endings = adventures.map((a) => {
+    const keys = endingKeys(a);
+    return { id: a.id, title: stripNikud(a.title), total: keys.length, found: keys.filter((k) => state.inventory.foundEndings.includes(k)).length };
+  });
+  const endingsTotal = endings.reduce((sum, a) => sum + a.total, 0);
+  const endingsFound = endings.reduce((sum, a) => sum + a.found, 0);
 
   const patchSettings = (part: Partial<ParentSettings>) => onUpdateSettings((prev) => ({ ...prev, ...part }));
 
@@ -167,6 +188,7 @@ export function ParentDashboard({
             ['log', 'יומן'],
             ['settings', 'הגדרות'],
             ['questions', 'שאלות'],
+            ['wallet', 'ארנק'],
             ['backup', 'גיבוי'],
           ] as const
         ).map(([id, label]) => (
@@ -201,6 +223,32 @@ export function ParentDashboard({
               </div>
             ))}
           </section>
+          <section className="panel">
+            <h2>הרפתקאות</h2>
+            <div className="skill">
+              <span className="set-split">
+                סופים שהתגלו
+                <span className="muted-text">{endingsFound} מתוך {endingsTotal}</span>
+              </span>
+              <Bar value={endingsFound / endingsTotal} label="סופים שהתגלו" />
+            </div>
+            {endings.map((a) => (
+              <span key={a.id} className="set-split">
+                {a.title}
+                <span className="muted-text">
+                  {state.progress.bookmarks[a.id] && 'באמצע, '}{a.found} מתוך {a.total}
+                </span>
+              </span>
+            ))}
+            {state.settings.reviewedOnly && <p className="muted-text">ההרפתקאות סגורות כל עוד מוצגות רק שאלות שאישרתם.</p>}
+          </section>
+          {practising.length > 0 && (
+            <section className="panel">
+              <h2>מילים לחיזוק</h2>
+              <p>{practising.join(', ')}</p>
+              <p className="muted-text">מילים שהתבקשה בהן עזרה. הן יופיעו יותר בשאלות חדשות, עד שייקראו פעמיים בלי עזרה.</p>
+            </section>
+          )}
           {state.settings.nikud !== 'full' && (
             <section className="panel">
               <h2>קריאה בלי ניקוד</h2>
@@ -270,7 +318,7 @@ export function ParentDashboard({
             <p className="muted-text">{state.attempts.length === 0 ? 'היומן יתמלא אחרי השאלה הראשונה.' : 'אין תשובות שמתאימות לסינון.'}</p>
           )}
           <div className="log-list">
-            {filteredAttempts.map((a) => (
+            {filteredAttempts.slice(0, logLimit).map((a) => (
               <div key={a.id} className="log-row">
                 <div>
                   <strong>{fill(a.questionText)}</strong>
@@ -295,6 +343,11 @@ export function ParentDashboard({
               </div>
             ))}
           </div>
+          {filteredAttempts.length > logLimit && (
+            <button type="button" className="soft-btn" onClick={() => setLogLimit((n) => n + LOG_PAGE)}>
+              הצגת עוד (נשארו {filteredAttempts.length - logLimit})
+            </button>
+          )}
         </div>
       )}
 
@@ -313,6 +366,8 @@ export function ParentDashboard({
           onToggleHidden={toggleHidden}
         />
       )}
+
+      {tab === 'wallet' && <WalletPanel state={state} onBonus={onBonus} onRefund={onRefund} />}
 
       {tab === 'backup' && <BackupPanel state={state} notify={notify} onDownload={downloadBackup} onImport={onImportState} />}
     </div>

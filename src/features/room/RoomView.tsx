@@ -8,6 +8,7 @@ import { characterOf } from '../../characters';
 import { Avatar } from '../../characters/Avatar';
 import type { CharacterMood } from '../../characters/types';
 import { Art, type ArtName } from '../../ui/Art';
+import { Confetti } from '../../ui/Confetti';
 import { Bar, Coin } from '../../ui/widgets';
 import { Icon } from '../../ui/Icon';
 import { playSound, type SoundKind } from '../../audio/soundEngine';
@@ -54,6 +55,7 @@ export function RoomView(props: RoomViewProps) {
   const { state, mood, toast } = props;
   const character = characterOf(state);
   const [hearts, setHearts] = useState<{ id: number; x: number }[]>([]);
+  const [celebrating, setCelebrating] = useState(false);
   const [playingToy, setPlayingToy] = useState<string | null>(null);
   const hungry = isHungry(state.pet);
   // Shuffled once per visit, so nothing repeats before everything was said.
@@ -93,6 +95,7 @@ export function RoomView(props: RoomViewProps) {
     <div className="room">
       <div className="room-stage">
         <Scene id={state.equipped.background} />
+        {celebrating && <Confetti />}
 
         <div className="hud">
           <button type="button" className="hud-level" onClick={props.onOpenGrowth} aria-label="מפת הגדילה">
@@ -117,7 +120,10 @@ export function RoomView(props: RoomViewProps) {
         <button
           type="button"
           className={`daily ${chestReady ? 'daily-ready' : ''}`}
-          onClick={chestReady ? props.onClaimDaily : undefined}
+          onClick={() => {
+            setCelebrating(true);
+            props.onClaimDaily();
+          }}
           disabled={!chestReady}
           aria-label={`משימה יומית: ${dailyDone} מתוך ${daily.target}`}
         >

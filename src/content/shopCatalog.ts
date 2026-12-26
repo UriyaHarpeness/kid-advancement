@@ -12,6 +12,17 @@ export type ShopCategory =
 /** How much of one food can wait in the pantry. Food already in a save is kept; it just cannot be topped up. */
 export const PANTRY_LIMIT = 6;
 
+/** Said to the child right after buying. */
+export const BOUGHT_TEXT: Record<ShopCategory, string> = {
+  food: 'הָאֹכֶל בַּקְּעָרָה!',
+  hat: '{תִּתְחַדֵּשׁ|תִּתְחַדְּשִׁי}!',
+  face: '{תִּתְחַדֵּשׁ|תִּתְחַדְּשִׁי}!',
+  body: '{תִּתְחַדֵּשׁ|תִּתְחַדְּשִׁי}!',
+  hand: '{תִּתְחַדֵּשׁ|תִּתְחַדְּשִׁי}!',
+  toy: 'הַצַּעֲצוּעַ מְחַכֶּה בַּבַּיִת!',
+  background: 'עָבַרְנוּ לְמָקוֹם חָדָשׁ!',
+};
+
 export interface ShopItem {
   id: string;
   name: string;
