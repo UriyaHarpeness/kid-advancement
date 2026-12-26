@@ -5,7 +5,7 @@ import { createDefaultGameState } from './domain/defaults';
 import { recordTransaction } from './domain/wallet';
 import { knownWords, recordWords } from './domain/wordProgress';
 import { computeLevel, markDone, selectNextItem, updateReviewQueue } from './domain/progression';
-import { loadActiveSession, loadGameState, saveActiveSession, saveGameState } from './storage/storage';
+import { loadActiveAdventure, loadActiveSession, loadGameState, saveActiveAdventure, saveActiveSession, saveGameState, type ActiveAdventure } from './storage/storage';
 import { getContent, getStoryGroups } from './content';
 import { getAdventures } from './content/adventures';
 import { inGender, personalizeAdventure, personalizeItem } from './content/personalize';
@@ -192,6 +192,7 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [screen, setScreen] = useState<Screen>('room');
   const [round, setRound] = useState<Round | null>(null);
+  const [savedAdventure, setSavedAdventure] = useState<ActiveAdventure | null>(null);
   const [sheet, setSheet] = useState<'name' | 'growth' | 'food' | null>(null);
   const [feeding, setFeeding] = useState<ArtName | null>(null);
   const [collectionTab, setCollectionTab] = useState<CollectionTab>('stickers');
@@ -231,6 +232,13 @@ export function App() {
           soFar: saved.soFar ?? newRound(loaded),
         });
         setScreen('reading');
+      } else {
+        const adv = loadActiveAdventure();
+        const foundAdv = adv && ADVENTURES.find((a) => a.id === adv.adventureId);
+        if (adv && foundAdv && foundAdv.pages[adv.pageId] && !foundAdv.pages[adv.pageId]?.ending) {
+          setSavedAdventure(adv);
+          setScreen('adventure');
+        }
       }
       setLoading(false);
       // Asks the browser not to clear the save when space runs low.
@@ -423,6 +431,7 @@ export function App() {
             scroller={screenRef}
             state={state}
             adventures={adventures}
+            initialAdventure={savedAdventure}
             onStep={() => sound('click')}
             onEnding={(key) => {
               const before = stateRef.current;
@@ -431,7 +440,11 @@ export function App() {
               sound(grew ? 'levelUp' : 'success');
               return { isNew: !before.inventory.foundEndings.includes(key), grew };
             }}
-            onExit={() => setScreen('room')}
+            onExit={() => {
+              setSavedAdventure(null);
+              saveActiveAdventure(null);
+              setScreen('room');
+            }}
           />
         )}
 
@@ -499,6 +512,8 @@ export function App() {
             onRename={rename}
             onImportState={(next) => {
               saveActiveSession(null);
+              saveActiveAdventure(null);
+              setSavedAdventure(null);
               setRound(null);
               const before = stateRef.current;
               update(() => next);
@@ -507,6 +522,8 @@ export function App() {
             }}
             onReset={() => {
               saveActiveSession(null);
+              saveActiveAdventure(null);
+              setSavedAdventure(null);
               setRound(null);
               update((prev) => ({ ...createDefaultGameState(), settings: prev.settings }));
               setScreen('room');
