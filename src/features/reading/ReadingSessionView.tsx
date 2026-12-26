@@ -66,7 +66,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
 
   const [session, setSession] = useState<ActiveSession>(() => {
     const saved = loadActiveSession();
-    if (saved && saved.questionId === item.id) return saved;
+    if (saved && saved.questionId === item.id && !saved.solved) return saved;
     const delayMs = computeReadingDelayMs(item, settings.readingDelaySeconds);
     return {
       questionId: item.id,
@@ -183,7 +183,6 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
     }
 
     solvedRef.current = true;
-    saveActiveSession(null);
     playSound('success', settings.soundEnabled);
     const firstTryCorrect = wrongCount === 0;
     const { coins, xp } = computeReward(firstTryCorrect);

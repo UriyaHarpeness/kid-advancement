@@ -67,6 +67,8 @@ export interface InventoryState {
   unlockedStickers: string[];
   /** Adventure endings already read, as `adventure/page`. */
   foundEndings: string[];
+  /** The pages the child went through to each ending, by the same key. */
+  endingPaths: Record<string, string[]>;
   /** Food waiting to be given to the rabbit: item id to amount. */
   pantry: Record<string, number>;
   /** Bonus coins from a parent that the child has not seen yet. They are already in the wallet. */
@@ -140,6 +142,8 @@ export interface ActiveSession {
   mode?: ActivityMode;
   roundIndex?: number;
   roundTarget?: number;
+  /** Answered already, and `soFar` includes it. Only the next question is missing. */
+  solved?: boolean;
   /** What the round has collected before this question. */
   soFar?: RoundSoFar;
 }
@@ -192,6 +196,8 @@ export interface ProgressState {
   reviewQueue: ReviewScheduleItem[];
   /** The page to continue from in each unfinished adventure. */
   bookmarks: Record<string, string>;
+  /** All the pages read on the way there. */
+  trails: Record<string, string[]>;
 }
 
 export interface AttemptRecord {
@@ -228,6 +234,8 @@ export interface GameState extends CharacterSave {
   settings: ParentSettings;
   progress: ProgressState;
   attempts: AttemptRecord[];
+  /** When a parent last saved a backup. */
+  lastBackupAt: string | null;
 }
 
 export interface ContentOption {

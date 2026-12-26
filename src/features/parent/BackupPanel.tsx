@@ -7,11 +7,12 @@ import type { Notify } from '../../ui/Notice';
 interface BackupPanelProps {
   state: GameState;
   notify: Notify;
+  onBackedUp: (at: string) => void;
   onDownload: () => void;
   onImport: (next: GameState) => void;
 }
 
-export function BackupPanel({ state, notify, onDownload, onImport }: BackupPanelProps) {
+export function BackupPanel({ state, notify, onBackedUp, onDownload, onImport }: BackupPanelProps) {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [found, setFound] = useState<GameState | null>(null);
@@ -23,7 +24,9 @@ export function BackupPanel({ state, notify, onDownload, onImport }: BackupPanel
   }
 
   async function copy() {
-    const copied = await copyText(exportGameStateJson(state));
+    const now = new Date().toISOString();
+    const copied = await copyText(exportGameStateJson({ ...state, lastBackupAt: now }));
+    if (copied) onBackedUp(now);
     notify(copied ? 'קוד הגיבוי הועתק' : 'הדפדפן לא אפשר להעתיק. אפשר להוריד קובץ גיבוי במקום.');
   }
 
@@ -31,6 +34,9 @@ export function BackupPanel({ state, notify, onDownload, onImport }: BackupPanel
     <>
       <section className="panel">
         <h3>שמירת גיבוי</h3>
+        <p className="muted-text">
+          {state.lastBackupAt ? `הגיבוי האחרון: ${new Date(state.lastBackupAt).toLocaleDateString('he-IL')}.` : 'עוד לא נשמר גיבוי.'}
+        </p>
         <div className="row-actions">
           <button type="button" className="soft-btn" onClick={onDownload}>הורדת קובץ גיבוי</button>
           <button type="button" className="soft-btn" onClick={() => void copy()}>העתקת קוד גיבוי</button>

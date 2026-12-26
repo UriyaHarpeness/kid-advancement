@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ActivityMode, ContentItem, GameState, RoundSoFar } from './domain/types';
 import { dayOf } from './domain/day';
 import { createDefaultGameState } from './domain/defaults';
+import { leaveAdventure, stepInAdventure } from './domain/adventureTrail';
 import { applyShopItem, canBuy, giveBonus, refundPurchase, undoBonus } from './domain/shop';
 import { recordTransaction } from './domain/wallet';
 import { knownWords, recordWords } from './domain/wordProgress';
@@ -135,6 +136,13 @@ function applyFeeding(prev: GameState, item: ShopItem): GameState {
   };
 }
 
+/** The next question of the round, or its end when enough was solved or nothing new is left. */
+function advanceRound(round: Round, items: ContentItem[], state: GameState): { round: Round; over: boolean } {
+  const index = round.index + 1;
+  const item = index < round.target ? selectNextItem(items, state, round.mode, round.storyId) : null;
+  return item ? { round: { ...round, item, index }, over: false } : { round: { ...round, target: index }, over: true };
+}
+
 const newRound = (state: GameState): RoundSoFar => ({
   coins: 0,
   stars: 0,
@@ -185,15 +193,21 @@ export function App() {
       const raw = saved && CATALOG.find((i) => i.id === saved.questionId);
       if (saved && raw) {
         const item = personalizeItem(raw, loaded.settings);
-        setRound({
+        const open: Round = {
           mode: saved.mode ?? 'mixed',
           storyId: saved.mode === 'story' ? (item.storyGroupId ?? null) : null,
           item,
           index: saved.roundIndex ?? 0,
           target: saved.roundTarget ?? ROUND_TARGET,
           soFar: saved.soFar ?? newRound(loaded),
-        });
-        setScreen('reading');
+        };
+        // Closed between the answer and the next question.
+        const next = saved.solved
+          ? advanceRound(open, CATALOG.map((i) => personalizeItem(i, loaded.settings)), loaded)
+          : { round: open, over: false };
+        if (next.over) saveActiveSession(null);
+        setRound(next.round);
+        setScreen(next.over ? 'round_done' : 'reading');
       } else {
         const adv = loadActiveAdventure();
         const foundAdv = adv && ADVENTURES.find((a) => a.id === adv.adventureId);
@@ -267,29 +281,27 @@ export function App() {
     const before = computeLevel(stateRef.current.pet.xp).level;
     update((prev) => applyCompletedItem(prev, result, allItems));
     const grew = computeLevel(stateRef.current.pet.xp).level > before;
-    setRound((prev) => prev && {
-      ...prev,
-      soFar: {
-        ...prev.soFar,
-        coins: prev.soFar.coins + result.coins,
-        stars: prev.soFar.stars + result.stars,
-        levelUp: prev.soFar.levelUp || grew,
-      },
-    });
+    if (!round) return;
+    const soFar: RoundSoFar = {
+      ...round.soFar,
+      coins: round.soFar.coins + result.coins,
+      stars: round.soFar.stars + result.stars,
+      levelUp: round.soFar.levelUp || grew,
+    };
+    setRound({ ...round, soFar });
+    // Kept until the next question opens, so a reload here does not lose the round.
+    const open = loadActiveSession();
+    saveActiveSession(open && { ...open, solved: true, soFar });
   }
 
   function handleNext() {
     if (!round) return;
-    const index = round.index + 1;
-    const item = index < round.target ? selectNextItem(allItems, stateRef.current, round.mode, round.storyId) : null;
-    if (!item) {
-      // Fewer than planned, when nothing new is left.
-      setRound({ ...round, target: index });
-      setScreen('round_done');
-      sound(round.soFar.levelUp ? 'levelUp' : 'success');
-      return;
-    }
-    setRound({ ...round, item, index });
+    const next = advanceRound(round, allItems, stateRef.current);
+    setRound(next.round);
+    if (!next.over) return;
+    saveActiveSession(null);
+    setScreen('round_done');
+    sound(round.soFar.levelUp ? 'levelUp' : 'success');
   }
 
   function handleShop(item: ShopItem) {
@@ -392,12 +404,8 @@ export function App() {
             adventures={adventures}
             initialAdventure={savedAdventure}
             onStep={() => sound('click')}
-            onBookmark={(id, page) =>
-              update((prev) => {
-                const { [id]: _old, ...others } = prev.progress.bookmarks;
-                return { ...prev, progress: { ...prev.progress, bookmarks: page ? { ...others, [id]: page } : others } };
-              })
-            }
+            onChoose={(adventure, from, to) => update((prev) => stepInAdventure(prev, adventure, from, to))}
+            onRestart={(id) => update((prev) => leaveAdventure(prev, id))}
             onEnding={(key) => {
               const before = stateRef.current;
               update((prev) => applyEnding(prev, key));
@@ -475,8 +483,13 @@ export function App() {
             onBonus={(amount) => {
               const { state: next, txId } = giveBonus(stateRef.current, amount);
               update(() => next);
-              notify(`נוספו ${amount} מטבעות`, () => update((prev) => undoBonus(prev, txId)));
+              notify(amount === 1 ? 'נוסף מטבע אחד' : `נוספו ${amount} מטבעות`, () => update((prev) => undoBonus(prev, txId)));
             }}
+            onUndoBonus={(txId) => {
+              update((prev) => undoBonus(prev, txId));
+              notify('הבונוס בוטל');
+            }}
+            onBackedUp={(lastBackupAt) => update((prev) => ({ ...prev, lastBackupAt }))}
             onRefund={(purchase) => {
               update((prev) => refundPurchase(prev, purchase.tx.id));
               notify(`הקנייה בוטלה, ${-purchase.tx.amount} מטבעות הוחזרו`);
