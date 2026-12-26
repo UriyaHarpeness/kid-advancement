@@ -466,6 +466,8 @@ button:disabled { cursor: default; }
 .any-color { position: relative; display: block; overflow: hidden; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
 .bought { position: fixed; z-index: 20; bottom: calc(92px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; background: var(--paper); border-radius: 20px; padding: 6px 16px; font-weight: 800; box-shadow: var(--shadow); animation: pop 0.3s ease-out; }
 .shop-preview .bought svg { width: 1.6em; height: 1.6em; }
+.bonus-form { display: flex; gap: 10px; margin-top: 12px; }
+.bonus-form .set-input { flex: 1; width: auto; min-width: 0; min-height: 44px; }
 .purchase { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .purchase > .art { font-size: 1.8rem; }
 .purchase > :nth-child(2) { flex: 1; }

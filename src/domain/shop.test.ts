@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { SHOP_CATALOG } from '../content/shopCatalog';
 import { createDefaultGameState } from './defaults';
-import { applyShopItem, giveBonus, listPurchases, refundPurchase, undoBonus } from './shop';
+import { applyShopItem, giveBonus, listPurchases, refundPurchase, undoBonus, waitingBonuses } from './shop';
 import { getWalletSummary } from './wallet';
 
 const withCoins = (amount: number) => {
@@ -56,4 +56,13 @@ it('undoes a bonus, but never below zero', () => {
   expect(undoBonus(state, txId)).toMatchObject({ wallet: { balance: 5 }, inventory: { giftCoins: 0 } });
   const spent = { ...state, wallet: { ...state.wallet, balance: 10 } };
   expect(undoBonus(spent, txId)).toBe(spent);
+});
+
+it('takes back only bonuses the child has not opened', () => {
+  const first = giveBonus(withCoins(0), 5);
+  const opened = { ...first.state, inventory: { ...first.state.inventory, giftCoins: 0 } };
+  const second = giveBonus(opened, 37);
+  expect(waitingBonuses(second.state).map((t) => t.id)).toEqual([second.txId]);
+  expect(undoBonus(second.state, first.txId)).toBe(second.state);
+  expect(undoBonus(second.state, second.txId).wallet.balance).toBe(5);
 });

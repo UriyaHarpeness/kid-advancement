@@ -26,12 +26,13 @@ interface AdventureViewProps {
   /** Returns whether this ending is new, and whether the rabbit grew. */
   onEnding: (key: string) => { isNew: boolean; grew: boolean };
   onStep: () => void;
-  /** Remembers the page to continue from, or forgets it at an ending. */
-  onBookmark: (adventureId: string, pageId: string | null) => void;
+  /** The child chose the way from one page to the next. */
+  onChoose: (adventure: Adventure, from: string, to: string) => void;
+  onRestart: (adventureId: string) => void;
   onExit: () => void;
 }
 
-export function AdventureView({ scroller, state, adventures, initialAdventure, onEnding, onStep, onBookmark, onExit }: AdventureViewProps) {
+export function AdventureView({ scroller, state, adventures, initialAdventure, onEnding, onStep, onChoose, onRestart, onExit }: AdventureViewProps) {
   const [open, setOpen] = useState<Adventure | null>(() => {
     if (!initialAdventure) return null;
     const found = adventures.find((a) => a.id === initialAdventure.adventureId);
@@ -76,7 +77,7 @@ export function AdventureView({ scroller, state, adventures, initialAdventure, o
   }
 
   function restart(adventure: Adventure) {
-    onBookmark(adventure.id, null);
+    onRestart(adventure.id);
     openAt(adventure, 'start');
   }
 
@@ -84,7 +85,7 @@ export function AdventureView({ scroller, state, adventures, initialAdventure, o
     if (!open) return;
     setPageId(to);
     const isEnding = Boolean(open.pages[to]?.ending);
-    onBookmark(open.id, isEnding ? null : to);
+    onChoose(open, pageId, to);
     if (isEnding) setResult(onEnding(endingKey(open.id, to)));
     else onStep();
   }

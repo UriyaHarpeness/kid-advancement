@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import type { ContentItem, GameState } from '../../domain/types';
 import { formatPetText, getStoryGroups } from '../../content';
-import { pathToEnding, type Adventure } from '../../content/adventures';
+import type { Adventure } from '../../content/adventures';
+import { pagesToEnding } from '../../domain/adventureTrail';
 import { inGender } from '../../content/personalize';
 import { Art, type ArtName } from '../../ui/Art';
 import { ScreenHead, Sheet } from '../../ui/widgets';
@@ -30,9 +31,17 @@ export function LibraryView({ state, items, adventures, onPlayStory }: LibraryVi
   const { hiddenQuestionIds } = state.settings;
   const stories = useMemo(() => getStoryGroups(items.filter((i) => !hiddenQuestionIds.includes(i.id))), [items, hiddenQuestionIds]);
 
+  const { unlockedStoryIds } = state.inventory;
+  const { done } = state.progress;
+  // When a parent hides the only unread chapter, the rest of the story is already finished.
+  const finished = useMemo(
+    () => new Set(stories.filter((s) => unlockedStoryIds.includes(s.id) || s.parts.every((p) => done[p.id])).map((s) => s.id)),
+    [stories, unlockedStoryIds, done],
+  );
+
   const personalBook = useMemo<BookEntry[]>(() => {
     const doneStories: BookEntry[] = stories
-      .filter((s) => state.inventory.unlockedStoryIds.includes(s.id))
+      .filter((s) => finished.has(s.id))
       .map((s) => ({
         id: s.id,
         title: s.title,
@@ -45,13 +54,13 @@ export function LibraryView({ state, items, adventures, onPlayStory }: LibraryVi
       const adv = adventures.find((a) => a.id === advId);
       const endPage = adv && endingId ? adv.pages[endingId] : undefined;
       if (!adv || !endingId || !endPage?.ending) return [];
-      const pages = pathToEnding(adv, endingId).map((p) => p.text);
+      const pages = pagesToEnding(state, adv, endingId);
       if (pages.length === 0) return [];
       return [{ id: key, title: endPage.ending.title, subtitle: adv.title, cover: endPage.ending.art, pages }];
     });
 
     return [...doneStories, ...doneEndings];
-  }, [stories, adventures, state.inventory.unlockedStoryIds, state.inventory.foundEndings]);
+  }, [stories, finished, adventures, state]);
 
   function openBook(entry: BookEntry) {
     setPage(0);
@@ -70,7 +79,7 @@ export function LibraryView({ state, items, adventures, onPlayStory }: LibraryVi
         <>
           <div className="tiles books">
             {stories.map((story) => {
-              const unlocked = state.inventory.unlockedStoryIds.includes(story.id);
+              const unlocked = finished.has(story.id);
               return (
                 <button
                   key={story.id}

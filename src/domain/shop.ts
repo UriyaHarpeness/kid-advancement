@@ -103,6 +103,8 @@ export function refundPurchase(prev: GameState, txId: string): GameState {
   };
 }
 
+export const MAX_BONUS = 1000;
+
 /** Coins from a parent. The child finds them as a gift in the room. */
 export function giveBonus(prev: GameState, amount: number): { state: GameState; txId: string } {
   const txId = uniqueId('tx_bonus');
@@ -116,9 +118,22 @@ export function giveBonus(prev: GameState, amount: number): { state: GameState; 
   };
 }
 
-/** Takes a bonus back, unless its coins were already spent. */
+/** Bonuses the child has not opened yet, newest first. Only these can still be taken back. */
+export function waitingBonuses(state: GameState): WalletTransaction[] {
+  let left = state.inventory.giftCoins;
+  const waiting: WalletTransaction[] = [];
+  for (const tx of [...state.wallet.ledger].reverse()) {
+    if (!tx.id.startsWith('tx_bonus_')) continue;
+    left -= tx.amount;
+    if (left < 0) break;
+    waiting.push(tx);
+  }
+  return waiting;
+}
+
+/** Takes back a bonus that is still waiting. */
 export function undoBonus(prev: GameState, txId: string): GameState {
-  const tx = prev.wallet.ledger.find((t) => t.id === txId);
+  const tx = waitingBonuses(prev).find((t) => t.id === txId);
   if (!tx || prev.wallet.balance < tx.amount) return prev;
   return {
     ...prev,
