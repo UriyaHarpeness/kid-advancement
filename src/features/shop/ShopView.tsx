@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import type { GameState } from '../../domain/types';
+import { inGender } from '../../content/personalize';
 import { PANTRY_LIMIT, SHOP_CATALOG, type ShopCategory, type ShopItem } from '../../content/shopCatalog';
 import { Avatar } from '../../characters/Avatar';
 import { Art } from '../../ui/Art';
-import { Bar, Coin, ScreenHead } from '../../ui/widgets';
+import { Bar, Coin, ScreenHead, Sheet } from '../../ui/widgets';
 
 interface ShopViewProps {
   state: GameState;
@@ -28,6 +29,7 @@ function isInUse(state: GameState, item: ShopItem): boolean {
 
 export function ShopView({ state, onBuyOrEquip }: ShopViewProps) {
   const [category, setCategory] = useState<ShopCategory>('food');
+  const [confirmItem, setConfirmItem] = useState<ShopItem | null>(null);
   const { balance } = state.wallet;
 
   return (
@@ -59,7 +61,7 @@ export function ShopView({ state, onBuyOrEquip }: ShopViewProps) {
               type="button"
               className={`tile ${inUse ? 'in-use' : ''}`}
               disabled={!canBuy || fixed}
-              onClick={() => onBuyOrEquip(item)}
+              onClick={() => (owned ? onBuyOrEquip(item) : setConfirmItem(item))}
             >
               <span className="tile-pic" aria-hidden="true"><Art name={item.art} /></span>
               <span className="tile-name">{item.name}</span>
@@ -81,6 +83,37 @@ export function ShopView({ state, onBuyOrEquip }: ShopViewProps) {
           );
         })}
       </div>
+
+      {confirmItem && (
+        <Sheet title="לִקְנוֹת?" onClose={() => setConfirmItem(null)}>
+          <div className="buy-confirm">
+            <span className="buy-pic" aria-hidden="true"><Art name={confirmItem.art} /></span>
+            <strong>{confirmItem.name}</strong>
+            <div className="buy-summary">
+              <span>מְחִיר: <Coin amount={confirmItem.price} /></span>
+              <span>
+                {inGender('{יִשָּׁאֵר לְךָ|יִשָּׁאֵר לָךְ}', state.settings.addressing)}:{' '}
+                <Coin amount={balance - confirmItem.price} />
+              </span>
+            </div>
+            <div className="buy-actions">
+              <button
+                type="button"
+                className="big-btn"
+                onClick={() => {
+                  onBuyOrEquip(confirmItem);
+                  setConfirmItem(null);
+                }}
+              >
+                קְנִיָּה
+              </button>
+              <button type="button" className="soft-btn" onClick={() => setConfirmItem(null)}>
+                בִּטּוּל
+              </button>
+            </div>
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }

@@ -462,9 +462,13 @@ button:disabled { cursor: default; }
 .design-stage .rabbit-rig { width: 210px; height: 210px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 12px; }
 .swatches button, .any-color { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--line); }
-.swatches button.active { box-shadow: 0 0 0 4px var(--leaf); }
-.any-color { overflow: hidden; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
-.any-color input { opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.swatches button.active, .any-color.active { box-shadow: 0 0 0 4px var(--leaf); }
+.any-color { position: relative; display: block; overflow: hidden; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+.any-color input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.buy-confirm { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.buy-pic { font-size: 3.4rem; line-height: 1; }
+.buy-summary { display: grid; gap: 6px; font-size: 1.15rem; font-weight: 700; }
+.buy-actions { display: grid; gap: 10px; width: 100%; }
 
 /* Parents */
 .parent { max-width: 760px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px 40px; display: grid; gap: 16px; line-height: 1.5; }

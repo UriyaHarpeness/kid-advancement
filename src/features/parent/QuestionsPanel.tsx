@@ -1,8 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ContentItem, GameState } from '../../domain/types';
 import { Art } from '../../ui/Art';
 import { DIFFICULTY_LABELS, MODE_LABELS, SKILL_LABELS } from './labels';
 import { filterQuestions, NO_FILTER, type QuestionFilter, type QuestionStatus } from './questionFilter';
+
+const PAGE_SIZE = 30;
 
 const STATUS_LABELS: [QuestionStatus, string][] = [
   ['all', 'כל המצבים'],
@@ -34,8 +36,16 @@ interface QuestionsPanelProps {
 export function QuestionsPanel({ state, items, filter, fill, onFilter, onToggleReviewed, onToggleHidden }: QuestionsPanelProps) {
   const { settings, progress } = state;
   const shown = useMemo(() => filterQuestions(items, filter, { settings, progress }), [items, filter, settings, progress]);
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const patch = (part: Partial<QuestionFilter>) => onFilter({ ...filter, ...part });
   const isFiltered = JSON.stringify(filter) !== JSON.stringify(NO_FILTER);
+
+  useEffect(() => {
+    setLimit(PAGE_SIZE);
+  }, [filter.search, filter.status, filter.mode, filter.difficulty]);
+
+  const visible = shown.slice(0, limit);
+  const remaining = shown.length - visible.length;
 
   return (
     <>
@@ -60,7 +70,7 @@ export function QuestionsPanel({ state, items, filter, fill, onFilter, onToggleR
         </div>
       </div>
       <div className="log-list">
-        {shown.map((item) => {
+        {visible.map((item) => {
           const isHidden = settings.hiddenQuestionIds.includes(item.id);
           const isReviewed = settings.reviewedQuestionIds.includes(item.id);
           return (
@@ -94,6 +104,11 @@ export function QuestionsPanel({ state, items, filter, fill, onFilter, onToggleR
           );
         })}
       </div>
+      {remaining > 0 && (
+        <button type="button" className="soft-btn" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+          הצגת עוד שאלות (נשארו {remaining})
+        </button>
+      )}
     </>
   );
 }

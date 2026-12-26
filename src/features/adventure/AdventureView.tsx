@@ -10,7 +10,9 @@ import { Confetti } from '../../ui/Confetti';
 import { Icon } from '../../ui/Icon';
 import { Coin } from '../../ui/widgets';
 import { Scene } from '../room/Scene';
+import { saveActiveAdventure, type ActiveAdventure } from '../../storage/storage';
 import { useScrollReset } from '../../ui/useScrollReset';
+import { useWakeLock } from '../../ui/useWakeLock';
 import { HelpText, WordSheet } from '../reading/WordHelp';
 
 export const ENDING_COINS = 20;
@@ -20,15 +22,20 @@ interface AdventureViewProps {
   scroller: RefObject<HTMLElement | null>;
   state: GameState;
   adventures: Adventure[];
+  initialAdventure?: ActiveAdventure | null;
   /** Returns whether this ending is new, and whether the rabbit grew. */
   onEnding: (key: string) => { isNew: boolean; grew: boolean };
   onStep: () => void;
   onExit: () => void;
 }
 
-export function AdventureView({ scroller, state, adventures, onEnding, onStep, onExit }: AdventureViewProps) {
-  const [open, setOpen] = useState<Adventure | null>(null);
-  const [pageId, setPageId] = useState('start');
+export function AdventureView({ scroller, state, adventures, initialAdventure, onEnding, onStep, onExit }: AdventureViewProps) {
+  const [open, setOpen] = useState<Adventure | null>(() => {
+    if (!initialAdventure) return null;
+    const found = adventures.find((a) => a.id === initialAdventure.adventureId);
+    return found && found.pages[initialAdventure.pageId] ? found : null;
+  });
+  const [pageId, setPageId] = useState(() => initialAdventure?.pageId ?? 'start');
   const [result, setResult] = useState<{ isNew: boolean; grew: boolean } | null>(null);
   const [ready, setReady] = useState(false);
   const [word, setWord] = useState<string | null>(null);
@@ -38,6 +45,12 @@ export function AdventureView({ scroller, state, adventures, onEnding, onStep, o
   const text = page ? formatPetText(page.text, state.pet.name) : '';
 
   useScrollReset(scroller, `${open?.id}/${pageId}`);
+  useWakeLock(Boolean(open));
+
+  useEffect(() => {
+    if (open && page && !page.ending) saveActiveAdventure({ adventureId: open.id, pageId });
+    else saveActiveAdventure(null);
+  }, [open, page, pageId]);
 
   // A short pause, so that a choice is made after reading and not before.
   useEffect(() => {

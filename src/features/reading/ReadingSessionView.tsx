@@ -23,6 +23,7 @@ import { playSound } from '../../audio/soundEngine';
 import { Coin } from '../../ui/widgets';
 import { Icon } from '../../ui/Icon';
 import { Art } from '../../ui/Art';
+import { useWakeLock } from '../../ui/useWakeLock';
 import { BOARDS, type BoardProps } from './boards';
 import { HelpText, WordSheet } from './WordHelp';
 
@@ -93,6 +94,8 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
   const solved = reward !== null;
   const solvedRef = useRef(false);
   const nextRef = useRef<HTMLButtonElement>(null);
+
+  useWakeLock(true);
 
   useEffect(() => {
     if (!solvedRef.current) saveActiveSession(session);
