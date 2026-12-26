@@ -516,3 +516,74 @@ it('gives a bonus that waits for the child, and refunds a purchase', async () =>
   await waitFor(async () => expect((await loadGameState()).state.inventory.giftCoins).toBe(0));
   cleanup();
 });
+
+it('shows the round summary after a reload between the last answer and the next button', async () => {
+  saveActiveSession(null);
+  saveActiveAdventure(null);
+  const state = createDefaultGameState();
+  state.settings.readingDelaySeconds = 0;
+  state.settings.soundEnabled = false;
+  state.pet.nameChosen = true;
+  await saveGameState(state);
+  render(<App />);
+  fireEvent.click(await screen.findByRole('button', { name: /קְרָא וַעֲשֵׂה/ }));
+  const first = solveCurrentTask();
+  await waitFor(async () => expect((await loadGameState()).state.attempts).toHaveLength(1));
+  cleanup();
+  render(<App />);
+  // Goes straight to the second question, never back to the solved one.
+  await waitFor(() => expect(screen.getByRole('img', { name: 'משימה 2 מתוך 3' })).toBeInTheDocument());
+  expect(solveCurrentTask()).not.toBe(first);
+  fireEvent.click(screen.getByRole('button', { name: 'הָלְאָה' }));
+  solveCurrentTask();
+  await waitFor(async () => expect((await loadGameState()).state.attempts).toHaveLength(3));
+  cleanup();
+  render(<App />);
+  expect(await screen.findByRole('img', { name: '9 כוכבים' })).toBeInTheDocument();
+  expect((await loadGameState()).state.wallet.balance).toBe(45);
+  // The summary is shown once.
+  cleanup();
+  render(<App />);
+  expect(await screen.findByRole('button', { name: 'אזור הורים' })).toBeInTheDocument();
+  cleanup();
+});
+
+it('gives any sum as a bonus, and can take it back while it waits', async () => {
+  saveActiveSession(null);
+  const state = createDefaultGameState();
+  state.settings.soundEnabled = false;
+  state.pet.nameChosen = true;
+  await saveGameState(state);
+  render(<App />);
+  await enterParentArea();
+  fireEvent.click(screen.getByRole('button', { name: 'ארנק' }));
+  const input = screen.getByRole('textbox', { name: 'סכום אחר' });
+  const add = screen.getByRole('button', { name: 'הוספה' });
+  for (const bad of ['', '0', '1001', '-']) {
+    fireEvent.change(input, { target: { value: bad } });
+    expect(add).toBeDisabled();
+  }
+  fireEvent.change(input, { target: { value: '37' } });
+  fireEvent.click(add);
+  expect(input).toHaveValue('');
+  await waitFor(async () => expect((await loadGameState()).state.wallet.balance).toBe(37));
+  fireEvent.click(screen.getByRole('button', { name: 'ביטול בונוס של 37' }));
+  await waitFor(async () => expect((await loadGameState()).state).toMatchObject({ wallet: { balance: 0 }, inventory: { giftCoins: 0 } }));
+  cleanup();
+});
+
+it('opens a story whose only unread chapter was hidden by the parent', async () => {
+  saveActiveSession(null);
+  const state = createDefaultGameState();
+  state.settings.soundEnabled = false;
+  state.pet.nameChosen = true;
+  const parts = ALL_CONTENT_ITEMS.filter((i) => i.storyGroupId === 'story_forest_map');
+  state.settings.hiddenQuestionIds = [parts.at(-1)!.id];
+  for (const p of parts.slice(0, -1)) state.progress.done[p.id] = { times: 1, lastAt: '' };
+  await saveGameState(state);
+  render(<App />);
+  fireEvent.click(await screen.findByRole('button', { name: 'סִפּוּרִים' }));
+  fireEvent.click(screen.getByRole('button', { name: /הַמַּפָּה הַסּוֹדִית בַּיַּעַר/ }));
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  cleanup();
+});

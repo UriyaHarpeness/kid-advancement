@@ -27,7 +27,8 @@ function ensureContext(): AudioContext | null {
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctx) return null;
   audioCtx ??= new Ctx();
-  if (audioCtx.state === 'suspended') void audioCtx.resume();
+  // An iPhone uses its own 'interrupted' state after a call or a visit to another app.
+  if (audioCtx.state !== 'running') void audioCtx.resume().catch(() => undefined);
   return audioCtx;
 }
 

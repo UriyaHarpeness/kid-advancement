@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_ADVENTURES, endingKeys, getAdventures, pathToEnding } from './adventures';
+import { ALL_ADVENTURES, endingKeys, getAdventures, pathTo } from './adventures';
 import { checkHebrewNikud } from './validator';
 
 describe('adventures', () => {
@@ -36,10 +36,10 @@ describe('adventures', () => {
 
   it('reconstructs the pages from start to any discovered ending', () => {
     const cave = ALL_ADVENTURES.find((a) => a.id === 'adv_cave')!;
-    const pages = pathToEnding(cave, 'water');
+    const pages = pathTo(cave, 'water').map((id) => cave.pages[id]!);
     expect(pages).toHaveLength(3);
     expect(pages[0]).toBe(cave.pages.start);
     expect(pages.at(-1)?.ending?.title).toBe('חָבֵר עִם אֵשׁ');
-    expect(pathToEnding(cave, 'missing')).toEqual([]);
+    expect(pathTo(cave, 'missing')).toEqual([]);
   });
 });

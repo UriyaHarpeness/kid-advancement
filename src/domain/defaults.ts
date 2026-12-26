@@ -37,6 +37,7 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       foundEndings: [],
       pantry: { food_carrot: 2 },
       giftCoins: 0,
+      endingPaths: {},
     },
     wallet: { balance: 0, ledger: [] },
     settings: {
@@ -64,8 +65,10 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       streak: 0,
       reviewQueue: [],
       bookmarks: {},
+      trails: {},
     },
     attempts: [],
+    lastBackupAt: null,
   };
 }
 

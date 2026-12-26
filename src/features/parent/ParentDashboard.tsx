@@ -12,6 +12,7 @@ import { getAllowedItems } from '../../domain/progression';
 import { BARE_WORDS, stripNikud } from '../../content/bareWords';
 import { hardWords } from '../../domain/hardWords';
 import type { Purchase } from '../../domain/shop';
+import { needsBackup, summarizeWeek } from '../../domain/week';
 import { endingKeys, type Adventure } from '../../content/adventures';
 import { knownWords } from '../../domain/wordProgress';
 import { InstallCard } from './InstallCard';
@@ -33,7 +34,9 @@ interface ParentDashboardProps {
   allItems: ContentItem[];
   adventures: Adventure[];
   onBonus: (amount: number) => void;
+  onUndoBonus: (txId: string) => void;
   onRefund: (purchase: Purchase) => void;
+  onBackedUp: (at: string) => void;
   storageWarning: string | null;
   notify: Notify;
   onUpdateSettings: (change: (prev: ParentSettings) => ParentSettings) => void;
@@ -50,7 +53,9 @@ export function ParentDashboard({
   allItems,
   adventures,
   onBonus,
+  onUndoBonus,
   onRefund,
+  onBackedUp,
   storageWarning,
   notify,
   onUpdateSettings,
@@ -124,6 +129,11 @@ export function ParentDashboard({
   const endingsTotal = endings.reduce((sum, a) => sum + a.total, 0);
   const endingsFound = endings.reduce((sum, a) => sum + a.found, 0);
 
+  const weeks = useMemo(
+    () => ([['7 הימים האחרונים', 0], ['השבוע שלפניהם', 1]] as const).map(([label, back]) => ({ label, ...summarizeWeek(state.attempts, back) })),
+    [state.attempts],
+  );
+
   const patchSettings = (part: Partial<ParentSettings>) => onUpdateSettings((prev) => ({ ...prev, ...part }));
 
   /** Adds a question to a list or takes it out, and offers to take that back. */
@@ -166,7 +176,9 @@ export function ParentDashboard({
   }
 
   function downloadBackup() {
-    downloadFile(`rabbit-backup-${dayOf()}.json`, 'application/json', exportGameStateJson(state));
+    const now = new Date().toISOString();
+    downloadFile(`rabbit-backup-${dayOf()}.json`, 'application/json', exportGameStateJson({ ...state, lastBackupAt: now }));
+    onBackedUp(now);
     notify('קובץ הגיבוי נשלח להורדה');
   }
 
@@ -211,6 +223,28 @@ export function ParentDashboard({
             <div className="kpi"><strong>{kpis.avgSec} שנ׳</strong>זמן ממוצע לשאלה</div>
             <div className="kpi"><strong>{kpis.guesses}</strong>חשד לניחוש</div>
           </div>
+          {needsBackup(state.attempts, state.lastBackupAt) && (
+            <section className="panel">
+              <h2>כדאי לשמור גיבוי</h2>
+              <p className="muted-text">ההתקדמות נשמרת רק במכשיר הזה. קובץ גיבוי ישמור עליה גם אם המכשיר יוחלף או שהדפדפן ינוקה.</p>
+              <button type="button" className="soft-btn" onClick={downloadBackup}>הורדת קובץ גיבוי</button>
+            </section>
+          )}
+          {state.attempts.length > 0 && (
+            <section className="panel">
+              <h2>השבוע</h2>
+              {weeks.map((w) => (
+                <span key={w.label} className="set-split">
+                  {w.label}
+                  <span className="muted-text">
+                    {w.firstTryPct === null
+                      ? 'בלי שאלות'
+                      : `${w.questions === 1 ? 'שאלה אחת' : `${w.questions} שאלות`}, ${w.days === 1 ? 'יום אחד' : `${w.days} ימים`}, ${w.firstTryPct}% הצלחה`}
+                  </span>
+                </span>
+              ))}
+            </section>
+          )}
           <section className="panel">
             <h2>כמה חדש נשאר</h2>
             {supply.map((s) => (
@@ -367,9 +401,9 @@ export function ParentDashboard({
         />
       )}
 
-      {tab === 'wallet' && <WalletPanel state={state} onBonus={onBonus} onRefund={onRefund} />}
+      {tab === 'wallet' && <WalletPanel state={state} onBonus={onBonus} onUndoBonus={onUndoBonus} onRefund={onRefund} />}
 
-      {tab === 'backup' && <BackupPanel state={state} notify={notify} onDownload={downloadBackup} onImport={onImportState} />}
+      {tab === 'backup' && <BackupPanel state={state} notify={notify} onBackedUp={onBackedUp} onDownload={downloadBackup} onImport={onImportState} />}
     </div>
   );
 }
