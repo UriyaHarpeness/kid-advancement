@@ -36,6 +36,7 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       unlockedStickers: [],
       foundEndings: [],
       pantry: { food_carrot: 2 },
+      giftCoins: 0,
     },
     wallet: { balance: 0, ledger: [] },
     settings: {
@@ -62,6 +63,7 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       dailyMission: { date: dayOf(now), completed: 0, target: 3, claimed: false },
       streak: 0,
       reviewQueue: [],
+      bookmarks: {},
     },
     attempts: [],
   };

@@ -202,6 +202,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
         firstTryCorrect,
         clickSequence,
         decodedWords: session.decodedWords,
+        revealedWords: revealed,
         suspectedGuess: detectSuspectedGuess(item, clickSequence),
       },
       coins,

@@ -1,4 +1,5 @@
 import { modeOf } from './activities';
+import { hardWords, hasWord } from './hardWords';
 import { isWordGameOpen } from './wordProgress';
 import type {
   ActivityMode,
@@ -144,7 +145,8 @@ export function updateReviewQueue(
     ];
   }
 
-  if (!existing) {
+  // Only a success after the wait shows that it was remembered.
+  if (!existing || Date.parse(existing.nextDueAt) > now.getTime()) {
     return queue;
   }
 
@@ -174,6 +176,8 @@ export function shuffleArray<T>(items: T[], rng: () => number = Math.random): T[
   }
   return copy;
 }
+
+const HARD_WORD_SHARE = 0.6;
 
 type Done = Record<string, DoneRecord>;
 const timesDone = (done: Done, item: ContentItem) => done[item.id]?.times ?? 0;
@@ -262,6 +266,10 @@ export function selectNextItem(
       .map((r) => r.skill),
   );
   const due = pool.filter((i) => dueSkills.has(i.skill));
-  const candidates = due.length > 0 ? due : pool;
+  const base = due.length > 0 ? due : pool;
+  // New texts with words that needed help come more often, but not always, so rounds stay varied.
+  const hard = hardWords(attempts, allItems);
+  const practice = base.filter((i) => hasWord(i, hard));
+  const candidates = practice.length > 0 && Math.random() < HARD_WORD_SHARE ? practice : base;
   return candidates[Math.floor(Math.random() * candidates.length)] ?? null;
 }

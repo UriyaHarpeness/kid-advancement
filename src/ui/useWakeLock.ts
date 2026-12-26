@@ -1,42 +1,30 @@
 import { useEffect } from 'react';
 
-interface WakeLockSentinel {
-  release: () => Promise<void>;
-}
-
 /** Keeps the screen from dimming while the child is reading, where the browser allows it. */
 export function useWakeLock(active: boolean): void {
   useEffect(() => {
-    if (!active) return;
-    const wakeLock = (navigator as Navigator & { wakeLock?: { request: (type: 'screen') => Promise<WakeLockSentinel> } }).wakeLock;
-    if (!wakeLock) return;
-
-    let cancelled = false;
-    let sentinel: WakeLockSentinel | null = null;
+    if (!active || !navigator.wakeLock) return;
+    let ended = false;
+    let lock: WakeLockSentinel | null = null;
 
     async function acquire() {
-      if (cancelled || document.visibilityState !== 'visible') return;
+      if (document.visibilityState !== 'visible' || (lock && !lock.released)) return;
       try {
-        sentinel = await wakeLock!.request('screen');
-        if (cancelled) {
-          void sentinel.release().catch(() => undefined);
-          sentinel = null;
-        }
+        const next = await navigator.wakeLock.request('screen');
+        if (ended) await next.release();
+        else lock = next;
       } catch {
-        // Low battery, unsupported context, or user settings: fail quietly.
+        // A low battery or the user's settings may refuse. Reading goes on without it.
       }
     }
 
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible' && !sentinel) void acquire();
-    };
-
     void acquire();
-    document.addEventListener('visibilitychange', onVisibility);
+    // The browser drops the lock whenever the game is hidden, so it is asked for again on return.
+    document.addEventListener('visibilitychange', acquire);
     return () => {
-      cancelled = true;
-      document.removeEventListener('visibilitychange', onVisibility);
-      if (sentinel) void sentinel.release().catch(() => undefined);
+      ended = true;
+      document.removeEventListener('visibilitychange', acquire);
+      lock?.release().catch(() => undefined);
     };
   }, [active]);
 }

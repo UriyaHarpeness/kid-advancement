@@ -26,10 +26,12 @@ interface AdventureViewProps {
   /** Returns whether this ending is new, and whether the rabbit grew. */
   onEnding: (key: string) => { isNew: boolean; grew: boolean };
   onStep: () => void;
+  /** Remembers the page to continue from, or forgets it at an ending. */
+  onBookmark: (adventureId: string, pageId: string | null) => void;
   onExit: () => void;
 }
 
-export function AdventureView({ scroller, state, adventures, initialAdventure, onEnding, onStep, onExit }: AdventureViewProps) {
+export function AdventureView({ scroller, state, adventures, initialAdventure, onEnding, onStep, onBookmark, onExit }: AdventureViewProps) {
   const [open, setOpen] = useState<Adventure | null>(() => {
     if (!initialAdventure) return null;
     const found = adventures.find((a) => a.id === initialAdventure.adventureId);
@@ -63,17 +65,27 @@ export function AdventureView({ scroller, state, adventures, initialAdventure, o
     return () => window.clearTimeout(timer);
   }, [text, settings.readingDelaySeconds]);
 
-  function begin(adventure: Adventure) {
+  const { bookmarks } = state.progress;
+  const canContinue = (a: Adventure) => Boolean(a.pages[bookmarks[a.id] ?? '']?.choices);
+
+  function openAt(adventure: Adventure, page: string) {
     onStep();
     setResult(null);
-    setPageId('start');
+    setPageId(page);
     setOpen(adventure);
+  }
+
+  function restart(adventure: Adventure) {
+    onBookmark(adventure.id, null);
+    openAt(adventure, 'start');
   }
 
   function choose(to: string) {
     if (!open) return;
     setPageId(to);
-    if (open.pages[to]?.ending) setResult(onEnding(endingKey(open.id, to)));
+    const isEnding = Boolean(open.pages[to]?.ending);
+    onBookmark(open.id, isEnding ? null : to);
+    if (isEnding) setResult(onEnding(endingKey(open.id, to)));
     else onStep();
   }
 
@@ -91,9 +103,10 @@ export function AdventureView({ scroller, state, adventures, initialAdventure, o
             const keys = endingKeys(a);
             const count = keys.filter((k) => found.includes(k)).length;
             return (
-              <button key={a.id} type="button" className="tile" onClick={() => begin(a)}>
+              <button key={a.id} type="button" className="tile" onClick={() => openAt(a, canContinue(a) ? bookmarks[a.id]! : 'start')}>
                 <span className="tile-pic" aria-hidden="true"><Art name={a.cover} /></span>
                 <span className="tile-name">{a.title}</span>
+                {canContinue(a) && <span className="tile-state">מַמְשִׁיכִים</span>}
                 <span className="book-dots" role="img" aria-label={`${count} סופים מתוך ${keys.length}`}>
                   {keys.map((k) => <i key={k} className={found.includes(k) ? 'on' : ''} />)}
                 </span>
@@ -137,7 +150,7 @@ export function AdventureView({ scroller, state, adventures, initialAdventure, o
               {result?.isNew && <span className="reward-coins">+<Coin amount={ENDING_COINS} /></span>}
             </div>
             {result?.grew && <p className="done-stage">{characterOf(state).words.grew}</p>}
-            <button type="button" className="big-btn" onClick={() => begin(open)}>דֶּרֶךְ אַחֶרֶת</button>
+            <button type="button" className="big-btn" onClick={() => restart(open)}>דֶּרֶךְ אַחֶרֶת</button>
             <button type="button" className="soft-btn" onClick={() => setOpen(null)}>לְכָל הַהַרְפַּתְקָאוֹת</button>
           </section>
         ) : (
@@ -150,6 +163,9 @@ export function AdventureView({ scroller, state, adventures, initialAdventure, o
                 </button>
               ))}
             </div>
+            {pageId !== 'start' && (
+              <button type="button" className="soft-btn restart-btn" onClick={() => restart(open)}>מֵהַהַתְחָלָה</button>
+            )}
           </section>
         )}
       </div>

@@ -2,15 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ActivityMode, ContentItem, GameState, RoundSoFar } from './domain/types';
 import { dayOf } from './domain/day';
 import { createDefaultGameState } from './domain/defaults';
+import { applyShopItem, canBuy, giveBonus, refundPurchase, undoBonus } from './domain/shop';
 import { recordTransaction } from './domain/wallet';
 import { knownWords, recordWords } from './domain/wordProgress';
-import { computeLevel, markDone, selectNextItem, updateReviewQueue } from './domain/progression';
+import { computeLevel, getAllowedItems, markDone, selectNextItem, updateReviewQueue } from './domain/progression';
 import { loadActiveAdventure, loadActiveSession, loadGameState, saveActiveAdventure, saveActiveSession, saveGameState, type ActiveAdventure } from './storage/storage';
 import { getContent, getStoryGroups } from './content';
 import { getAdventures } from './content/adventures';
 import { inGender, personalizeAdventure, personalizeItem } from './content/personalize';
 import { awardStickers, STICKERS } from './content/stickers';
-import { PANTRY_LIMIT, type ShopItem } from './content/shopCatalog';
+import type { ShopItem } from './content/shopCatalog';
 import type { CharacterMood } from './characters/types';
 import { characterOf } from './characters';
 import { ReadingSessionView, type CompletedItem } from './features/reading/ReadingSessionView';
@@ -72,7 +73,9 @@ function applyCompletedItem(prev: GameState, result: CompletedItem, items: Conte
 
   let { unlockedStoryIds } = prev.inventory;
   const story = getStoryGroups(items).find((s) => s.id === result.storyGroupId);
-  if (story?.parts.every((p) => done[p.id])) {
+  // A chapter that the parent hid cannot be read, so it does not hold the story back.
+  const allowed = new Set(getAllowedItems(items, prev.settings).map((i) => i.id));
+  if (story?.parts.every((p) => done[p.id] || !allowed.has(p.id))) {
     unlockedStoryIds = withItem(unlockedStoryIds, story.id);
   }
 
@@ -116,47 +119,6 @@ function applyEnding(prev: GameState, key: string): GameState {
     wallet: recordTransaction(prev.wallet, { id: `tx_end_${key}`, ts, amount: ENDING_COINS, reason: `סוף חדש בהרפתקה: ${key}` }),
     inventory: { ...prev.inventory, foundEndings: [...prev.inventory.foundEndings, key] },
     progress: { ...prev.progress, dailyMission: { ...daily, completed: daily.completed + 1 } },
-  };
-}
-
-function applyShopItem(prev: GameState, item: ShopItem): GameState {
-  const ts = new Date().toISOString();
-  if (item.category === 'food') {
-    const { pantry } = prev.inventory;
-    if ((pantry[item.id] ?? 0) >= PANTRY_LIMIT) return prev;
-    return {
-      ...prev,
-      inventory: { ...prev.inventory, pantry: { ...pantry, [item.id]: (pantry[item.id] ?? 0) + 1 } },
-      wallet: recordTransaction(prev.wallet, {
-        id: `tx_food_${item.id}_${Date.now()}`, ts, amount: -item.price, reason: `מזון: ${item.id}`,
-      }),
-    };
-  }
-
-  const owned = prev.inventory.ownedItems.includes(item.id);
-  const equipped = { ...prev.equipped };
-  if (item.category === 'toy') {
-    equipped.roomToys = equipped.roomToys.includes(item.id)
-      ? equipped.roomToys.filter((t) => t !== item.id)
-      : [...equipped.roomToys, item.id];
-  } else if (item.category === 'background') {
-    equipped.background = item.id;
-  } else {
-    equipped[item.category] = equipped[item.category] === item.id ? null : item.id;
-  }
-
-  return {
-    ...prev,
-    equipped,
-    wallet: owned
-      ? prev.wallet
-      : recordTransaction(prev.wallet, {
-          id: `tx_buy_${item.id}`, ts, amount: -item.price, reason: `קנייה: ${item.id}`,
-        }),
-    inventory: {
-      ...prev.inventory,
-      ownedItems: withItem(prev.inventory.ownedItems, item.id),
-    },
   };
 }
 
@@ -235,7 +197,7 @@ export function App() {
       } else {
         const adv = loadActiveAdventure();
         const foundAdv = adv && ADVENTURES.find((a) => a.id === adv.adventureId);
-        if (adv && foundAdv && foundAdv.pages[adv.pageId] && !foundAdv.pages[adv.pageId]?.ending) {
+        if (!loaded.settings.reviewedOnly && adv && foundAdv && foundAdv.pages[adv.pageId] && !foundAdv.pages[adv.pageId]?.ending) {
           setSavedAdventure(adv);
           setScreen('adventure');
         }
@@ -287,7 +249,7 @@ export function App() {
     let target = ROUND_TARGET;
     if (mode === 'story') {
       // A story round runs to the end of the story.
-      const parts = getStoryGroups(allItems).find((s) => s.id === item.storyGroupId)?.parts ?? [];
+      const parts = getStoryGroups(getAllowedItems(allItems, stateRef.current.settings)).find((s) => s.id === item.storyGroupId)?.parts ?? [];
       target = Math.max(1, parts.length - parts.findIndex((p) => p.id === item.id));
     }
     setRound({
@@ -331,12 +293,9 @@ export function App() {
   }
 
   function handleShop(item: ShopItem) {
-    const { wallet, inventory } = stateRef.current;
-    if (item.category === 'food' && (inventory.pantry[item.id] ?? 0) >= PANTRY_LIMIT) return;
-    const owned = item.category !== 'food' && inventory.ownedItems.includes(item.id);
-    if (!owned && wallet.balance < item.price) return;
+    const buying = canBuy(stateRef.current, item);
     update((prev) => applyShopItem(prev, item));
-    sound(item.category === 'food' ? 'bubble' : 'click');
+    sound(buying ? 'success' : 'click');
   }
 
   function feed(item: ShopItem) {
@@ -433,6 +392,12 @@ export function App() {
             adventures={adventures}
             initialAdventure={savedAdventure}
             onStep={() => sound('click')}
+            onBookmark={(id, page) =>
+              update((prev) => {
+                const { [id]: _old, ...others } = prev.progress.bookmarks;
+                return { ...prev, progress: { ...prev.progress, bookmarks: page ? { ...others, [id]: page } : others } };
+              })
+            }
             onEnding={(key) => {
               const before = stateRef.current;
               update((prev) => applyEnding(prev, key));
@@ -506,6 +471,16 @@ export function App() {
           <ParentDashboard
             state={state}
             allItems={allItems}
+            adventures={adventures}
+            onBonus={(amount) => {
+              const { state: next, txId } = giveBonus(stateRef.current, amount);
+              update(() => next);
+              notify(`נוספו ${amount} מטבעות`, () => update((prev) => undoBonus(prev, txId)));
+            }}
+            onRefund={(purchase) => {
+              update((prev) => refundPurchase(prev, purchase.tx.id));
+              notify(`הקנייה בוטלה, ${-purchase.tx.amount} מטבעות הוחזרו`);
+            }}
             storageWarning={storageWarning}
             notify={notify}
             onUpdateSettings={(change) => update((prev) => ({ ...prev, settings: change(prev.settings) }))}
@@ -557,6 +532,25 @@ export function App() {
       )}
       {sheet === 'growth' && <GrowthSheet state={state} onClose={() => setSheet(null)} />}
       {screen === 'room' && !state.pet.nameChosen && sheet !== 'name' && <NameSheet state={state} onSave={rename} />}
+      {screen === 'room' && state.pet.nameChosen && !sheet && state.inventory.giftCoins > 0 && (
+        <Sheet title="מַתָּנָה מֵהַהוֹרִים!">
+          <div className="buy-confirm">
+            <Confetti />
+            <span className="buy-pic" aria-hidden="true"><Art name="gift" /></span>
+            <span className="reward-coins">+<Coin amount={state.inventory.giftCoins} /></span>
+            <button
+              type="button"
+              className="big-btn"
+              onClick={() => {
+                sound('success');
+                update((prev) => ({ ...prev, inventory: { ...prev.inventory, giftCoins: 0 } }));
+              }}
+            >
+              תּוֹדָה!
+            </button>
+          </div>
+        </Sheet>
+      )}
       {sheet === 'name' && (
         <NameSheet
           state={state}
