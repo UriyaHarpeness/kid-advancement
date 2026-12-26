@@ -48,8 +48,17 @@ export function CustomizeView({ state, onUpdateAppearance, onOpenName }: Customi
               aria-label={`צבע ${c}`}
             />
           ))}
-          <label className="any-color">
-            <input type="color" value={appearance[layer.key]} onChange={(e) => patch({ [layer.key]: e.target.value })} aria-label="צבע אחר" />
+          <label
+            className={`any-color ${!layer.colors.includes(appearance[layer.key]) ? 'active' : ''}`}
+            dir="ltr"
+          >
+            <input
+              type="color"
+              dir="ltr"
+              value={appearance[layer.key]}
+              onChange={(e) => patch({ [layer.key]: e.target.value })}
+              aria-label="צבע אחר"
+            />
           </label>
         </div>
       </div>

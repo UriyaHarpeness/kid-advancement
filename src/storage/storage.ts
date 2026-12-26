@@ -8,9 +8,16 @@ const DB_NAME = 'rabbit_reading_game_db_v1';
 const STORE_NAME = 'state';
 const STATE_KEY = 'game_state';
 const ACTIVE_SESSION_KEY = 'rabbit_reading_game_active_session_v1';
+const ACTIVE_ADVENTURE_KEY = 'rabbit_reading_game_active_adventure_v1';
+
+export interface ActiveAdventure {
+  adventureId: string;
+  pageId: string;
+}
 
 let memoryStateFallback: GameState | null = null;
 let memorySessionFallback: ActiveSession | null = null;
+let memoryAdventureFallback: ActiveAdventure | null = null;
 
 let connection: Promise<IDBPDatabase> | null = null;
 
@@ -104,6 +111,29 @@ export function saveActiveSession(session: ActiveSession | null): void {
     }
   } catch {
     // Fallback already stored in memorySessionFallback
+  }
+}
+
+export function loadActiveAdventure(): ActiveAdventure | null {
+  try {
+    const raw = window.localStorage.getItem(ACTIVE_ADVENTURE_KEY);
+    if (!raw) return memoryAdventureFallback;
+    return JSON.parse(raw) as ActiveAdventure;
+  } catch {
+    return memoryAdventureFallback;
+  }
+}
+
+export function saveActiveAdventure(adventure: ActiveAdventure | null): void {
+  memoryAdventureFallback = adventure;
+  try {
+    if (adventure === null) {
+      window.localStorage.removeItem(ACTIVE_ADVENTURE_KEY);
+    } else {
+      window.localStorage.setItem(ACTIVE_ADVENTURE_KEY, JSON.stringify(adventure));
+    }
+  } catch {
+    // Fallback already stored in memoryAdventureFallback
   }
 }
 
