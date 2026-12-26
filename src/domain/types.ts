@@ -69,6 +69,8 @@ export interface InventoryState {
   foundEndings: string[];
   /** Food waiting to be given to the rabbit: item id to amount. */
   pantry: Record<string, number>;
+  /** Bonus coins from a parent that the child has not seen yet. They are already in the wallet. */
+  giftCoins: number;
 }
 
 export interface WalletTransaction {
@@ -76,6 +78,8 @@ export interface WalletTransaction {
   ts: string;
   amount: number;
   reason: string;
+  /** What was bought, so that the purchase can be undone. */
+  itemId?: string;
 }
 
 export interface WalletState {
@@ -186,6 +190,8 @@ export interface ProgressState {
   dailyMission: DailyMission;
   streak: number;
   reviewQueue: ReviewScheduleItem[];
+  /** The page to continue from in each unfinished adventure. */
+  bookmarks: Record<string, string>;
 }
 
 export interface AttemptRecord {
@@ -199,6 +205,8 @@ export interface AttemptRecord {
   firstTryCorrect: boolean;
   clickSequence: ClickEvent[];
   decodedWords: string[];
+  /** Words whose nikud was brought back, by their id in `content/bareWords.ts`. */
+  revealedWords?: string[];
   suspectedGuess: boolean;
 }
 

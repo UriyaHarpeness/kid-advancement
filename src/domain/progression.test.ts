@@ -135,13 +135,18 @@ describe('progression', () => {
     let queue = updateReviewQueue([], 'negation', false, now);
     expect(queue[0]?.intervalDays).toBe(1);
 
-    queue = updateReviewQueue(queue, 'negation', true, now);
+    const later = (days: number) => new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+
+    // More successes on the same day do not count as remembering.
+    expect(updateReviewQueue(queue, 'negation', true, now)).toEqual(queue);
+
+    queue = updateReviewQueue(queue, 'negation', true, later(1));
     expect(queue[0]?.intervalDays).toBe(3);
 
-    queue = updateReviewQueue(queue, 'negation', true, now);
+    queue = updateReviewQueue(queue, 'negation', true, later(4));
     expect(queue[0]?.intervalDays).toBe(7);
 
-    queue = updateReviewQueue(queue, 'negation', true, now);
+    queue = updateReviewQueue(queue, 'negation', true, later(11));
     expect(queue).toHaveLength(0);
   });
 

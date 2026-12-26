@@ -27,7 +27,8 @@ export function LibraryView({ state, items, adventures, onPlayStory }: LibraryVi
   const [open, setOpen] = useState<BookEntry | null>(null);
   const [page, setPage] = useState(0);
   const [openWord, setOpenWord] = useState<string | null>(null);
-  const stories = getStoryGroups(items);
+  const { hiddenQuestionIds } = state.settings;
+  const stories = useMemo(() => getStoryGroups(items.filter((i) => !hiddenQuestionIds.includes(i.id))), [items, hiddenQuestionIds]);
 
   const personalBook = useMemo<BookEntry[]>(() => {
     const doneStories: BookEntry[] = stories
