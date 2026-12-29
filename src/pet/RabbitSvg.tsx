@@ -244,17 +244,18 @@ export function RabbitSvg({
       <NewFace face={equipped.face} />
 
       {/* Nose */}
-      <ellipse
-        cx="120"
-        cy="104"
-        rx="6"
-        ry="4.5"
-        fill={appearance.innerEarColor}
-        stroke={palette.outline}
-        strokeWidth="2"
-        onClick={onNoseTap}
-        style={{ cursor: onNoseTap ? 'pointer' : 'default' }}
-      />
+      <g onClick={onNoseTap} style={{ cursor: onNoseTap ? 'pointer' : 'default' }}>
+        <circle cx="120" cy="104" r="15" fill="transparent" />
+        <ellipse
+          cx="120"
+          cy="104"
+          rx="6"
+          ry="4.5"
+          fill={appearance.innerEarColor}
+          stroke={palette.outline}
+          strokeWidth="2"
+        />
+      </g>
 
       {/* Mouth */}
       {mood === 'eating' ? (

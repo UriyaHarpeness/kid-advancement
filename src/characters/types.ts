@@ -39,8 +39,12 @@ export interface CharacterDef {
   };
   /** On the button that chooses it. */
   label: string;
-  /** Said when the ears are tapped, for a companion without ears. */
-  earTap?: string;
+  /** Short reactions when the child taps the body, nose, or ears/horns. */
+  reactions: {
+    pet: string[];
+    nose: string[];
+    ears: string[];
+  };
   /** How texts that were written about the rabbit name it. The rabbit itself needs none. */
   species?: Species;
   lines: RabbitLine[];

@@ -85,11 +85,17 @@ export function RoomView(props: RoomViewProps) {
   const dailyDone = isToday ? Math.min(daily.completed, daily.target) : 0;
   const chestReady = isToday && dailyDone >= daily.target && !daily.claimed;
 
+  function pick(lines: string[]) {
+    const others = lines.filter((l) => l !== toast);
+    const pool = others.length > 0 ? others : lines;
+    return pool[Math.floor(Math.random() * pool.length)]!;
+  }
+
   function pet() {
     const id = nextHeart.current++;
     // Hearts fan out from tap to tap instead of covering each other.
     setHearts((prev) => [...prev.slice(-7), { id, x: 50 + ((id * 37) % 60) - 30 }]);
-    props.onReact('petted', 'אֵיזֶה כֵּיף! עוֹד לִטּוּף!', 'giggle');
+    props.onReact('petted', pick(character.reactions.pet), 'giggle');
   }
 
   return (
@@ -165,8 +171,8 @@ export function RoomView(props: RoomViewProps) {
             level={stage.level}
             mood={mood}
             onPet={pet}
-            onNoseTap={() => props.onReact('sneeze', 'אַפְּצִ׳י!')}
-            onEarTap={() => props.onReact('happy', character.earTap ?? 'הָאָזְנַיִם מְנַפְנְפוֹת!')}
+            onNoseTap={() => props.onReact('sneeze', pick(character.reactions.nose))}
+            onEarTap={() => props.onReact('happy', pick(character.reactions.ears))}
           />
           {hearts.map((h) => (
             <span key={h.id} className="float-heart" style={{ left: `${h.x}%` }} onAnimationEnd={() => setHearts((prev) => prev.filter((x) => x.id !== h.id))}>
