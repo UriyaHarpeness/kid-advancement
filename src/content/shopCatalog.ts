@@ -39,10 +39,12 @@ const ITEMS: ShopItem[] = [
   { id: 'food_berry', name: 'תּוּת יַעַר', category: 'food', price: 12, art: 'berry' },
   { id: 'food_banana', name: 'בָּנָנָה', category: 'food', price: 14, art: 'banana' },
   { id: 'food_golden_carrot', name: 'גֶּזֶר זָהֹב', category: 'food', price: 25, art: 'golden_carrot' },
+  { id: 'food_apple', name: 'תַּפּוּחַ אָדֹם', category: 'food', price: 10, art: 'apple' },
   { id: 'food_pizza', name: 'פִּיצַת "אֵשׁ גָּלַקְטִית"', category: 'food', price: 35, art: 'pizza' },
 
   // Hats
   { id: 'rescue_helmet', name: 'קַסְדַּת חִלּוּץ', category: 'hat', price: 45, art: 'rescue_helmet' },
+  { id: 'pirate_hat', name: 'כּוֹבַע פִּירָאט', category: 'hat', price: 65, art: 'telescope' },
   { id: 'wizard_hat', name: 'כּוֹבַע קוֹסֵם', category: 'hat', price: 70, art: 'wizard_hat' },
   { id: 'crown', name: 'כֶּתֶר מַלְכוּתִי', category: 'hat', price: 120, art: 'crown' },
 
@@ -52,22 +54,27 @@ const ITEMS: ShopItem[] = [
   // Face
   { id: 'goggles', name: 'מִשְׁקְפֵי מָגֵן עֲגֻלִּים', category: 'face', price: 40, art: 'goggles' },
   { id: 'sunglasses', name: 'מִשְׁקְפֵי שֶׁמֶשׁ', category: 'face', price: 50, art: 'sunglasses' },
+  { id: 'star_glasses', name: 'מִשְׁקְפֵי כּוֹכָבִים', category: 'face', price: 65, art: 'star' },
 
   // Body
   { id: 'scarf', name: 'צָעִיף כָּחֹל', category: 'body', price: 35, art: 'scarf' },
   { id: 'bowtie', name: 'פַּפִּיּוֹן', category: 'body', price: 30, art: 'bowtie' },
   { id: 'rescue_vest', name: 'אֵפוֹד חִלּוּץ', category: 'body', price: 55, art: 'rescue_vest' },
+  { id: 'explorer_vest', name: 'אֵפוֹד חוֹקֵר', category: 'body', price: 65, art: 'map' },
   { id: 'hero_cape', name: 'גְּלִימַת גִּבּוֹר', category: 'body', price: 90, art: 'hero_cape' },
   { id: 'dragon_wings', name: 'כַּנְפֵי דְּרָקוֹן', category: 'body', price: 160, art: 'dragon_wings' },
 
   { id: 'overalls', name: 'הַסַּרְבָּל שֶׁל הַמִּינְיוֹנִים', category: 'body', price: 75, art: 'overalls', commercialPack: true },
 
   // Hand
+  { id: 'magic_book', name: 'סֵפֶר קְסָמִים', category: 'hand', price: 75, art: 'book' },
   { id: 'golden_carrot_wand', name: 'שַׁרְבִיט גֶּזֶר זָהֹב', category: 'hand', price: 110, art: 'golden_carrot_wand' },
 
   // Backgrounds
   { id: 'sunny_garden', name: 'גִּנָּה שְׁטוּפַת שֶׁמֶשׁ', category: 'background', price: 0, art: 'sunflower' },
   { id: 'magic_forest', name: 'יַעַר קָסוּם', category: 'background', price: 65, art: 'tree' },
+  { id: 'ocean_world', name: 'מַעֲמַקֵּי הַיָּם', category: 'background', price: 85, art: 'water' },
+  { id: 'dino_valley', name: 'עֵמֶק הַדִּינוֹזָאוּרִים', category: 'background', price: 95, art: 'mushroom' },
   { id: 'cloud_kingdom', name: 'מַמְלֶכֶת הָעֲנָנִים', category: 'background', price: 110, art: 'castle' },
   { id: 'crystal_planet', name: 'כּוֹכַב הַקְּרִיסְטָלִים', category: 'background', price: 180, art: 'crystal' },
 
@@ -76,6 +83,7 @@ const ITEMS: ShopItem[] = [
   // Interactive Room Toys
   { id: 'toy_ball', name: 'כַּדּוּר קוֹפֵץ', category: 'toy', price: 30, art: 'ball' },
   { id: 'toy_bubbles', name: 'מְכוֹנַת בּוּעוֹת', category: 'toy', price: 55, art: 'bubbles' },
+  { id: 'toy_guitar', name: 'גִּיטָרָה קְטַנָּה', category: 'toy', price: 75, art: 'guitar' },
   { id: 'toy_drums', name: 'מַעֲרֶכֶת תֻּפִּים', category: 'toy', price: 95, art: 'drum' },
   { id: 'toy_rocket', name: 'טִיל קַרְטוֹן', category: 'toy', price: 140, art: 'rocket' },
   { id: 'toy_pokeball', name: 'הַכַּדּוּר שֶׁל פִּיקָאצ׳וּ', category: 'toy', price: 70, art: 'pokeball', commercialPack: true },

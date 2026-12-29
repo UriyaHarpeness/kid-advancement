@@ -43,6 +43,9 @@ export const STICKERS: StickerDef[] = [
   { id: 'words_25', title: '{צַיַּד|צַיֶּדֶת} מִלִּים', art: 'telescope', description: 'עֶשְׂרִים וְחָמֵשׁ מִלִּים בְּלִי נִקּוּד', goal: 25, count: words },
   { id: 'read_75', title: '{שׁוֹמֵר|שׁוֹמֶרֶת} הַטִּירָה', art: 'castle', description: 'שִׁבְעִים וְחָמֵשׁ מְשִׂימוֹת', goal: 75, count: all },
   { id: 'words_80', title: '{קוֹסֵם|קוֹסֶמֶת} הַמִּלִּים', art: 'wizard_hat', description: 'שְׁמוֹנִים מִלִּים בְּלִי נִקּוּד', goal: 80, count: words },
+  { id: 'odd_5', title: '{מְזַהֶה|מְזַהָה} יוֹצֵא דֹּפֶן', art: 'search', description: 'חָמֵשׁ חִידוֹת יוֹצֵא דֹּפֶן', goal: 5, count: attempts((a) => a.skill === 'odd_one_out') },
+  { id: 'friends_2', title: 'חֲבֵרִים טוֹבִים', art: 'puppy', description: 'מִשְׂחָק עִם שְׁנֵי חֲבֵרִים', goal: 1, count: (s) => Object.keys(s.parkedCharacters).length },
+  { id: 'endings_20', title: '{אַלּוּף|אַלּוּפַת} הַהַרְפַּתְקָאוֹת', art: 'telescope', description: 'עֶשְׂרִים סוֹפִים בְּהַרְפַּתְקָאוֹת', goal: 20, count: endings },
   { id: 'read_150', title: 'כֶּתֶר הַקְּרִיאָה', art: 'crown', description: 'מֵאָה וַחֲמִשִּׁים מְשִׂימוֹת', goal: 150, count: all },
 ];
 

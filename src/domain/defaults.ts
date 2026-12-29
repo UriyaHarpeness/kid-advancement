@@ -57,6 +57,7 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       reviewedOnly: false,
       allowRepeats: false,
       nikud: 'auto',
+      focusSkill: null,
     },
     progress: {
       done: {},
@@ -66,9 +67,11 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       reviewQueue: [],
       bookmarks: {},
       trails: {},
+      adventureHelpWords: [],
     },
     attempts: [],
     lastBackupAt: null,
+    customQuestions: [],
   };
 }
 

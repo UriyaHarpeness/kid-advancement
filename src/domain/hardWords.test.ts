@@ -35,3 +35,19 @@ it('prefers new texts with a hard word, and never repeats a finished one', () =>
   state.progress.done.c = { times: 1, lastAt: '' };
   expect(selectNextItem(ITEMS, state)?.id).toBe('plain');
 });
+
+it('includes words helped during adventures and respects focusSkill', () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  const state = createDefaultGameState();
+  state.progress.adventureHelpWords = ['מִגְדַּלּוֹר'];
+  expect(hardWords([], ITEMS, state.progress.adventureHelpWords)).toEqual(['מגדלור']);
+  expect(selectNextItem(ITEMS, state)?.id).toBe('a');
+
+  const focusedItems = [
+    { ...ITEMS[0]!, id: 'neg1', skill: 'negation' as const },
+    { ...ITEMS[0]!, id: 'odd1', type: 'odd_one_out' as const, skill: 'odd_one_out' as const },
+  ];
+  state.progress.adventureHelpWords = [];
+  state.settings.focusSkill = 'odd_one_out';
+  expect(selectNextItem(focusedItems, state)?.id).toBe('odd1');
+});

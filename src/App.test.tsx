@@ -587,3 +587,28 @@ it('opens a story whose only unread chapter was hidden by the parent', async () 
   expect(screen.getByRole('dialog')).toBeInTheDocument();
   cleanup();
 });
+
+it('switches between companions and saves custom parent questions', async () => {
+  saveActiveSession(null);
+  const state = createDefaultGameState();
+  state.settings.soundEnabled = false;
+  state.pet.nameChosen = true;
+  await saveGameState(state);
+  render(<App />);
+  fireEvent.click(await screen.findByRole('button', { name: 'עִצּוּב' }));
+  fireEvent.click(screen.getByRole('button', { name: 'כְּלַבְלַב' }));
+  await waitFor(async () => expect((await loadGameState()).state.activeCharacter).toBe('puppy'));
+
+  fireEvent.click(screen.getByRole('button', { name: 'הַבַּיִת' }));
+  await enterParentArea();
+  fireEvent.click(screen.getByRole('button', { name: 'שאלות' }));
+  fireEvent.click(screen.getByRole('button', { name: 'הוספת שאלה' }));
+  fireEvent.change(screen.getByLabelText('טקסט השאלה'), { target: { value: 'סַבָּא הֵבִיא עֻגָּה.' } });
+  fireEvent.change(screen.getByLabelText('נוסח השאלה'), { target: { value: 'מִי הֵבִיא עֻגָּה?' } });
+  fireEvent.change(screen.getByLabelText('התשובה הנכונה'), { target: { value: 'סַבָּא' } });
+  fireEvent.change(screen.getByLabelText('תשובה לא נכונה 1'), { target: { value: 'סָבְתָא' } });
+  fireEvent.change(screen.getByLabelText('תשובה לא נכונה 2'), { target: { value: 'דּוֹד' } });
+  fireEvent.click(screen.getByRole('button', { name: 'שמירת שאלה' }));
+  await waitFor(async () => expect((await loadGameState()).state.customQuestions).toHaveLength(1));
+  cleanup();
+});
