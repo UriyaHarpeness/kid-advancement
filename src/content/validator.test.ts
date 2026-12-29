@@ -32,7 +32,7 @@ describe('content validator', () => {
   });
 
   it('has valid nikud in the rabbit lines and stickers', () => {
-    const texts = [...ALL_RABBIT_TEXTS, ...CHARACTERS.flatMap((c) => [c.label, c.earTap ?? '', ...c.lines.flat()]), ...STICKERS.flatMap((s) => [s.title, s.description])];
+    const texts = [...ALL_RABBIT_TEXTS, ...CHARACTERS.flatMap((c) => [c.label, ...c.reactions.pet, ...c.reactions.nose, ...c.reactions.ears, ...c.lines.flat()]), ...STICKERS.flatMap((s) => [s.title, s.description])];
     expect(texts.flatMap(checkHebrewNikud)).toEqual([]);
   });
 
