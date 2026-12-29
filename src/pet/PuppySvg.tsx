@@ -160,16 +160,11 @@ export function PuppySvg({
         )}
 
         {/* Nose */}
-        <ellipse
-          cx="120"
-          cy="107"
-          rx="8"
-          ry="6"
-          fill="#3d2c2e"
-          onClick={onNoseTap}
-          style={{ cursor: onNoseTap ? 'pointer' : 'default' }}
-        />
-        <ellipse cx="118" cy="105" rx="2.2" ry="1.3" fill="#fff" opacity="0.6" pointerEvents="none" />
+        <g onClick={onNoseTap} style={{ cursor: onNoseTap ? 'pointer' : 'default' }}>
+          <circle cx="120" cy="107" r="16" fill="transparent" />
+          <ellipse cx="120" cy="107" rx="8" ry="6" fill="#3d2c2e" />
+          <ellipse cx="118" cy="105" rx="2.2" ry="1.3" fill="#fff" opacity="0.6" pointerEvents="none" />
+        </g>
 
         {/* Mouth & tongue */}
         <path d="M 110 116 Q 120 124 130 116" fill="none" stroke={OUTLINE} strokeWidth="3" strokeLinecap="round" />

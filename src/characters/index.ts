@@ -19,6 +19,11 @@ export function characterOf(state: Pick<GameState, 'activeCharacter' | 'settings
     ...def,
     stageTitles: def.stageTitles.map(pet),
     words: { askName: pet(askName), namePlaceholder: pet(namePlaceholder), grew: pet(grew), howItGrows: pet(howItGrows), plain: pet(plain) },
+    reactions: {
+      pet: def.reactions.pet.map(pet),
+      nose: def.reactions.nose.map(pet),
+      ears: def.reactions.ears.map(pet),
+    },
     lines: def.lines.map(line),
     momentLines: (now, hour) => def.momentLines(now, hour).map(line),
   };
