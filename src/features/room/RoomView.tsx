@@ -43,6 +43,7 @@ const TOY_SOUNDS: Record<string, SoundKind> = {
   toy_pokeball: 'bounce',
   toy_bubbles: 'bubble',
   toy_drums: 'drum',
+  toy_guitar: 'giggle',
   toy_rocket: 'whoosh',
 };
 

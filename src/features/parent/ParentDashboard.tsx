@@ -37,6 +37,8 @@ interface ParentDashboardProps {
   onUndoBonus: (txId: string) => void;
   onRefund: (purchase: Purchase) => void;
   onBackedUp: (at: string) => void;
+  onAddCustom: (item: ContentItem) => void;
+  onDeleteCustom: (id: string) => void;
   storageWarning: string | null;
   notify: Notify;
   onUpdateSettings: (change: (prev: ParentSettings) => ParentSettings) => void;
@@ -56,6 +58,8 @@ export function ParentDashboard({
   onUndoBonus,
   onRefund,
   onBackedUp,
+  onAddCustom,
+  onDeleteCustom,
   storageWarning,
   notify,
   onUpdateSettings,
@@ -120,7 +124,7 @@ export function ParentDashboard({
   }, [allItems, state.settings, state.progress.done]);
 
   const known = knownWords(state.progress.words);
-  const practising = useMemo(() => hardWords(state.attempts, allItems), [state.attempts, allItems]);
+  const practising = useMemo(() => hardWords(state.attempts, allItems, state.progress.adventureHelpWords), [state.attempts, allItems, state.progress.adventureHelpWords]);
 
   const endings = adventures.map((a) => {
     const keys = endingKeys(a);
@@ -398,6 +402,8 @@ export function ParentDashboard({
           onFilter={setQuestionFilter}
           onToggleReviewed={toggleReviewed}
           onToggleHidden={toggleHidden}
+          onAddCustom={onAddCustom}
+          onDeleteCustom={onDeleteCustom}
         />
       )}
 

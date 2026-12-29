@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ActivityMode, ContentItem, GameState, RoundSoFar } from './domain/types';
 import { dayOf } from './domain/day';
-import { createDefaultGameState } from './domain/defaults';
+import { createDefaultGameState, switchCharacter } from './domain/defaults';
 import { leaveAdventure, stepInAdventure } from './domain/adventureTrail';
 import { applyShopItem, canBuy, giveBonus, refundPurchase, undoBonus } from './domain/shop';
 import { recordTransaction } from './domain/wallet';
@@ -156,7 +156,10 @@ export function App() {
   // Always the latest state, so choosing the next item never uses stale answers.
   const stateRef = useRef(state);
   const { petGender, addressing } = state.settings;
-  const allItems = useMemo(() => CATALOG.map((i) => personalizeItem(i, { petGender, addressing })), [petGender, addressing]);
+  const allItems = useMemo(
+    () => [...CATALOG, ...state.customQuestions].map((i) => personalizeItem(i, { petGender, addressing })),
+    [petGender, addressing, state.customQuestions],
+  );
   const adventures = useMemo(() => ADVENTURES.map((a) => personalizeAdventure(a, { petGender })), [petGender]);
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -190,7 +193,7 @@ export function App() {
       setStorageWarning(warning);
       // Return to the open question after a rotation or a reload.
       const saved = loadActiveSession();
-      const raw = saved && CATALOG.find((i) => i.id === saved.questionId);
+      const raw = saved && [...CATALOG, ...loaded.customQuestions].find((i) => i.id === saved.questionId);
       if (saved && raw) {
         const item = personalizeItem(raw, loaded.settings);
         const open: Round = {
@@ -406,6 +409,13 @@ export function App() {
             onStep={() => sound('click')}
             onChoose={(adventure, from, to) => update((prev) => stepInAdventure(prev, adventure, from, to))}
             onRestart={(id) => update((prev) => leaveAdventure(prev, id))}
+            onHelpWord={(word) =>
+              update((prev) => {
+                const list = prev.progress.adventureHelpWords;
+                if (list.includes(word)) return prev;
+                return { ...prev, progress: { ...prev.progress, adventureHelpWords: [...list.slice(-19), word] } };
+              })
+            }
             onEnding={(key) => {
               const before = stateRef.current;
               update((prev) => applyEnding(prev, key));
@@ -466,6 +476,10 @@ export function App() {
           <CustomizeView
             state={state}
             onUpdateAppearance={(appearance) => update((prev) => ({ ...prev, appearance }))}
+            onSwitchCharacter={(next) => {
+              sound('click');
+              update((prev) => switchCharacter(prev, next));
+            }}
             onOpenName={() => setSheet('name')}
           />
         )}
@@ -490,6 +504,22 @@ export function App() {
               notify('הבונוס בוטל');
             }}
             onBackedUp={(lastBackupAt) => update((prev) => ({ ...prev, lastBackupAt }))}
+            onAddCustom={(item) => {
+              update((prev) => ({
+                ...prev,
+                customQuestions: [...prev.customQuestions, item],
+                settings: { ...prev.settings, reviewedQuestionIds: withItem(prev.settings.reviewedQuestionIds, item.id) },
+              }));
+              notify('השאלה האישית נוספה');
+            }}
+            onDeleteCustom={(id) => {
+              update((prev) => ({
+                ...prev,
+                customQuestions: prev.customQuestions.filter((q) => q.id !== id),
+                settings: { ...prev.settings, reviewedQuestionIds: prev.settings.reviewedQuestionIds.filter((q) => q !== id) },
+              }));
+              notify('השאלה נמחקה');
+            }}
             onRefund={(purchase) => {
               update((prev) => refundPurchase(prev, purchase.tx.id));
               notify(`הקנייה בוטלה, ${-purchase.tx.amount} מטבעות הוחזרו`);

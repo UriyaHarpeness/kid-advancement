@@ -14,7 +14,8 @@ export type QuestionType =
   | 'true_false'
   | 'match_pairs'
   | 'order_words'
-  | 'bare_word';
+  | 'bare_word'
+  | 'odd_one_out';
 
 export type ReadingSkill =
   | 'comprehension'
@@ -27,7 +28,8 @@ export type ReadingSkill =
   | 'story'
   | 'matching'
   | 'word_order'
-  | 'bare_word';
+  | 'bare_word'
+  | 'odd_one_out';
 
 export type EarStyle = 'upright' | 'lop' | 'half_lop';
 export type FurPattern = 'solid' | 'spotted' | 'belly' | 'ear_tips' | 'sparkles';
@@ -112,6 +114,8 @@ export interface ParentSettings {
   allowRepeats: boolean;
   /** Full nikud, or none on words that are familiar (auto) or listed (advanced). */
   nikud: 'full' | 'auto' | 'advanced';
+  /** Optional skill to practise more often in new questions. */
+  focusSkill: ReadingSkill | null;
 }
 
 export interface ClickEvent {
@@ -198,6 +202,8 @@ export interface ProgressState {
   bookmarks: Record<string, string>;
   /** All the pages read on the way there. */
   trails: Record<string, string[]>;
+  /** Words the child asked for help with during adventures. */
+  adventureHelpWords: string[];
 }
 
 export interface AttemptRecord {
@@ -236,6 +242,8 @@ export interface GameState extends CharacterSave {
   attempts: AttemptRecord[];
   /** When a parent last saved a backup. */
   lastBackupAt: string | null;
+  /** Personal questions written by the parents. */
+  customQuestions: ContentItem[];
 }
 
 export interface ContentOption {

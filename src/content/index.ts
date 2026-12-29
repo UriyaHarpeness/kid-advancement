@@ -3,6 +3,7 @@ import type { ArtName } from '../ui/Art';
 import basePack from './basePack.json';
 import homePack from './homePack.json';
 import { gamesPack } from './gamesPack';
+import { expansionPack } from './expansionPack';
 import { growPack } from './growPack';
 import { wordPack } from './wordPack';
 import { heroesPack } from './heroesPack';
@@ -22,6 +23,7 @@ export const ALL_CONTENT_ITEMS: ContentItem[] = [
   ...morePack,
   ...growPack, ...wordPack,
   ...heroesPack,
+  ...expansionPack,
 ];
 
 /**
@@ -48,6 +50,9 @@ export const STORIES: Record<string, { title: string; cover: ArtName }> = {
   story_time_crystal: { title: 'קְרִיסְטַל הַזְּמַן', cover: 'crystal' },
   story_last_banana: { title: 'הַבָּנָנָה הָאַחֲרוֹנָה', cover: 'banana' },
   story_pika_night: { title: 'הַלַּיְלָה שֶׁל פִּיקָאצ׳וּ', cover: 'flashlight' },
+  story_dino_egg: { title: 'הַבֵּיצָה שֶׁל הַדִּינוֹזָאוּר', cover: 'tree' },
+  story_sea_shell: { title: 'הַקּוֹנְכִיָּה הַשָּׁרָה', cover: 'water' },
+  story_kite_wind: { title: 'הָעֲפִיפוֹן שֶׁעָף לָעֲנָנִים', cover: 'star' },
 };
 
 export function getStoryGroups(items: ContentItem[]): StoryGroup[] {

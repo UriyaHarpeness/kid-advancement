@@ -29,10 +29,11 @@ interface AdventureViewProps {
   /** The child chose the way from one page to the next. */
   onChoose: (adventure: Adventure, from: string, to: string) => void;
   onRestart: (adventureId: string) => void;
+  onHelpWord?: (word: string) => void;
   onExit: () => void;
 }
 
-export function AdventureView({ scroller, state, adventures, initialAdventure, onEnding, onStep, onChoose, onRestart, onExit }: AdventureViewProps) {
+export function AdventureView({ scroller, state, adventures, initialAdventure, onEnding, onStep, onChoose, onRestart, onHelpWord, onExit }: AdventureViewProps) {
   const [open, setOpen] = useState<Adventure | null>(() => {
     if (!initialAdventure) return null;
     const found = adventures.find((a) => a.id === initialAdventure.adventureId);
@@ -133,7 +134,14 @@ export function AdventureView({ scroller, state, adventures, initialAdventure, o
         <section className="text-pane">
           <div className="text-card">
             <p style={{ fontSize: `${1.4 * settings.fontScale}rem`, lineHeight: settings.lineHeight }}>
-              <HelpText text={text} settings={settings} onOpen={setWord} />
+              <HelpText
+                text={text}
+                settings={settings}
+                onOpen={(w) => {
+                  setWord(w);
+                  onHelpWord?.(w);
+                }}
+              />
             </p>
           </div>
           <div className="adventure-stage">
