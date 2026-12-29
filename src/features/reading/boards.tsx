@@ -142,4 +142,6 @@ export const BOARDS: Record<QuestionType, BoardDef> = {
   bare_word: { Board: OptionsBoard, retry: 'כִּמְעַט! לְחִיצָה עַל הַמִּלָּה מַחְזִירָה אֶת הַנִּקּוּד' },
   order_words: { Board: OptionsBoard, Above: SentenceSoFar, retry: 'כִּמְעַט! אֵיזוֹ מִלָּה מַתְאִימָה עַכְשָׁו?' },
   odd_one_out: { Board: OptionsBoard, retry: 'כִּמְעַט! אֵיזוֹ מִלָּה לֹא שַׁיֶּכֶת לַקְּבוּצָה?' },
+  rhyme: { Board: OptionsBoard, retry: 'כִּמְעַט! אֵיזוֹ מִלָּה נִגְמֶרֶת בְּאוֹתוֹ צְלִיל?' },
+  opposite: { Board: OptionsBoard, retry: 'כִּמְעַט! מָה הֲכִי שׁוֹנֶה?' },
 };

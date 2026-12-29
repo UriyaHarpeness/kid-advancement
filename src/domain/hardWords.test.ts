@@ -39,15 +39,32 @@ it('prefers new texts with a hard word, and never repeats a finished one', () =>
 it('includes words helped during adventures and respects focusSkill', () => {
   vi.spyOn(Math, 'random').mockReturnValue(0);
   const state = createDefaultGameState();
-  state.progress.adventureHelpWords = ['מִגְדַּלּוֹר'];
-  expect(hardWords([], ITEMS, state.progress.adventureHelpWords)).toEqual(['מגדלור']);
+  state.progress.adventureHelp = { 'מִגְדַּלּוֹר': '2026-01-02' };
+  expect(hardWords([], ITEMS, state.progress.adventureHelp)).toEqual(['מגדלור']);
+  const at = (ts: string) => ['b', 'c'].map((id) => ({ ...read(id), ts }));
+  // Reading it before the help says nothing about the help.
+  expect(hardWords(at('2026-01-01'), ITEMS, state.progress.adventureHelp)).toHaveLength(1);
+  expect(hardWords(at('2026-01-03'), ITEMS, state.progress.adventureHelp)).toEqual([]);
   expect(selectNextItem(ITEMS, state)?.id).toBe('a');
 
   const focusedItems = [
     { ...ITEMS[0]!, id: 'neg1', skill: 'negation' as const },
     { ...ITEMS[0]!, id: 'odd1', type: 'odd_one_out' as const, skill: 'odd_one_out' as const },
   ];
-  state.progress.adventureHelpWords = [];
+  state.progress.adventureHelp = {};
   state.settings.focusSkill = 'odd_one_out';
   expect(selectNextItem(focusedItems, state)?.id).toBe('odd1');
+});
+
+it('focuses on a skill also when its questions have another difficulty, and offers family questions first', () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  const state = createDefaultGameState();
+  state.settings.difficulty = 'easy';
+  state.settings.focusSkill = 'rhyme';
+  const items = [ITEMS[0]!, { ...ITEMS[0]!, id: 'r', type: 'rhyme', skill: 'rhyme', difficulty: 'hard' } as ContentItem];
+  expect(selectNextItem(items, state)?.id).toBe('r');
+  const family = { ...ITEMS[0]!, id: 'custom_1', difficulty: 'hard' } as ContentItem;
+  expect(selectNextItem([...items, family], state)?.id).toBe('custom_1');
+  state.progress.done.custom_1 = { times: 1, lastAt: '' };
+  expect(selectNextItem([...items, family], state)?.id).toBe('r');
 });

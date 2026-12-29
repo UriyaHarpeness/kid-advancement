@@ -316,6 +316,36 @@ const PICTURES = {
       <path d="M5 25h54M18 10l6 15 8 32 8-32 6-15M24 25l8-15 8 15" fill="none" strokeWidth="1.8" />
     </>
   ),
+  dinosaur: (
+    <>
+      <path d="M4 40q8 2 12-6 6-10 16-8 6 0 8-8V14q2-8 12-8 8 2 8 9-2 5-10 5-1 12-4 18v18h-8V46H26v10h-8V46Q8 48 4 40z" fill="#7cc576" />
+      <circle cx="51" cy="13" r="1.8" fill="#4a3d42" stroke="none" />
+    </>
+  ),
+  pirate_hat: (
+    <>
+      <path d="M4 42q8-4 12-16 16-20 32 0 4 12 12 16-28 14-56 0z" fill="#3a4160" />
+      <path d="M32 23l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd447" strokeWidth="1.5" />
+    </>
+  ),
+  star_glasses: (
+    <>
+      <path d="M28 32h8" fill="none" />
+      <path d="M17 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1zM47 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#ffe066" />
+    </>
+  ),
+  explorer_vest: (
+    <>
+      <path d="M14 10h12l6 12 6-12h12v46H34V24h-4v32H14z" fill="#c89b5a" />
+      <path d="M18 38h8v9h-8zM38 38h8v9h-8z" fill="#a87b3d" />
+    </>
+  ),
+  magic_book: (
+    <>
+      <path d="M12 8h36q6 0 6 6v42H16q-4 0-4-5zM20 8v48" fill="#7e57c2" />
+      <path d="M37 18l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#ffd447" strokeWidth="1.5" />
+    </>
+  ),
   puppy: (
     <>
       <circle cx="32" cy="34" r="22" fill="#f1d3a4" />

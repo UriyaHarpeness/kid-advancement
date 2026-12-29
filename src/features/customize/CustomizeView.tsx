@@ -7,8 +7,6 @@ import { Icon } from '../../ui/Icon';
 import { ColorSliders } from './ColorSliders';
 import { ScreenHead } from '../../ui/widgets';
 
-const COMPANION_LABELS: Record<string, string> = { rabbit: 'אַרְנָב', puppy: 'כְּלַבְלַב' };
-
 interface CustomizeViewProps {
   state: GameState;
   onUpdateAppearance: (appearance: PetAppearance) => void;
@@ -37,9 +35,13 @@ export function CustomizeView({ state, onUpdateAppearance, onSwitchCharacter, on
               key={c.id}
               type="button"
               className={state.activeCharacter === c.id ? 'active' : ''}
-              onClick={() => onSwitchCharacter(c)}
+              onClick={() => {
+                setMixing(false);
+                setPreview({});
+                onSwitchCharacter(c);
+              }}
             >
-              {COMPANION_LABELS[c.id] ?? c.defaultName}
+              {c.label}
             </button>
           ))}
         </div>

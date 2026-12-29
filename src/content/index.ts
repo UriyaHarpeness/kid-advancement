@@ -9,6 +9,7 @@ import { wordPack } from './wordPack';
 import { heroesPack } from './heroesPack';
 import { knowledgePack } from './knowledgePack';
 import { morePack } from './morePack';
+import { rhymePack } from './rhymePack';
 import { tasksPack } from './tasksPack';
 import { moonStory, worldsPack } from './worldsPack';
 
@@ -24,6 +25,7 @@ export const ALL_CONTENT_ITEMS: ContentItem[] = [
   ...growPack, ...wordPack,
   ...heroesPack,
   ...expansionPack,
+  ...rhymePack,
 ];
 
 /**

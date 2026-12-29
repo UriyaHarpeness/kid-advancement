@@ -26,14 +26,23 @@ export function hasWord(item: ContentItem, words: string[]): boolean {
 }
 
 /** Words the child asked for help with and has not yet read alone, newest first. */
-export function hardWords(attempts: AttemptRecord[], items: ContentItem[], extraWords: string[] = []): string[] {
+export function hardWords(attempts: AttemptRecord[], items: ContentItem[], adventureHelp: Record<string, string> = {}): string[] {
   const byId = new Map(items.map((i) => [i.id, i]));
   const clean = new Map<string, number>();
-  for (const raw of extraWords) {
-    const k = keyOf(raw);
-    if (k.length >= 3) clean.set(k, 0);
-  }
+  // Taken in order of time, so reading a word before it was hard does not count.
+  const waiting = Object.entries(adventureHelp)
+    .map(([word, at]) => ({ word: keyOf(word), at }))
+    .filter((h) => h.word.length >= 3)
+    .sort((a, b) => a.at.localeCompare(b.at));
+  const addHelp = (until?: string) => {
+    while (waiting.length > 0 && (until === undefined || waiting[0]!.at <= until)) {
+      const { word } = waiting.shift()!;
+      clean.delete(word);
+      clean.set(word, 0);
+    }
+  };
   for (const attempt of attempts.slice(-RECENT_ATTEMPTS)) {
+    addHelp(attempt.ts);
     const helped = [...attempt.decodedWords.map(keyOf), ...(attempt.revealedWords ?? [])].filter((w) => w.length >= 3);
     const item = byId.get(attempt.questionId);
     for (const [word, reads] of [...clean]) {
@@ -45,5 +54,6 @@ export function hardWords(attempts: AttemptRecord[], items: ContentItem[], extra
     }
     for (const word of helped) clean.set(word, 0);
   }
+  addHelp();
   return [...clean.keys()].reverse().slice(0, MOST_WORDS);
 }
