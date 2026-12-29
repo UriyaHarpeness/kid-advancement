@@ -124,7 +124,7 @@ export function ParentDashboard({
   }, [allItems, state.settings, state.progress.done]);
 
   const known = knownWords(state.progress.words);
-  const practising = useMemo(() => hardWords(state.attempts, allItems, state.progress.adventureHelpWords), [state.attempts, allItems, state.progress.adventureHelpWords]);
+  const practising = useMemo(() => hardWords(state.attempts, allItems, state.progress.adventureHelp), [state.attempts, allItems, state.progress.adventureHelp]);
 
   const endings = adventures.map((a) => {
     const keys = endingKeys(a);

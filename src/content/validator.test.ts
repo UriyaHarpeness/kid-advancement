@@ -32,7 +32,7 @@ describe('content validator', () => {
   });
 
   it('has valid nikud in the rabbit lines and stickers', () => {
-    const texts = [...ALL_RABBIT_TEXTS, ...STICKERS.flatMap((s) => [s.title, s.description])];
+    const texts = [...ALL_RABBIT_TEXTS, ...CHARACTERS.flatMap((c) => [c.label, c.earTap ?? '', ...c.lines.flat()]), ...STICKERS.flatMap((s) => [s.title, s.description])];
     expect(texts.flatMap(checkHebrewNikud)).toEqual([]);
   });
 
@@ -43,7 +43,7 @@ describe('content validator', () => {
   });
 
   it('only offers syllable help for words that appear in the content, spelled the same', () => {
-    const all = ALL_CONTENT_ITEMS.map((i) => i.text).join(' ');
+    const all = [...ALL_CONTENT_ITEMS.map((i) => i.text), ...ALL_ADVENTURES.flatMap((a) => Object.values(a.pages).map((p) => p.text))].join(' ');
     expect([...SYLLABLES.keys()].filter((word) => !all.includes(word))).toEqual([]);
   });
 

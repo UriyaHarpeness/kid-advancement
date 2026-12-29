@@ -67,7 +67,7 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       reviewQueue: [],
       bookmarks: {},
       trails: {},
-      adventureHelpWords: [],
+      adventureHelp: {},
     },
     attempts: [],
     lastBackupAt: null,
@@ -85,9 +85,11 @@ export function switchCharacter(state: GameState, next: CharacterDef, now: Date 
   const { pet, appearance, equipped } = state;
   return {
     ...state,
-    ...(returning ?? newCharacter(next, now.toISOString())),
+    ...newCharacter(next, now.toISOString()),
+    ...(returning && { pet: returning.pet, appearance: returning.appearance, equipped: returning.equipped }),
+    settings: { ...state.settings, petGender: returning?.petGender ?? state.settings.petGender },
     activeCharacter: next.id,
-    parkedCharacters: { ...others, [state.activeCharacter]: { pet, appearance, equipped } },
+    parkedCharacters: { ...others, [state.activeCharacter]: { pet, appearance, equipped, petGender: state.settings.petGender } },
   };
 }
 

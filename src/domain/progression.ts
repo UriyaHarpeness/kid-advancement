@@ -178,6 +178,9 @@ export function shuffleArray<T>(items: T[], rng: () => number = Math.random): T[
 }
 
 const HARD_WORD_SHARE = 0.6;
+const FOCUS_SHARE = 0.7;
+/** Ids of questions that parents wrote. */
+export const CUSTOM_PREFIX = 'custom_';
 
 type Done = Record<string, DoneRecord>;
 const timesDone = (done: Done, item: ContentItem) => done[item.id]?.times ?? 0;
@@ -248,6 +251,14 @@ export function selectNextItem(
   const withoutLast = pool.filter((item) => item.id !== lastId);
   if (withoutLast.length > 0) pool = withoutLast;
 
+  // A question from the family is a surprise that should not wait behind hundreds of others.
+  const personal = pool.filter((i) => i.id.startsWith(CUSTOM_PREFIX) && timesDone(done, i) === 0);
+  if (personal.length > 0) return personal[0]!;
+
+  // Before the difficulty, which may hold nothing of this skill.
+  const focused = pool.filter((i) => i.skill === settings.focusSkill);
+  if (focused.length > 0 && Math.random() < FOCUS_SHARE) pool = focused;
+
   let target: Difficulty | null = settings.difficulty === 'mixed' ? null : settings.difficulty;
   if (target === null && settings.adaptiveDifficulty) {
     target = computeAdaptiveDifficulty(attempts);
@@ -265,11 +276,10 @@ export function selectNextItem(
       .filter((r) => new Date(r.nextDueAt).getTime() <= now.getTime())
       .map((r) => r.skill),
   );
-  const focused = settings.focusSkill ? pool.filter((i) => i.skill === settings.focusSkill) : [];
   const due = pool.filter((i) => dueSkills.has(i.skill));
-  const base = focused.length > 0 && Math.random() < 0.7 ? focused : due.length > 0 ? due : pool;
+  const base = due.length > 0 ? due : pool;
   // New texts with words that needed help come more often, but not always, so rounds stay varied.
-  const hard = hardWords(attempts, allItems, state.progress.adventureHelpWords);
+  const hard = hardWords(attempts, allItems, state.progress.adventureHelp);
   const practice = base.filter((i) => hasWord(i, hard));
   const candidates = practice.length > 0 && Math.random() < HARD_WORD_SHARE ? practice : base;
   return candidates[Math.floor(Math.random() * candidates.length)] ?? null;

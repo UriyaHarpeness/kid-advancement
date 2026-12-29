@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ContentItem, GameState } from '../../domain/types';
+import { CUSTOM_PREFIX } from '../../domain/progression';
 import { Art } from '../../ui/Art';
 import { CustomQuestionForm } from './CustomQuestionForm';
 import { DIFFICULTY_LABELS, MODE_LABELS, SKILL_LABELS } from './labels';
@@ -103,7 +104,7 @@ export function QuestionsPanel({ state, items, filter, fill, onFilter, onToggleR
                 <button type="button" className="chip" onClick={() => onToggleHidden(item.id)}>
                   {isHidden ? 'להחזיר למשחק' : 'להסתיר'}
                 </button>
-                {item.id.startsWith('custom_') && (
+                {item.id.startsWith(CUSTOM_PREFIX) && (
                   <button type="button" className="chip" onClick={() => onDeleteCustom(item.id)}>מחיקה</button>
                 )}
               </div>

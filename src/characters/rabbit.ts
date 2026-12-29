@@ -32,6 +32,7 @@ export const rabbit: CharacterDef = {
     howItGrows: 'כָּכָה {הָאַרְנָב גָּדֵל|הָאַרְנֶבֶת גְּדֵלָה}',
     plain: '{הארנב|הארנבת}',
   },
+  label: 'אַרְנָב',
   lines: RABBIT_LINES,
   momentLines,
   colors: [

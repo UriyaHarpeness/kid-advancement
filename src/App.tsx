@@ -156,11 +156,12 @@ export function App() {
   // Always the latest state, so choosing the next item never uses stale answers.
   const stateRef = useRef(state);
   const { petGender, addressing } = state.settings;
+  const { species } = characterOf(state);
   const allItems = useMemo(
-    () => [...CATALOG, ...state.customQuestions].map((i) => personalizeItem(i, { petGender, addressing })),
-    [petGender, addressing, state.customQuestions],
+    () => [...CATALOG, ...state.customQuestions].map((i) => personalizeItem(i, { petGender, addressing }, species)),
+    [petGender, addressing, species, state.customQuestions],
   );
-  const adventures = useMemo(() => ADVENTURES.map((a) => personalizeAdventure(a, { petGender })), [petGender]);
+  const adventures = useMemo(() => ADVENTURES.map((a) => personalizeAdventure(a, { petGender }, species)), [petGender, species]);
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [screen, setScreen] = useState<Screen>('room');
@@ -195,7 +196,7 @@ export function App() {
       const saved = loadActiveSession();
       const raw = saved && [...CATALOG, ...loaded.customQuestions].find((i) => i.id === saved.questionId);
       if (saved && raw) {
-        const item = personalizeItem(raw, loaded.settings);
+        const item = personalizeItem(raw, loaded.settings, characterOf(loaded).species);
         const open: Round = {
           mode: saved.mode ?? 'mixed',
           storyId: saved.mode === 'story' ? (item.storyGroupId ?? null) : null,
@@ -206,7 +207,7 @@ export function App() {
         };
         // Closed between the answer and the next question.
         const next = saved.solved
-          ? advanceRound(open, CATALOG.map((i) => personalizeItem(i, loaded.settings)), loaded)
+          ? advanceRound(open, [...CATALOG, ...loaded.customQuestions].map((i) => personalizeItem(i, loaded.settings, characterOf(loaded).species)), loaded)
           : { round: open, over: false };
         if (next.over) saveActiveSession(null);
         setRound(next.round);
@@ -411,9 +412,9 @@ export function App() {
             onRestart={(id) => update((prev) => leaveAdventure(prev, id))}
             onHelpWord={(word) =>
               update((prev) => {
-                const list = prev.progress.adventureHelpWords;
-                if (list.includes(word)) return prev;
-                return { ...prev, progress: { ...prev.progress, adventureHelpWords: [...list.slice(-19), word] } };
+                const { [word]: _old, ...others } = prev.progress.adventureHelp;
+                const adventureHelp = Object.fromEntries([...Object.entries(others).slice(-19), [word, new Date().toISOString()]]);
+                return { ...prev, progress: { ...prev.progress, adventureHelp } };
               })
             }
             onEnding={(key) => {
@@ -543,7 +544,7 @@ export function App() {
               saveActiveAdventure(null);
               setSavedAdventure(null);
               setRound(null);
-              update((prev) => ({ ...createDefaultGameState(), settings: prev.settings }));
+              update((prev) => ({ ...createDefaultGameState(), settings: prev.settings, customQuestions: prev.customQuestions }));
               setScreen('room');
             }}
             onClose={() => setScreen('room')}

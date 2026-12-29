@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { RabbitLine } from '../content/rabbitTalk';
+import type { Species } from '../content/personalize';
 import type { EquippedItems, GameState, PetAppearance } from '../domain/types';
 
 export type CharacterMood = 'idle' | 'reading' | 'happy' | 'eating' | 'sneeze' | 'petted';
@@ -36,6 +37,12 @@ export interface CharacterDef {
     /** For the parent area and screen readers, without nikud. */
     plain: string;
   };
+  /** On the button that chooses it. */
+  label: string;
+  /** Said when the ears are tapped, for a companion without ears. */
+  earTap?: string;
+  /** How texts that were written about the rabbit name it. The rabbit itself needs none. */
+  species?: Species;
   lines: RabbitLine[];
   momentLines: (state: GameState, hour: number) => RabbitLine[];
   colors: { key: ColorKey; label: string; colors: string[] }[];

@@ -15,7 +15,9 @@ export type QuestionType =
   | 'match_pairs'
   | 'order_words'
   | 'bare_word'
-  | 'odd_one_out';
+  | 'odd_one_out'
+  | 'rhyme'
+  | 'opposite';
 
 export type ReadingSkill =
   | 'comprehension'
@@ -29,7 +31,9 @@ export type ReadingSkill =
   | 'matching'
   | 'word_order'
   | 'bare_word'
-  | 'odd_one_out';
+  | 'odd_one_out'
+  | 'rhyme'
+  | 'opposite';
 
 export type EarStyle = 'upright' | 'lop' | 'half_lop';
 export type FurPattern = 'solid' | 'spotted' | 'belly' | 'ear_tips' | 'sparkles';
@@ -202,8 +206,8 @@ export interface ProgressState {
   bookmarks: Record<string, string>;
   /** All the pages read on the way there. */
   trails: Record<string, string[]>;
-  /** Words the child asked for help with during adventures. */
-  adventureHelpWords: string[];
+  /** Words the child asked for help with during adventures, and when. */
+  adventureHelp: Record<string, string>;
 }
 
 export interface AttemptRecord {
@@ -227,6 +231,8 @@ export interface CharacterSave {
   pet: PetState;
   appearance: PetAppearance;
   equipped: EquippedItems;
+  /** Kept while it waits; the active one uses the setting. */
+  petGender?: GenderAddressing;
 }
 
 export interface GameState extends CharacterSave {

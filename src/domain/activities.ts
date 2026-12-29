@@ -28,6 +28,8 @@ export const ACTIVITIES: Record<QuestionType, ActivityRules> = {
   bare_word: { mode: 'word_games', correctCount: one },
   order_words: { mode: 'word_games', correctCount: steps, hideSolvedOrder: true },
   odd_one_out: { mode: 'word_games', correctCount: one },
+  rhyme: { mode: 'word_games', correctCount: one },
+  opposite: { mode: 'word_games', correctCount: one },
 };
 
 export function modeOf(item: ContentItem): ActivityRules['mode'] {
