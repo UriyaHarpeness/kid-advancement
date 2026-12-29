@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ActivityMode, ContentItem, GameState, RoundSoFar } from './domain/types';
 import { dayOf } from './domain/day';
-import { createDefaultGameState, switchCharacter } from './domain/defaults';
+import { createDefaultGameState, setCharacterGender, switchCharacter } from './domain/defaults';
 import { leaveAdventure, stepInAdventure } from './domain/adventureTrail';
 import { applyShopItem, canBuy, giveBonus, refundPurchase, undoBonus } from './domain/shop';
 import { recordTransaction } from './domain/wallet';
@@ -481,6 +481,10 @@ export function App() {
               sound('click');
               update((prev) => switchCharacter(prev, next));
             }}
+            onPetGender={(petGender) => {
+              sound('click');
+              update((prev) => ({ ...prev, settings: { ...prev.settings, petGender } }));
+            }}
             onOpenName={() => setSheet('name')}
           />
         )}
@@ -528,6 +532,7 @@ export function App() {
             storageWarning={storageWarning}
             notify={notify}
             onUpdateSettings={(change) => update((prev) => ({ ...prev, settings: change(prev.settings) }))}
+            onCharacterGender={(c, g) => update((prev) => setCharacterGender(prev, c, g))}
             onRename={rename}
             onImportState={(next) => {
               saveActiveSession(null);

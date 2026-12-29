@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import type { GameState, PetAppearance } from '../../domain/types';
+import type { GameState, GenderAddressing, PetAppearance } from '../../domain/types';
 import { CHARACTERS, characterOf } from '../../characters';
 import type { CharacterDef } from '../../characters/types';
 import { Avatar } from '../../characters/Avatar';
@@ -11,12 +11,16 @@ interface CustomizeViewProps {
   state: GameState;
   onUpdateAppearance: (appearance: PetAppearance) => void;
   onSwitchCharacter: (next: CharacterDef) => void;
+  onPetGender: (gender: GenderAddressing) => void;
   onOpenName: () => void;
 }
 
-export function CustomizeView({ state, onUpdateAppearance, onSwitchCharacter, onOpenName }: CustomizeViewProps) {
+export function CustomizeView({ state, onUpdateAppearance, onSwitchCharacter, onPetGender, onOpenName }: CustomizeViewProps) {
   const { appearance } = state;
-  const { colors, shapes, words } = characterOf(state);
+  const active = characterOf(state);
+  const { colors, shapes, words } = active;
+  const maleLabel = active.species?.male ?? 'אַרְנָב';
+  const femaleLabel = active.species?.female ?? 'אַרְנֶבֶת';
   const [layerIndex, setLayerIndex] = useState(0);
   const layer = colors[layerIndex]!;
   const [mixing, setMixing] = useState(false);
@@ -98,6 +102,24 @@ export function CustomizeView({ state, onUpdateAppearance, onSwitchCharacter, on
       </div>
 
       <div className="panel">
+        <div className="segmented" role="group" aria-label={`מין ${words.plain}`}>
+          <button
+            type="button"
+            className={state.settings.petGender === 'male' ? 'active' : ''}
+            aria-pressed={state.settings.petGender === 'male'}
+            onClick={() => onPetGender('male')}
+          >
+            {maleLabel}
+          </button>
+          <button
+            type="button"
+            className={state.settings.petGender === 'female' ? 'active' : ''}
+            aria-pressed={state.settings.petGender === 'female'}
+            onClick={() => onPetGender('female')}
+          >
+            {femaleLabel}
+          </button>
+        </div>
         {shapes.map((shape) => (
           <Fragment key={shape.key}>
             <h2>{shape.title}</h2>
