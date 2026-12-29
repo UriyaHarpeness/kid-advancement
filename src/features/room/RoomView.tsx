@@ -128,10 +128,9 @@ export function RoomView(props: RoomViewProps) {
           type="button"
           className={`daily ${chestReady ? 'daily-ready' : ''}`}
           onClick={() => {
-            setCelebrating(true);
+            if (chestReady) setCelebrating(true);
             props.onClaimDaily();
           }}
-          disabled={!chestReady}
           aria-label={`משימה יומית: ${dailyDone} מתוך ${daily.target}`}
         >
           <span className="daily-chest"><Art name={isToday && daily.claimed ? 'done' : 'gift'} /></span>
