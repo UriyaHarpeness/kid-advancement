@@ -1,5 +1,7 @@
-import type { CharacterMood, FigureProps } from '../characters/types';
+import { useId } from 'react';
+import type { FigureProps } from '../characters/types';
 import { computeFurPalette } from './colorUtils';
+import { Aura, StageExtras } from './outfits';
 
 const OUTLINE = '#4a3d42';
 
@@ -13,35 +15,23 @@ export function PuppySvg({
   onNoseTap,
   onEarTap,
 }: FigureProps) {
+  const furId = `pup${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const palette = computeFurPalette(appearance.furColor);
   const { earStyle, furPattern, secondaryColor, innerEarColor, eyeColor } = appearance;
-  const moodClass = `rabbit-svg mood-${mood as CharacterMood}`;
+  const moodClass = `rabbit-rig rabbit-mood-${mood}`;
   const big = level >= 3;
 
   return (
     <svg viewBox="0 0 240 240" className={moodClass} role="img" aria-label="גור כלבים">
       <defs>
-        <radialGradient id="pupFurGrad" cx="42%" cy="30%" r="72%">
+        <radialGradient id={furId} cx="42%" cy="30%" r="72%">
           <stop offset="0%" stopColor={palette.highlight} />
           <stop offset="65%" stopColor={appearance.furColor} />
           <stop offset="100%" stopColor={palette.shade} />
         </radialGradient>
-        <radialGradient id="pupGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ffe57f" stopOpacity="0.85" />
-          <stop offset="100%" stopColor="#ffe57f" stopOpacity="0" />
-        </radialGradient>
       </defs>
 
-      {level >= 8 && <circle cx="120" cy="128" r="98" fill="url(#pupGlow)" className="legend-glow" />}
-      {level >= 6 && (
-        <g className="magic-sparks" fill="#ffd94a">
-          <circle cx="42" cy="70" r="4" />
-          <circle cx="198" cy="76" r="3.5" />
-          <circle cx="52" cy="180" r="3" />
-          <circle cx="190" cy="170" r="4" />
-        </g>
-      )}
-
+      <Aura level={level} />
       <ellipse cx="120" cy="212" rx="58" ry="12" fill="rgba(45,60,90,0.16)" />
 
       {/* Back accessories */}
@@ -58,39 +48,38 @@ export function PuppySvg({
       {/* Wagging tail */}
       <path
         d="M 162 172 Q 196 154 188 130 Q 178 138 164 160"
-        fill="url(#pupFurGrad)"
+        fill={`url(#${furId})`}
         stroke={OUTLINE}
         strokeWidth="3.5"
         strokeLinecap="round"
-        className="ear-left"
       />
 
       {/* Ears */}
       <g onClick={onEarTap} style={{ cursor: onEarTap ? 'pointer' : 'default' }}>
         {earStyle === 'upright' ? (
           <>
-            <path d="M 76 74 Q 60 32 90 54 Z" fill="url(#pupFurGrad)" stroke={OUTLINE} strokeWidth="3.5" strokeLinejoin="round" />
+            <path d="M 76 74 Q 60 32 90 54 Z" fill={`url(#${furId})`} stroke={OUTLINE} strokeWidth="3.5" strokeLinejoin="round" />
             <path d="M 78 68 Q 68 44 86 58 Z" fill={innerEarColor} />
-            <path d="M 164 74 Q 180 32 150 54 Z" fill="url(#pupFurGrad)" stroke={OUTLINE} strokeWidth="3.5" strokeLinejoin="round" />
+            <path d="M 164 74 Q 180 32 150 54 Z" fill={`url(#${furId})`} stroke={OUTLINE} strokeWidth="3.5" strokeLinejoin="round" />
             <path d="M 162 68 Q 172 44 154 58 Z" fill={innerEarColor} />
           </>
         ) : earStyle === 'half_lop' ? (
           <>
-            <path d="M 76 74 Q 60 32 90 54 Z" fill="url(#pupFurGrad)" stroke={OUTLINE} strokeWidth="3.5" strokeLinejoin="round" />
+            <path d="M 76 74 Q 60 32 90 54 Z" fill={`url(#${furId})`} stroke={OUTLINE} strokeWidth="3.5" strokeLinejoin="round" />
             <path d="M 78 68 Q 68 44 86 58 Z" fill={innerEarColor} />
-            <ellipse cx="174" cy="108" rx="16" ry="30" transform="rotate(-14 174 108)" fill="url(#pupFurGrad)" stroke={OUTLINE} strokeWidth="3.5" />
+            <ellipse cx="174" cy="108" rx="16" ry="30" transform="rotate(-14 174 108)" fill={`url(#${furId})`} stroke={OUTLINE} strokeWidth="3.5" />
           </>
         ) : (
           <>
-            <ellipse cx="66" cy="108" rx="16" ry="32" transform="rotate(14 66 108)" fill="url(#pupFurGrad)" stroke={OUTLINE} strokeWidth="3.5" />
-            <ellipse cx="174" cy="108" rx="16" ry="32" transform="rotate(-14 174 108)" fill="url(#pupFurGrad)" stroke={OUTLINE} strokeWidth="3.5" />
+            <ellipse cx="66" cy="108" rx="16" ry="32" transform="rotate(14 66 108)" fill={`url(#${furId})`} stroke={OUTLINE} strokeWidth="3.5" />
+            <ellipse cx="174" cy="108" rx="16" ry="32" transform="rotate(-14 174 108)" fill={`url(#${furId})`} stroke={OUTLINE} strokeWidth="3.5" />
           </>
         )}
       </g>
 
       {/* Body */}
       <g onClick={onPet} style={{ cursor: onPet ? 'pointer' : 'default' }}>
-        <ellipse cx="120" cy={big ? 164 : 168} rx={big ? 46 : 41} ry={big ? 44 : 38} fill="url(#pupFurGrad)" stroke={OUTLINE} strokeWidth="3.5" />
+        <ellipse cx="120" cy={big ? 164 : 168} rx={big ? 46 : 41} ry={big ? 44 : 38} fill={`url(#${furId})`} stroke={OUTLINE} strokeWidth="3.5" />
         {(furPattern === 'belly' || furPattern === 'sparkles') && (
           <ellipse cx="120" cy={big ? 170 : 172} rx="25" ry="26" fill={secondaryColor} opacity="0.9" />
         )}
@@ -142,7 +131,12 @@ export function PuppySvg({
 
       {/* Head */}
       <g>
-        <ellipse cx="120" cy="100" rx="48" ry="42" fill="url(#pupFurGrad)" stroke={OUTLINE} strokeWidth="3.5" />
+        <ellipse cx="120" cy="100" rx="48" ry="42" fill={`url(#${furId})`} stroke={OUTLINE} strokeWidth="3.5" />
+        {furPattern === 'sparkles' && (
+          <g fill="#ffe27a">
+            <circle cx="100" cy="70" r="3" /><circle cx="140" cy="67" r="3.5" /><circle cx="120" cy="62" r="2.5" />
+          </g>
+        )}
         {furPattern === 'spotted' && <ellipse cx="98" cy="96" rx="15" ry="13" fill={palette.shade} opacity="0.85" />}
         {/* Muzzle */}
         <ellipse cx="120" cy="112" rx="22" ry="15" fill={secondaryColor} />
@@ -151,13 +145,13 @@ export function PuppySvg({
         <ellipse cx="154" cy="110" rx="8" ry="5" fill="#ff9eb5" opacity="0.55" />
 
         {/* Eyes */}
-        {mood === 'happy' || mood === 'petted' ? (
+        {mood === 'happy' || mood === 'petted' || mood === 'sneeze' ? (
           <g stroke={OUTLINE} strokeWidth="3.5" fill="none" strokeLinecap="round">
             <path d="M 94 94 Q 102 84 110 94" />
             <path d="M 130 94 Q 138 84 146 94" />
           </g>
         ) : (
-          <g>
+          <g className="rabbit-eyes">
             <circle cx="102" cy="94" r="7.5" fill={eyeColor} />
             <circle cx="104.5" cy="91.5" r="2.5" fill="#fff" />
             <circle cx="138" cy="94" r="7.5" fill={eyeColor} />
@@ -251,13 +245,7 @@ export function PuppySvg({
         </g>
       )}
 
-      {/* Stage 1 basket */}
-      {level === 1 && (
-        <g>
-          <path d="M 68 188 L 172 188 L 160 218 L 80 218 Z" fill="#c68642" stroke={OUTLINE} strokeWidth="3.5" />
-          <rect x="64" y="182" width="112" height="12" rx="6" fill="#d99a56" stroke={OUTLINE} strokeWidth="3" />
-        </g>
-      )}
+      <StageExtras level={level} equipped={equipped} />
     </svg>
   );
 }

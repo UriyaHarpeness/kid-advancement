@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { FigureProps } from '../characters/types';
 import { computeFurPalette } from './colorUtils';
+import { NewBody, NewFace, NewHand, NewHat } from './outfits';
 
 export function RabbitSvg({
   appearance,
@@ -129,6 +130,7 @@ export function RabbitSvg({
         )}
 
         {/* Body outfit */}
+        <NewBody body={equipped.body} />
         {equipped.body === 'rescue_vest' && (
           <path
             d="M84 140 L156 140 L150 184 L90 184 Z"
@@ -239,6 +241,8 @@ export function RabbitSvg({
         </g>
       )}
 
+      <NewFace face={equipped.face} />
+
       {/* Nose */}
       <ellipse
         cx="120"
@@ -266,6 +270,7 @@ export function RabbitSvg({
       )}
 
       {/* Hats */}
+      <NewHat hat={equipped.hat} />
       {equipped.hat === 'wizard_hat' && (
         <g>
           <polygon points="120,16 90,62 150,62" fill="#4f3ca8" stroke="#2c1f69" strokeWidth="3" />
@@ -314,6 +319,8 @@ export function RabbitSvg({
           <polygon points="0,-10 7,4 -7,4" fill="#f5b82e" stroke="#9e740b" strokeWidth="2" />
         </g>
       )}
+
+      <NewHand hand={equipped.hand} />
 
       {/* Stage 1: the baby sits in a basket */}
       {level === 1 && (

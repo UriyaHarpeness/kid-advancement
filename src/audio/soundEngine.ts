@@ -1,5 +1,5 @@
 export type SoundKind =
-  | 'success' | 'wrong' | 'click' | 'eat' | 'sneeze' | 'levelUp' | 'giggle' | 'drum' | 'bubble' | 'whoosh' | 'bounce';
+  | 'success' | 'wrong' | 'click' | 'eat' | 'sneeze' | 'levelUp' | 'giggle' | 'guitar' | 'drum' | 'bubble' | 'whoosh' | 'bounce';
 
 /** Start (s), frequency, end frequency, length (s), volume. */
 type Note = [at: number, from: number, to: number, length: number, volume: number];
@@ -11,6 +11,7 @@ const SOUNDS: Record<SoundKind, Note[]> = {
   click: [[0, 620, 560, 0.09, 0.05]],
   eat: [[0, 260, 190, 0.09, 0.1], [0.17, 280, 200, 0.09, 0.1], [0.34, 250, 180, 0.09, 0.1]],
   sneeze: [[0, 420, 700, 0.18, 0.07], [0.22, 900, 260, 0.16, 0.09]],
+  guitar: [[0, 196, 194, 0.5, 0.09], [0.07, 247, 245, 0.5, 0.08], [0.14, 294, 292, 0.5, 0.08], [0.21, 392, 390, 0.6, 0.08]],
   giggle: [[0, 700, 840, 0.09, 0.07], [0.11, 780, 940, 0.09, 0.07], [0.22, 860, 1040, 0.12, 0.07]],
   drum: [[0, 170, 60, 0.25, 0.25], [0.2, 170, 60, 0.2, 0.2], [0.32, 240, 90, 0.25, 0.22]],
   bubble: [[0, 400, 900, 0.1, 0.06], [0.13, 500, 1100, 0.1, 0.06], [0.28, 450, 1000, 0.1, 0.05]],

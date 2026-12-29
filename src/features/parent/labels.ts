@@ -14,6 +14,8 @@ export const SKILL_LABELS: Record<ReadingSkill, string> = {
   word_order: 'סידור משפט',
   bare_word: 'מילה בלי ניקוד',
   odd_one_out: 'יוצא דופן',
+  rhyme: 'חרוזים',
+  opposite: 'הפכים',
 };
 
 export const MODE_LABELS: [ActivityRules['mode'], string][] = [

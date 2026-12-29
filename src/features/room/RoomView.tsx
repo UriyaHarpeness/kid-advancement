@@ -43,7 +43,7 @@ const TOY_SOUNDS: Record<string, SoundKind> = {
   toy_pokeball: 'bounce',
   toy_bubbles: 'bubble',
   toy_drums: 'drum',
-  toy_guitar: 'giggle',
+  toy_guitar: 'guitar',
   toy_rocket: 'whoosh',
 };
 
@@ -166,7 +166,7 @@ export function RoomView(props: RoomViewProps) {
             mood={mood}
             onPet={pet}
             onNoseTap={() => props.onReact('sneeze', 'אַפְּצִ׳י!')}
-            onEarTap={() => props.onReact('happy', 'הָאָזְנַיִם מְנַפְנְפוֹת!')}
+            onEarTap={() => props.onReact('happy', character.earTap ?? 'הָאָזְנַיִם מְנַפְנְפוֹת!')}
           />
           {hearts.map((h) => (
             <span key={h.id} className="float-heart" style={{ left: `${h.x}%` }} onAnimationEnd={() => setHearts((prev) => prev.filter((x) => x.id !== h.id))}>

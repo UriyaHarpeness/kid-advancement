@@ -176,8 +176,8 @@ export function SettingsPanel({ settings, petName, petKind, onChange, onRename, 
       {confirmReset && (
         <Sheet title="לאפס את המשחק?" onClose={() => setConfirmReset(false)}>
           <p>
-            יימחקו {petKind}, המטבעות, הפריטים, המדבקות, הסופים ויומן התשובות. ההגדרות, השאלות שאישרת והשאלות
-            שהסתרת יישארו. אי אפשר לבטל, אלא אם יש גיבוי.
+            יימחקו {petKind}, המטבעות, הפריטים, המדבקות, הסופים ויומן התשובות. ההגדרות, השאלות האישיות, השאלות שאישרת
+            והשאלות שהסתרת יישארו. אי אפשר לבטל, אלא אם יש גיבוי.
           </p>
           <div className="reset-actions">
             <button type="button" className="soft-btn" onClick={onBackup}>הורדת גיבוי קודם</button>

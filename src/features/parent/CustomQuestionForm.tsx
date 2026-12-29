@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { ContentItem, Difficulty } from '../../domain/types';
+import { CUSTOM_PREFIX } from '../../domain/progression';
 import { NikudBar } from '../../ui/NikudBar';
 
 interface CustomQuestionFormProps {
@@ -49,7 +50,7 @@ export function CustomQuestionForm({ onAdd }: CustomQuestionFormProps) {
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready) return;
-        const id = `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const id = `${CUSTOM_PREFIX}${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         onAdd({
           id,
           status: 'approved',
