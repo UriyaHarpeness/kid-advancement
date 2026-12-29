@@ -167,7 +167,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>('room');
   const [round, setRound] = useState<Round | null>(null);
   const [savedAdventure, setSavedAdventure] = useState<ActiveAdventure | null>(null);
-  const [sheet, setSheet] = useState<'name' | 'growth' | 'food' | null>(null);
+  const [sheet, setSheet] = useState<'name' | 'growth' | 'food' | 'daily_won' | 'daily_info' | null>(null);
   const [feeding, setFeeding] = useState<ArtName | null>(null);
   const [collectionTab, setCollectionTab] = useState<CollectionTab>('stickers');
   const { notice, notify, clear: clearNotice } = useNotice();
@@ -329,7 +329,12 @@ export function App() {
 
   function claimDaily() {
     const daily = stateRef.current.progress.dailyMission;
-    if (daily.claimed || daily.completed < daily.target) return;
+    const isToday = daily.date === dayOf();
+    if (!isToday || daily.claimed || daily.completed < daily.target) {
+      sound('click');
+      setSheet('daily_info');
+      return;
+    }
     update((prev) => ({
       ...prev,
       wallet: recordTransaction(prev.wallet, {
@@ -337,7 +342,8 @@ export function App() {
       }),
       progress: { ...prev.progress, dailyMission: { ...daily, claimed: true } },
     }));
-    react('happy', toChild('{מָצָאתָ|מָצָאת} 20 מַטְבְּעוֹת!'));
+    sound('levelUp');
+    setSheet('daily_won');
   }
 
   function rename(name: string) {
@@ -580,6 +586,47 @@ export function App() {
         />
       )}
       {sheet === 'growth' && <GrowthSheet state={state} onClose={() => setSheet(null)} />}
+      {(sheet === 'daily_won' || sheet === 'daily_info') && (() => {
+        const daily = state.progress.dailyMission;
+        const isToday = daily.date === dayOf();
+        const done = isToday ? Math.min(daily.completed, daily.target) : 0;
+        const left = Math.max(0, daily.target - done);
+        const won = sheet === 'daily_won';
+        return (
+          <Sheet title={won ? 'מַתָּנָה יוֹמִית!' : 'הַמַּתָּנָה הַיּוֹמִית'} onClose={() => setSheet(null)}>
+            <div className="buy-confirm">
+              {won && <Confetti />}
+              <span className="buy-pic" aria-hidden="true">
+                <Art name={won ? 'gift' : isToday && daily.claimed ? 'done' : 'gift'} />
+              </span>
+              {won ? (
+                <>
+                  <p className="sheet-note">{toChild('{קָרָאתָ|קָרָאת} שְׁלוֹשָׁה סִבּוּבִים הַיּוֹם!')}</p>
+                  <span className="reward-coins">+<Coin amount={20} /></span>
+                </>
+              ) : isToday && daily.claimed ? (
+                <p className="sheet-note">{toChild('{כְּבָר פָּתַחְתָּ|כְּבָר פָּתַחְתְּ} אֶת הַמַּתָּנָה שֶׁל הַיּוֹם! מָחָר תְּחַכֶּה מַתָּנָה חֲדָשָׁה.')}</p>
+              ) : (
+                <>
+                  <div className="daily-steps" style={{ transform: 'scale(1.6)', margin: '8px 0' }} aria-hidden="true">
+                    {Array.from({ length: daily.target }, (_, i) => (
+                      <span key={i} className={i < done ? 'on' : ''}><Art name="carrot" /></span>
+                    ))}
+                  </div>
+                  <p className="sheet-note">
+                    {left === 1
+                      ? 'עוֹד סִבּוּב קְרִיאָה אֶחָד וְהַמַּתָּנָה תִּפָּתַח!'
+                      : `עוֹד ${left} סִבּוּבֵי קְרִיאָה וְהַמַּתָּנָה תִּפָּתַח!`}
+                  </p>
+                </>
+              )}
+              <button type="button" className="big-btn" onClick={() => setSheet(null)}>
+                {won ? 'יֵשׁ! תּוֹדָה!' : 'הֵבַנְתִּי!'}
+              </button>
+            </div>
+          </Sheet>
+        );
+      })()}
       {screen === 'room' && !state.pet.nameChosen && sheet !== 'name' && <NameSheet state={state} onSave={rename} />}
       {screen === 'room' && state.pet.nameChosen && !sheet && state.inventory.giftCoins > 0 && (
         <Sheet title="מַתָּנָה מֵהַהוֹרִים!">
