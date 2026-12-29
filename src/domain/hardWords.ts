@@ -26,9 +26,13 @@ export function hasWord(item: ContentItem, words: string[]): boolean {
 }
 
 /** Words the child asked for help with and has not yet read alone, newest first. */
-export function hardWords(attempts: AttemptRecord[], items: ContentItem[]): string[] {
+export function hardWords(attempts: AttemptRecord[], items: ContentItem[], extraWords: string[] = []): string[] {
   const byId = new Map(items.map((i) => [i.id, i]));
   const clean = new Map<string, number>();
+  for (const raw of extraWords) {
+    const k = keyOf(raw);
+    if (k.length >= 3) clean.set(k, 0);
+  }
   for (const attempt of attempts.slice(-RECENT_ATTEMPTS)) {
     const helped = [...attempt.decodedWords.map(keyOf), ...(attempt.revealedWords ?? [])].filter((w) => w.length >= 3);
     const item = byId.get(attempt.questionId);

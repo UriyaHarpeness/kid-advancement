@@ -1,11 +1,12 @@
 import type { GameState } from '../domain/types';
 import { inGender } from '../content/personalize';
 import type { RabbitLine } from '../content/rabbitTalk';
+import { puppy } from './puppy';
 import { rabbit } from './rabbit';
 import type { CharacterDef } from './types';
 
 /** Every companion in the game. A new one is a new definition in this list. */
-export const CHARACTERS: CharacterDef[] = [rabbit];
+export const CHARACTERS: CharacterDef[] = [rabbit, puppy];
 
 /** The companion on screen. One that this version does not know shows the first. */
 export function characterOf(state: Pick<GameState, 'activeCharacter' | 'settings'>): CharacterDef {

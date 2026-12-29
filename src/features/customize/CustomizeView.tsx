@@ -1,18 +1,22 @@
 import { Fragment, useState } from 'react';
 import type { GameState, PetAppearance } from '../../domain/types';
-import { characterOf } from '../../characters';
+import { CHARACTERS, characterOf } from '../../characters';
+import type { CharacterDef } from '../../characters/types';
 import { Avatar } from '../../characters/Avatar';
 import { Icon } from '../../ui/Icon';
 import { ColorSliders } from './ColorSliders';
 import { ScreenHead } from '../../ui/widgets';
 
+const COMPANION_LABELS: Record<string, string> = { rabbit: 'אַרְנָב', puppy: 'כְּלַבְלַב' };
+
 interface CustomizeViewProps {
   state: GameState;
   onUpdateAppearance: (appearance: PetAppearance) => void;
+  onSwitchCharacter: (next: CharacterDef) => void;
   onOpenName: () => void;
 }
 
-export function CustomizeView({ state, onUpdateAppearance, onOpenName }: CustomizeViewProps) {
+export function CustomizeView({ state, onUpdateAppearance, onSwitchCharacter, onOpenName }: CustomizeViewProps) {
   const { appearance } = state;
   const { colors, shapes, words } = characterOf(state);
   const [layerIndex, setLayerIndex] = useState(0);
@@ -26,6 +30,20 @@ export function CustomizeView({ state, onUpdateAppearance, onOpenName }: Customi
   return (
     <div className="page">
       <ScreenHead title="הָעִצּוּב שֶׁלִּי" />
+      {CHARACTERS.length > 1 && (
+        <div className="segmented" role="group" aria-label="בחירת חבר">
+          {CHARACTERS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={state.activeCharacter === c.id ? 'active' : ''}
+              onClick={() => onSwitchCharacter(c)}
+            >
+              {COMPANION_LABELS[c.id] ?? c.defaultName}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="design-stage">
         <Avatar state={{ ...state, appearance: { ...appearance, ...preview } }} mood="idle" />
         <button type="button" className="name-tag static" onClick={onOpenName} aria-label={`שינוי שם ${words.plain}`}>

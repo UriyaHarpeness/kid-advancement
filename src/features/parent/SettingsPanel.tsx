@@ -1,7 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react';
-import type { ParentSettings } from '../../domain/types';
+import type { ParentSettings, ReadingSkill } from '../../domain/types';
 import { NikudBar } from '../../ui/NikudBar';
 import { Sheet } from '../../ui/widgets';
+import { SKILL_LABELS } from './labels';
 
 interface SettingsPanelProps {
   settings: ParentSettings;
@@ -110,6 +111,22 @@ export function SettingsPanel({ settings, petName, petKind, onChange, onRename, 
             onChange={(adaptiveDifficulty) => onChange({ adaptiveDifficulty })}
           />
         )}
+        <label className="set-row">
+          <span>
+            מיקוד זמני במיומנות
+            <small>יעדיף שאלות חדשות מהמיומנות שנבחרה, בלי לחזור על שאלות שכבר נפתרו.</small>
+          </span>
+          <select
+            aria-label="מיקוד זמני במיומנות"
+            value={settings.focusSkill ?? ''}
+            onChange={(e) => onChange({ focusSkill: (e.target.value || null) as ReadingSkill | null })}
+          >
+            <option value="">ללא מיקוד</option>
+            {Object.entries(SKILL_LABELS).map(([id, label]) => (
+              <option key={id} value={id}>{label}</option>
+            ))}
+          </select>
+        </label>
       </Group>
 
       <Group title="קריאה">

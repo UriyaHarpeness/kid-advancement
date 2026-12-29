@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ContentItem, GameState } from '../../domain/types';
 import { Art } from '../../ui/Art';
+import { CustomQuestionForm } from './CustomQuestionForm';
 import { DIFFICULTY_LABELS, MODE_LABELS, SKILL_LABELS } from './labels';
 import { filterQuestions, NO_FILTER, type QuestionFilter, type QuestionStatus } from './questionFilter';
 
@@ -31,9 +32,11 @@ interface QuestionsPanelProps {
   onFilter: (filter: QuestionFilter) => void;
   onToggleReviewed: (id: string) => void;
   onToggleHidden: (id: string) => void;
+  onAddCustom: (item: ContentItem) => void;
+  onDeleteCustom: (id: string) => void;
 }
 
-export function QuestionsPanel({ state, items, filter, fill, onFilter, onToggleReviewed, onToggleHidden }: QuestionsPanelProps) {
+export function QuestionsPanel({ state, items, filter, fill, onFilter, onToggleReviewed, onToggleHidden, onAddCustom, onDeleteCustom }: QuestionsPanelProps) {
   const { settings, progress } = state;
   const shown = useMemo(() => filterQuestions(items, filter, { settings, progress }), [items, filter, settings, progress]);
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -52,6 +55,7 @@ export function QuestionsPanel({ state, items, filter, fill, onFilter, onToggleR
       <p className="muted-text">
         אישרתם {settings.reviewedQuestionIds.length} מתוך {items.length}. הניקוד נבדק אוטומטית, אבל רק קריאה שלכם מוודאת שהוא נכון.
       </p>
+      <CustomQuestionForm onAdd={onAddCustom} />
       <div className="panel question-filter">
         <input type="search" aria-label="חיפוש בשאלות" placeholder="חיפוש מילה, גם בלי ניקוד" value={filter.search} onChange={(e) => patch({ search: e.target.value })} />
         <div className="filter-row">
@@ -99,6 +103,9 @@ export function QuestionsPanel({ state, items, filter, fill, onFilter, onToggleR
                 <button type="button" className="chip" onClick={() => onToggleHidden(item.id)}>
                   {isHidden ? 'להחזיר למשחק' : 'להסתיר'}
                 </button>
+                {item.id.startsWith('custom_') && (
+                  <button type="button" className="chip" onClick={() => onDeleteCustom(item.id)}>מחיקה</button>
+                )}
               </div>
             </article>
           );
