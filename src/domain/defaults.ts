@@ -1,7 +1,7 @@
 import { dayOf } from './day';
 import { CHARACTERS } from '../characters';
 import type { CharacterDef } from '../characters/types';
-import type { CharacterSave, GameState } from './types';
+import type { CharacterSave, GameState, GenderAddressing } from './types';
 
 /** Raise it together with a new step in `storage/migrations.ts`. */
 export const CURRENT_SCHEMA_VERSION = 2;
@@ -75,6 +75,27 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
   };
 }
 
+export function characterGender(state: GameState, id: string): GenderAddressing {
+  if (id === state.activeCharacter) return state.settings.petGender;
+  return state.parkedCharacters[id]?.petGender ?? 'male';
+}
+
+export function setCharacterGender(
+  state: GameState,
+  character: CharacterDef,
+  petGender: GenderAddressing,
+  now: Date = new Date(),
+): GameState {
+  if (character.id === state.activeCharacter) {
+    return { ...state, settings: { ...state.settings, petGender } };
+  }
+  const existing = state.parkedCharacters[character.id] ?? newCharacter(character, now.toISOString());
+  return {
+    ...state,
+    parkedCharacters: { ...state.parkedCharacters, [character.id]: { ...existing, petGender } },
+  };
+}
+
 /**
  * Puts another companion on screen. Each keeps its own name, look and growth.
  * What was read, the coins and the settings belong to the child and stay.
@@ -87,7 +108,7 @@ export function switchCharacter(state: GameState, next: CharacterDef, now: Date 
     ...state,
     ...newCharacter(next, now.toISOString()),
     ...(returning && { pet: returning.pet, appearance: returning.appearance, equipped: returning.equipped }),
-    settings: { ...state.settings, petGender: returning?.petGender ?? state.settings.petGender },
+    settings: { ...state.settings, petGender: returning?.petGender ?? 'male' },
     activeCharacter: next.id,
     parkedCharacters: { ...others, [state.activeCharacter]: { pet, appearance, equipped, petGender: state.settings.petGender } },
   };

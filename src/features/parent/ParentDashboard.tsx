@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react';
 import type {
   ContentItem,
   GameState,
+  GenderAddressing,
   ParentSettings,
   ReadingSkill,
 } from '../../domain/types';
 import { characterOf } from '../../characters';
+import type { CharacterDef } from '../../characters/types';
 import { dayOf } from '../../domain/day';
 import { modeOf } from '../../domain/activities';
 import { getAllowedItems } from '../../domain/progression';
@@ -42,6 +44,7 @@ interface ParentDashboardProps {
   storageWarning: string | null;
   notify: Notify;
   onUpdateSettings: (change: (prev: ParentSettings) => ParentSettings) => void;
+  onCharacterGender: (character: CharacterDef, gender: GenderAddressing) => void;
   onRename: (name: string) => void;
   onImportState: (nextState: GameState) => void;
   onReset: () => void;
@@ -63,6 +66,7 @@ export function ParentDashboard({
   storageWarning,
   notify,
   onUpdateSettings,
+  onCharacterGender,
   onRename,
   onImportState,
   onReset,
@@ -390,7 +394,17 @@ export function ParentDashboard({
       )}
 
       {tab === 'settings' && (
-        <SettingsPanel petKind={characterOf(state).words.plain} onBackup={downloadBackup} onReset={onReset} settings={state.settings} petName={state.pet.name} onChange={patchSettings} onRename={rename} />
+        <SettingsPanel
+          state={state}
+          petKind={characterOf(state).words.plain}
+          onBackup={downloadBackup}
+          onReset={onReset}
+          settings={state.settings}
+          petName={state.pet.name}
+          onChange={patchSettings}
+          onCharacterGender={onCharacterGender}
+          onRename={rename}
+        />
       )}
 
       {tab === 'questions' && (

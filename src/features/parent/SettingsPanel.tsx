@@ -1,15 +1,21 @@
 import { useRef, useState, type ReactNode } from 'react';
-import type { ParentSettings, ReadingSkill } from '../../domain/types';
+import type { GameState, GenderAddressing, ParentSettings, ReadingSkill } from '../../domain/types';
+import { CHARACTERS } from '../../characters';
+import type { CharacterDef } from '../../characters/types';
+import { inGender } from '../../content/personalize';
+import { characterGender } from '../../domain/defaults';
 import { NikudBar } from '../../ui/NikudBar';
 import { Sheet } from '../../ui/widgets';
 import { SKILL_LABELS } from './labels';
 
 interface SettingsPanelProps {
+  state: GameState;
   settings: ParentSettings;
   petName: string;
   /** The kind of companion, such as "הארנב". */
   petKind: string;
   onChange: (part: Partial<ParentSettings>) => void;
+  onCharacterGender: (character: CharacterDef, gender: GenderAddressing) => void;
   onRename: (name: string) => void;
   onBackup: () => void;
   onReset: () => void;
@@ -63,7 +69,7 @@ function Slider({ label, value, text, min, max, step, onChange }: { label: strin
   );
 }
 
-export function SettingsPanel({ settings, petName, petKind, onChange, onRename, onBackup, onReset }: SettingsPanelProps) {
+export function SettingsPanel({ state, settings, petName, petKind, onChange, onCharacterGender, onRename, onBackup, onReset }: SettingsPanelProps) {
   const [confirmReset, setConfirmReset] = useState(false);
   const [name, setName] = useState(petName);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -92,7 +98,18 @@ export function SettingsPanel({ settings, petName, petKind, onChange, onRename, 
           </label>
           <NikudBar inputRef={nameRef} value={name} onChange={commitName} />
         </div>
-        <Choice label={`מין ${petKind}`} value={settings.petGender} options={[['male', 'זכר'], ['female', 'נקבה']]} onChange={(petGender) => onChange({ petGender })} />
+        {CHARACTERS.map((c) => {
+          const gender = characterGender(state, c.id);
+          return (
+            <Choice
+              key={c.id}
+              label={`מין ${inGender(c.words.plain, gender)}`}
+              value={gender}
+              options={[['male', 'זכר'], ['female', 'נקבה']]}
+              onChange={(g) => onCharacterGender(c, g)}
+            />
+          );
+        })}
         <Choice label="לשון פנייה לילד" value={settings.addressing} options={[['male', 'זכר'], ['female', 'נקבה']]} onChange={(addressing) => onChange({ addressing })} />
       </Group>
 
