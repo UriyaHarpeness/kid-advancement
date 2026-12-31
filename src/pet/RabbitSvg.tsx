@@ -91,6 +91,7 @@ export function RabbitSvg({
 
       {/* Fluffy tail */}
       <circle
+        className="pet-tail"
         cx="166"
         cy="176"
         r="15"

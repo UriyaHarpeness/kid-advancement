@@ -3,7 +3,7 @@ import type { ContentItem, Difficulty } from '../domain/types';
 type WordGame = 'rhyme' | 'opposite';
 const ASK: Record<WordGame, (word: string) => string> = {
   rhyme: (word) => `אֵיזוֹ מִלָּה מִתְחָרֶזֶת עִם "${word}"?`,
-  opposite: (word) => `מָה הַהֵפֶךְ שֶׁל "${word}"?`,
+  opposite: (word) => `מָה הַהֶפֶךְ שֶׁל "${word}"?`,
 };
 const WHY: Record<WordGame, (word: string, answer: string) => string> = {
   rhyme: (word, answer) => `${word}, ${answer}: הַסּוֹף נִשְׁמָע אוֹתוֹ דָּבָר!`,

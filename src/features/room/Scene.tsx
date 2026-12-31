@@ -17,11 +17,20 @@ const PALETTES: Record<string, Palette> = {
   crystal_planet: { sky: ['#1c1b4b', '#6a4bb8'], far: '#7d62cf', near: '#5f48ae', ground: '#46358c', night: true, decor: ['crystal', 'rocket', 'crystal'] },
   race_track: { sky: ['#ffb973', '#ffe6c9'], far: '#9aa5b1', near: '#7d8894', ground: '#565d66', decor: ['flag', 'wheel', 'race_car'] },
   bakery: { sky: ['#ffe3b3', '#fff6e0'], far: '#f2c879', near: '#e8a04c', ground: '#c97b3f', decor: ['pancake', 'pizza', 'frying_pan'] },
-  ocean_world: { sky: ['#2689b8', '#7ed4ec'], far: '#1c729c', near: '#155c80', ground: '#e9cf96', decor: ['water', 'bubbles', 'star'] },
+  ocean_world: { sky: ['#2689b8', '#7ed4ec'], far: '#1c729c', near: '#155c80', ground: '#e9cf96', decor: ['fish', 'bubbles', 'star'] },
   dino_valley: { sky: ['#ffb973', '#fff0c2'], far: '#8eb868', near: '#6d9b4f', ground: '#567f3d', decor: ['tree', 'mushroom', 'sunflower'] },
 };
 
 const STARS = [[40, 60], [95, 130], [150, 45], [215, 105], [290, 55], [345, 140], [370, 40], [20, 190]] as const;
+
+/** Only plants sway in the wind; a castle or a car stands still. */
+const PLANTS = new Set<ArtName>(['sunflower', 'tulip', 'daisy', 'mushroom', 'tree']);
+
+const DECOR_SPOTS = [
+  { x: '40', y: '452', width: '44', height: '44' },
+  { x: '306', y: '434', width: '50', height: '50' },
+  { x: '292', y: '528', width: '34', height: '34' },
+];
 
 export function Scene({ id }: { id: string }) {
   const day = PALETTES[id] ?? PALETTES.sunny_garden!;
@@ -69,6 +78,10 @@ export function Scene({ id }: { id: string }) {
           <Art name="butterfly" x="72" y="290" width="28" height="28" />
         </g>
       )}
+      <path d="M0 420 Q90 330 200 400 T400 370 V600 H0Z" fill={p.far} />
+      <path d="M0 460 Q120 400 240 445 T400 430 V600 H0Z" fill={p.near} />
+      <path d="M0 505 Q200 465 400 505 V600 H0Z" fill={p.ground} />
+      {isEvening && <path d="M0 420 Q90 330 200 400 T400 370 V600 H0Z" fill="#1d2a5c" opacity="0.28" />}
       {id === 'ocean_world' && (
         <g fill="none" stroke="#fff" strokeWidth="2" opacity="0.7">
           <circle cx="75" cy="480" r="6" className="scene-bubble" />
@@ -76,13 +89,11 @@ export function Scene({ id }: { id: string }) {
           <circle cx="260" cy="500" r="7" className="scene-bubble" style={{ animationDelay: '4.1s' }} />
         </g>
       )}
-      <path d="M0 420 Q90 330 200 400 T400 370 V600 H0Z" fill={p.far} />
-      <path d="M0 460 Q120 400 240 445 T400 430 V600 H0Z" fill={p.near} />
-      <path d="M0 505 Q200 465 400 505 V600 H0Z" fill={p.ground} />
-      {isEvening && <path d="M0 420 Q90 330 200 400 T400 370 V600 H0Z" fill="#1d2a5c" opacity="0.28" />}
-      <g className="scene-decor"><Art name={p.decor[0]} x="40" y="452" width="44" height="44" /></g>
-      <g className="scene-decor" style={{ animationDelay: '1.1s' }}><Art name={p.decor[1]} x="306" y="434" width="50" height="50" /></g>
-      <g className="scene-decor" style={{ animationDelay: '2.2s' }}><Art name={p.decor[2]} x="292" y="528" width="34" height="34" /></g>
+      {p.decor.map((name, i) => (
+        <g key={i} className={PLANTS.has(name) ? 'scene-plant' : undefined} style={{ animationDelay: `${i * 1.1}s` }}>
+          <Art name={name} {...DECOR_SPOTS[i]!} />
+        </g>
+      ))}
     </svg>
   );
 }
