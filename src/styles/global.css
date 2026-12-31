@@ -286,9 +286,20 @@ button:disabled { cursor: default; }
 .rabbit-rig { display: block; width: 100%; height: 100%; transform-origin: 50% 90%; overflow: visible; }
 .rabbit-mood-idle { animation: breathe 3.2s ease-in-out infinite; }
 .rabbit-mood-happy { animation: hop 0.6s ease-in-out 2; }
+.rabbit-mood-petted { animation: purr 0.55s ease-in-out 2; }
 .rabbit-mood-sneeze { animation: wiggle 0.35s ease-in-out 2; }
 .rabbit-mood-eating { animation: chew 0.35s ease-in-out 4; }
 .rabbit-eyes { animation: blink 4.6s infinite; transform-box: fill-box; transform-origin: center; }
+.pet-aura { animation: spin 28s linear infinite; transform-origin: 120px 128px; }
+.pet-tail { animation: tail-wag 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 10% 85%; }
+.rabbit-mood-happy .pet-tail, .rabbit-mood-petted .pet-tail { animation-duration: 0.36s; }
+.pet-wings { animation: wing-flap 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.rabbit-mood-happy .pet-wings { animation-duration: 0.45s; }
+.sun-glow { animation: sun-pulse 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.scene-decor { animation: sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 95%; }
+.shooting-star { opacity: 0; animation: shoot 9s ease-in-out infinite; }
+.scene-bubble { animation: bubble-rise 6s ease-in infinite; }
+.scene-flutter { animation: flutter 12s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 
 /* Reading */
 .reading { min-height: 100%; display: flex; flex-direction: column; max-width: 1080px; margin: 0 auto; }
@@ -667,7 +678,10 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .play-toy_ball, .play-toy_pokeball { animation: toy-bounce 1s ease-out; }
 .play-toy_bubbles { animation: toy-bubbles 1.2s ease-in-out; }
 .play-toy_drums { animation: wiggle 0.22s ease-in-out 3; }
+.play-toy_guitar { animation: toy-strum 0.3s ease-in-out 3; }
 .play-toy_rocket { animation: toy-launch 1.3s ease-in; }
+.play-toy_racecar { animation: toy-zoom 1s ease-in-out; }
+.play-toy_pan { animation: toy-flip 0.9s ease-in-out; }
 
 /* Reading games */
 .reading-body { animation: next-page 0.35s ease-out; }
@@ -711,6 +725,17 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 @keyframes toy-bounce { 25% { transform: translateY(-110px); } 50% { transform: none; } 70% { transform: translateY(-45px); } 85% { transform: none; } }
 @keyframes toy-bubbles { 60% { opacity: 0.8; transform: translateY(-90px) scale(1.5); } 80% { opacity: 0; transform: translateY(-120px) scale(1.8); } 81% { opacity: 0; transform: none; } }
 @keyframes toy-launch { 15% { transform: translateY(6px); } 70% { opacity: 1; transform: translateY(-480px); } 71% { opacity: 0; transform: translateY(-480px); } 72% { opacity: 0; transform: none; } }
+@keyframes toy-zoom { 20% { transform: translateX(-18px) rotate(-6deg); } 65% { transform: translateX(90px) rotate(4deg); opacity: 0.9; } 100% { transform: none; } }
+@keyframes toy-flip { 30% { transform: translateY(-60px) rotate(-180deg); } 65% { transform: translateY(-20px) rotate(-360deg); } 100% { transform: none; } }
+@keyframes toy-strum { 25% { transform: rotate(-10deg) scale(1.08); } 75% { transform: rotate(10deg) scale(1.08); } }
+@keyframes purr { 25% { transform: scale(1.04, 0.95) rotate(-3deg); } 75% { transform: scale(1.04, 0.95) rotate(3deg); } }
+@keyframes tail-wag { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(12deg); } }
+@keyframes wing-flap { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.06, 0.92); } }
+@keyframes sun-pulse { 50% { transform: scale(1.12); opacity: 0.35; } }
+@keyframes sway { 50% { transform: rotate(3.5deg); } }
+@keyframes shoot { 0%, 72%, 100% { opacity: 0; transform: translate(0, 0); } 76% { opacity: 0.95; } 86% { opacity: 0; transform: translate(150px, 80px); } }
+@keyframes bubble-rise { 0% { opacity: 0; transform: translateY(0) scale(0.7); } 20% { opacity: 0.75; } 85% { opacity: 0.5; } 100% { opacity: 0; transform: translateY(-190px) scale(1.15); } }
+@keyframes flutter { 0%, 100% { transform: translate(0, 0) rotate(-6deg); } 30% { transform: translate(95px, -36px) rotate(8deg); } 60% { transform: translate(185px, 12px) rotate(-5deg); } 85% { transform: translate(90px, 28px) rotate(6deg); } }
 @keyframes next-page { from { opacity: 0; transform: translateX(-40px); } }
 @keyframes nudge { 50% { transform: scale(1.06); box-shadow: 0 0 0 4px var(--sun); } }
 @keyframes confetti { to { transform: translateY(110vh) rotate(720deg); } }

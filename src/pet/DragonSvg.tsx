@@ -31,22 +31,28 @@ export function DragonSvg({ appearance, equipped, level, mood, onPet, onNoseTap,
       <ellipse cx="120" cy="214" rx="56" ry="11" fill="rgba(46, 36, 29, 0.16)" />
       <Aura level={level} />
 
-      {equipped.body !== 'dragon_wings' && [undefined, mirror].map((t) => (
-        <g key={t ?? 'left'} transform={t}>
-          <path
-            d="M84 150 Q52 92 18 104 Q30 116 26 134 Q42 132 46 150 Q62 148 84 164 Z"
-            transform={`translate(84 154) scale(${wingScale}) translate(-84 -154)`}
-            fill={wing}
-            {...line}
-          />
+      {equipped.body !== 'dragon_wings' && (
+        <g className="pet-wings">
+          {[undefined, mirror].map((t) => (
+            <g key={t ?? 'left'} transform={t}>
+              <path
+                d="M84 150 Q52 92 18 104 Q30 116 26 134 Q42 132 46 150 Q62 148 84 164 Z"
+                transform={`translate(84 154) scale(${wingScale}) translate(-84 -154)`}
+                fill={wing}
+                {...line}
+              />
+            </g>
+          ))}
         </g>
-      ))}
+      )}
       <BackWear body={equipped.body} />
 
       {/* Tail with a leaf-shaped tip */}
-      <path d="M150 190 Q196 204 200 168" fill="none" stroke={p.outline} strokeWidth="19" strokeLinecap="round" />
-      <path d="M150 190 Q196 204 200 168" fill="none" stroke={appearance.furColor} strokeWidth="12" strokeLinecap="round" />
-      <path d="M200 172 Q184 156 202 138 Q220 156 200 172 Z" fill={wing} {...line} />
+      <g className="pet-tail">
+        <path d="M150 190 Q196 204 200 168" fill="none" stroke={p.outline} strokeWidth="19" strokeLinecap="round" />
+        <path d="M150 190 Q196 204 200 168" fill="none" stroke={appearance.furColor} strokeWidth="12" strokeLinecap="round" />
+        <path d="M200 172 Q184 156 202 138 Q220 156 200 172 Z" fill={wing} {...line} />
+      </g>
 
       <g {...pet}>
         <ellipse cx="120" cy="162" rx="45" ry="46" fill={`url(#${skin})`} {...line} />
