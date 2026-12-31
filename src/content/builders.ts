@@ -1,4 +1,5 @@
 import type { ContentItem, Difficulty, QuestionType, ReadingSkill } from '../domain/types';
+import type { ArtName } from '../ui/Art';
 
 export function splitSentences(text: string): string[] {
   return (text.match(/[^.!?]+[.!?]+["״]?/g) ?? [text]).map((s) => s.trim());
@@ -43,6 +44,28 @@ export function ask(
       text: label,
       isCorrect: i === 0,
     })),
+  };
+}
+
+/**
+ * Like `ask`, but the answers are pictures: the child reads the text and taps
+ * the picture that belongs. The first picture is the correct one.
+ */
+export function picAsk(
+  id: string,
+  difficulty: Difficulty,
+  skill: ReadingSkill,
+  world: string,
+  text: string,
+  question: string,
+  pictures: [ArtName, string][],
+  hint: number,
+  explanation: string,
+): ContentItem {
+  const item = ask(id, difficulty, skill, world, text, question, pictures.map(([, label]) => label), hint, explanation);
+  return {
+    ...item,
+    options: item.options.map((option, i) => ({ ...option, picture: pictures[i]![0] })),
   };
 }
 

@@ -30,6 +30,7 @@ export const ACTIVITIES: Record<QuestionType, ActivityRules> = {
   odd_one_out: { mode: 'word_games', correctCount: one },
   rhyme: { mode: 'word_games', correctCount: one },
   opposite: { mode: 'word_games', correctCount: one },
+  spotlight: { mode: 'word_games', correctCount: one },
 };
 
 export function modeOf(item: ContentItem): ActivityRules['mode'] {

@@ -17,7 +17,8 @@ export type QuestionType =
   | 'bare_word'
   | 'odd_one_out'
   | 'rhyme'
-  | 'opposite';
+  | 'opposite'
+  | 'spotlight';
 
 export type ReadingSkill =
   | 'comprehension'
@@ -288,4 +289,6 @@ export interface ContentItem {
   clues?: string[];
   /** First word of the sentence in a word-order game. */
   starter?: string;
+  /** The picture hidden in the dark in a spotlight game. */
+  hiddenPicture?: ArtName;
 }
