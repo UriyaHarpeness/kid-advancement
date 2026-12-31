@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { spot } from '../../content/gamesPack';
+import { missingLetter } from '../../content/missingLetterPack';
 import { BOARDS } from './boards';
 
 describe('spotlight board', () => {
@@ -30,5 +31,29 @@ describe('spotlight board', () => {
     expect(onTouch).toHaveBeenCalled();
     const dark = scene.querySelector('.spotlight-dark') as HTMLElement;
     expect(dark.style.background).toContain('radial-gradient');
+  });
+});
+
+describe('missing letter board', () => {
+  it('shows the word with an empty slot and fills it when solved', () => {
+    const item = missingLetter('t_ml', 'easy', 'פִּי', 'ה', ['צָ', 'מָ', 'לָ'], 'פִּיצָה.', { picture: 'pizza' });
+    const props = {
+      item,
+      options: item.options,
+      ready: true,
+      solved: false,
+      stepsDone: [],
+      wrongClicks: [],
+      textStyle: {},
+      fill: (t: string) => t,
+      onAnswer: vi.fn(),
+      onTouch: vi.fn(),
+    };
+    const { rerender } = render(<BOARDS.missing_letter.Board {...props} />);
+    expect(document.querySelector('.missing-slot')?.textContent).toBe('');
+    expect(screen.getByRole('button', { name: 'צָ' })).toBeTruthy();
+
+    rerender(<BOARDS.missing_letter.Board {...props} solved />);
+    expect(document.querySelector('.missing-slot')?.textContent).toBe('צָ');
   });
 });
