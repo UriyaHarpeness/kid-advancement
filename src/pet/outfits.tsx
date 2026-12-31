@@ -56,7 +56,7 @@ export function BackWear({ body }: Pick<EquippedItems, 'body'>) {
   if (body === 'hero_cape') return <path d="M76 126 Q120 144 164 126 L180 198 Q120 212 60 198 Z" fill="#d94545" stroke="#8a2323" strokeWidth="3" />;
   if (body === 'dragon_wings') {
     return (
-      <g fill="#8a6cf0" stroke="#4b3699" strokeWidth="3" strokeLinejoin="round">
+      <g className="pet-wings" fill="#8a6cf0" stroke="#4b3699" strokeWidth="3" strokeLinejoin="round">
         <path d="M78 146 Q40 84 16 116 Q30 122 28 140 Q44 138 48 156 Q62 150 78 158 Z" />
         <path d="M162 146 Q200 84 224 116 Q210 122 212 140 Q196 138 192 156 Q178 150 162 158 Z" />
       </g>
@@ -196,5 +196,5 @@ export function StageExtras({ level, equipped }: { level: number; equipped: Equi
 
 export function Aura({ level }: { level: number }) {
   if (level < 6) return null;
-  return <circle cx="120" cy="128" r="84" fill="none" stroke={level >= 8 ? '#f5b82e' : '#8b6ce8'} strokeWidth="3" strokeDasharray="8 8" opacity="0.55" />;
+  return <circle className="pet-aura" cx="120" cy="128" r="84" fill="none" stroke={level >= 8 ? '#f5b82e' : '#8b6ce8'} strokeWidth="3" strokeDasharray="8 8" opacity="0.55" />;
 }
