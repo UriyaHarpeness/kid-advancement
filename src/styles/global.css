@@ -827,3 +827,11 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
   .bubble, .toast { top: calc(74px + env(safe-area-inset-top)); inset-inline: 84px 100px; width: fit-content; max-width: none; margin-inline: auto; }
   .toast { transform: none; left: 100px; }
 }
+
+.spotlight-scene {
+  position: relative; height: 230px; border-radius: 18px; overflow: hidden;
+  background: #1b2140; display: grid; place-items: center;
+  touch-action: none; cursor: pointer; margin-bottom: 12px;
+}
+.spotlight-scene .art { font-size: 8.5rem; }
+.spotlight-dark { position: absolute; inset: 0; pointer-events: none; }

@@ -440,6 +440,76 @@ const PICTURES = {
       <path d="M32 4l15 20h-7l13 23H11l13-23h-7z" fill="#4fae5a" />
     </>
   ),
+  brick: (
+    <>
+      <rect x="12" y="17" width="10" height="11" rx="3" fill="#e2574c" />
+      <rect x="24" y="17" width="10" height="11" rx="3" fill="#e2574c" />
+      <rect x="36" y="17" width="10" height="11" rx="3" fill="#e2574c" />
+      <rect x="48" y="17" width="10" height="11" rx="3" fill="#e2574c" transform="translate(-6)" />
+      <rect x="7" y="27" width="50" height="26" rx="4" fill="#e2574c" />
+      <path d="M12 34h40" fill="none" stroke="#f0857a" strokeWidth="3" />
+    </>
+  ),
+  pancake: (
+    <>
+      <ellipse cx="32" cy="52" rx="25" ry="6" fill="#bcd8f0" />
+      <ellipse cx="32" cy="44" rx="20" ry="7" fill="#eebd76" />
+      <ellipse cx="32" cy="36" rx="17" ry="6" fill="#f7d79a" />
+      <ellipse cx="32" cy="29" rx="13" ry="6" fill="#eebd76" />
+      <path d="M21 27q11-7 22 0-2 5-11 5t-11-5z" fill="#c97b3f" />
+      <rect x="27" y="15" width="10" height="7" rx="2" fill="#ffe98a" transform="rotate(-8 32 19)" />
+    </>
+  ),
+  race_car: (
+    <>
+      <path d="M53 7h10v5H55z" fill="#374151" />
+      <path d="M55 12l-4 11" fill="none" strokeWidth="3" />
+      <path d="M4 44l5-13q2-5 9-5h8l8-11q2-3 7-3h5q6 1 8 7l3 7q2 2 2 6v12z" fill="#e2574c" />
+      <path d="M31 24l6-9h5l5 9z" fill="#bfe9ff" />
+      <rect x="7" y="35" width="50" height="4" fill="#ffd23f" stroke="none" />
+      <circle cx="18" cy="46" r="8" fill="#374151" />
+      <circle cx="47" cy="46" r="8" fill="#374151" />
+      <circle cx="18" cy="46" r="3" fill="#cfd8e3" stroke="none" />
+      <circle cx="47" cy="46" r="3" fill="#cfd8e3" stroke="none" />
+    </>
+  ),
+  frying_pan: (
+    <>
+      <path d="M39 25L58 10l4 5L44 30z" fill="#374151" />
+      <circle cx="28" cy="34" r="18" fill="#5b6b7a" />
+      <circle cx="28" cy="34" r="13" fill="#8496a8" />
+      <circle cx="28" cy="34" r="9" fill="#f2c879" />
+      <path d="M22 30q6-4 12 0" fill="none" stroke="#fff" strokeWidth="2" />
+    </>
+  ),
+  flag: (
+    <>
+      <path d="M14 6v52" fill="none" strokeWidth="4" />
+      <rect x="16" y="8" width="38" height="24" rx="2" fill="#ffffff" />
+      <rect x="16" y="8" width="13" height="12" fill="#374151" stroke="none" />
+      <rect x="41" y="8" width="13" height="12" fill="#374151" stroke="none" />
+      <rect x="28" y="20" width="13" height="12" fill="#374151" stroke="none" />
+    </>
+  ),
+  wheel: (
+    <>
+      <circle cx="32" cy="32" r="24" fill="#374151" />
+      <circle cx="32" cy="32" r="14" fill="#cfd8e3" />
+      <path d="M32 18v28M21 21l22 22M43 21L21 43" fill="none" strokeWidth="3" />
+      <circle cx="32" cy="32" r="5" fill="#8a97a8" />
+    </>
+  ),
+  cookie: (
+    <>
+      <circle cx="32" cy="32" r="24" fill="#d99a55" />
+      <circle cx="22" cy="24" r="3" fill="#6b4226" stroke="none" />
+      <circle cx="37" cy="20" r="3" fill="#6b4226" stroke="none" />
+      <circle cx="45" cy="31" r="3" fill="#6b4226" stroke="none" />
+      <circle cx="27" cy="38" r="3" fill="#6b4226" stroke="none" />
+      <circle cx="39" cy="45" r="3" fill="#6b4226" stroke="none" />
+      <circle cx="20" cy="43" r="3" fill="#6b4226" stroke="none" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type ArtName = keyof typeof PICTURES;
