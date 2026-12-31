@@ -677,6 +677,99 @@ const PICTURES = {
       <path d="M32 12v-5" fill="none" strokeWidth="3" />
     </>
   ),
+  monkey: (
+    <>
+      <path d="M50 44q14-1 11-13" fill="none" stroke="#a86832" strokeWidth="4" />
+      <circle cx="13" cy="27" r="7" fill="#a86832" />
+      <circle cx="51" cy="27" r="7" fill="#a86832" />
+      <circle cx="13" cy="27" r="3.5" fill="#f7a8b8" stroke="none" />
+      <circle cx="51" cy="27" r="3.5" fill="#f7a8b8" stroke="none" />
+      <circle cx="32" cy="30" r="19" fill="#a86832" />
+      <ellipse cx="32" cy="33" rx="13" ry="11" fill="#f2c879" />
+      <ellipse cx="32" cy="38" rx="8" ry="6" fill="#ffe0b3" stroke="none" />
+      <circle cx="26" cy="30" r="2.5" fill={OUTLINE} stroke="none" />
+      <circle cx="38" cy="30" r="2.5" fill={OUTLINE} stroke="none" />
+      <path d="M28 42q4 3 8 0" fill="none" strokeWidth="2" />
+    </>
+  ),
+  owl: (
+    <>
+      <path d="M20 21l-4-10 10 5zM44 21l4-10-10 5z" fill="#8a5a8f" />
+      <ellipse cx="32" cy="36" rx="16" ry="20" fill="#8a5a8f" />
+      <ellipse cx="32" cy="41" rx="10" ry="13" fill="#f2e2c9" stroke="none" />
+      <ellipse cx="16" cy="38" rx="5" ry="11" fill="#6f4673" transform="rotate(12 16 38)" />
+      <ellipse cx="48" cy="38" rx="5" ry="11" fill="#6f4673" transform="rotate(-12 48 38)" />
+      <circle cx="25" cy="27" r="6" fill="#ffffff" />
+      <circle cx="39" cy="27" r="6" fill="#ffffff" />
+      <circle cx="25" cy="27" r="2.8" fill={OUTLINE} stroke="none" />
+      <circle cx="39" cy="27" r="2.8" fill={OUTLINE} stroke="none" />
+      <path d="M29 33h6l-3 4z" fill="#ffb347" />
+      <path d="M25 56v4M39 56v4" fill="none" stroke="#ff9a4a" strokeWidth="3" />
+    </>
+  ),
+  camel: (
+    <>
+      <path d="M8 34q-3 10 3 14" fill="none" stroke="#d99a55" strokeWidth="3.5" />
+      <rect x="17" y="42" width="6" height="15" rx="3" fill="#d99a55" />
+      <rect x="24" y="42" width="6" height="15" rx="3" fill="#e8b06b" />
+      <rect x="38" y="42" width="6" height="15" rx="3" fill="#d99a55" />
+      <rect x="45" y="42" width="6" height="15" rx="3" fill="#e8b06b" />
+      <ellipse cx="31" cy="37" rx="20" ry="12" fill="#e8b06b" />
+      <path d="M21 30q10-13 20 0z" fill="#e8b06b" />
+      <path d="M45 32l10-17h9l-8 19z" fill="#e8b06b" />
+      <ellipse cx="59" cy="16" rx="9" ry="7" fill="#e8b06b" />
+      <circle cx="61" cy="14" r="2" fill={OUTLINE} stroke="none" />
+      <path d="M52 9q1-4 4-5" fill="none" stroke="#d99a55" strokeWidth="3" />
+    </>
+  ),
+  dragon: (
+    <>
+      <path d="M47 44q15 2 12 11-2 7-11 4" fill="none" stroke="#58b98a" strokeWidth="5" />
+      <path d="M17 32Q4 28 3 14q9 3 14 8z" fill="#3f9e6e" />
+      <ellipse cx="32" cy="40" rx="17" ry="14" fill="#58b98a" />
+      <ellipse cx="32" cy="43" rx="10" ry="10" fill="#bfe9c9" stroke="none" />
+      <path d="M24 28l-4-8 8 3zM40 28l4-8-8 3z" fill="#ffd23f" />
+      <circle cx="32" cy="21" r="12" fill="#58b98a" />
+      <ellipse cx="32" cy="26" rx="8" ry="6" fill="#bfe9c9" stroke="none" />
+      <circle cx="27" cy="18" r="2.2" fill={OUTLINE} stroke="none" />
+      <circle cx="37" cy="18" r="2.2" fill={OUTLINE} stroke="none" />
+      <circle cx="29" cy="25" r="1.3" fill={OUTLINE} stroke="none" />
+      <circle cx="35" cy="25" r="1.3" fill={OUTLINE} stroke="none" />
+      <path d="M20 30l-4 7M16 38l-3 7" fill="none" stroke="#ffd23f" strokeWidth="3" />
+    </>
+  ),
+  snowman: (
+    <>
+      <path d="M22 30L11 21M42 30l11-9" fill="none" stroke="#8a5a2b" strokeWidth="3.5" />
+      <circle cx="32" cy="45" r="14" fill="#eef8ff" />
+      <circle cx="32" cy="28" r="10.5" fill="#eef8ff" />
+      <circle cx="32" cy="15" r="8" fill="#eef8ff" />
+      <circle cx="29" cy="14" r="1.5" fill={OUTLINE} stroke="none" />
+      <circle cx="35" cy="14" r="1.5" fill={OUTLINE} stroke="none" />
+      <path d="M32 15l9 2-9 3z" fill="#ff9a4a" stroke="none" />
+      <rect x="24" y="21" width="16" height="4.5" rx="2" fill="#ec5f6f" />
+      <rect x="35" y="24" width="5" height="9" rx="2" fill="#ec5f6f" transform="rotate(10 37 28)" />
+      <circle cx="32" cy="29" r="1.8" fill={OUTLINE} stroke="none" />
+      <circle cx="32" cy="36" r="1.8" fill={OUTLINE} stroke="none" />
+      <circle cx="32" cy="44" r="1.8" fill={OUTLINE} stroke="none" />
+      <rect x="25" y="3" width="14" height="8" rx="2" fill="#374151" />
+      <rect x="21" y="10" width="22" height="3.5" rx="1.5" fill="#374151" />
+    </>
+  ),
+  lighthouse: (
+    <>
+      <path d="M37 17L59 8v9L37 22z" fill="#ffe98a" stroke="none" />
+      <path d="M27 17L5 8v9l22 5z" fill="#ffe98a" stroke="none" />
+      <path d="M25 13l7-8 7 8z" fill="#374151" />
+      <rect x="27" y="13" width="10" height="9" fill="#ffd23f" />
+      <rect x="28" y="13" width="8" height="9" fill="#fff3b0" stroke="none" />
+      <path d="M26 22h12l2 32H24z" fill="#ec5f6f" />
+      <path d="M27 30h10l.8 6H26.2z" fill="#ffffff" stroke="none" />
+      <path d="M25.4 44h13.2l.7 6H24.7z" fill="#ffffff" stroke="none" />
+      <rect x="30" y="44" width="4.5" height="10" rx="2" fill="#5b4636" />
+      <path d="M4 57q7-5 14 0t14 0 14 0 14 0" fill="none" stroke="#69bdf0" strokeWidth="3.5" />
+    </>
+  ),
   octopus: (
     <>
       <circle cx="32" cy="24" r="16" fill="#9b6ce0" />
