@@ -85,7 +85,7 @@ describe('content validator', () => {
   });
 
   it('has no question that appears twice under different ids', () => {
-    const keys = ALL_CONTENT_ITEMS.map((i) => [i.text, i.question, ...i.options.map((o) => o.text).sort()].join('|'));
+    const keys = ALL_CONTENT_ITEMS.map((i) => [i.text, i.question, i.missingWord?.before ?? '', i.missingWord?.after ?? '', ...i.options.map((o) => o.text).sort()].join('|'));
     expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([]);
   });
 
