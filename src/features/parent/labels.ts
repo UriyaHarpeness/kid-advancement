@@ -16,6 +16,7 @@ export const SKILL_LABELS: Record<ReadingSkill, string> = {
   odd_one_out: 'יוצא דופן',
   rhyme: 'חרוזים',
   opposite: 'הפכים',
+  missing_letter: 'אות חסרה עם ניקוד',
 };
 
 export const MODE_LABELS: [ActivityRules['mode'], string][] = [

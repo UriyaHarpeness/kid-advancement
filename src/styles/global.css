@@ -836,3 +836,22 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 }
 .spotlight-scene .art { font-size: 8.5rem; }
 .spotlight-dark { position: absolute; inset: 0; pointer-events: none; }
+
+.missing-word-box {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  padding: 16px 20px; margin-bottom: 14px; border-radius: 18px;
+  background: #fff9ec; border: 2px solid #f0d9a7;
+}
+.missing-word-pic { font-size: 4rem; flex-shrink: 0; }
+.missing-word-text { font-size: 2.3rem; font-weight: 800; letter-spacing: 0.04em; color: #3c2f24; }
+.missing-slot {
+  display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em;
+  margin-inline: 2px; vertical-align: middle; border-radius: 10px;
+  border: 3px dashed #d9914a; background: #fff; color: #1f7a4c;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.missing-slot.filled {
+  border-style: solid; border-color: #25a862; background: #d5f5e1; transform: scale(1.06);
+}
+.missing-letter .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 12px; }
+.missing-letter .option-btn { font-size: 2rem; font-weight: 800; min-height: 74px; text-align: center; }

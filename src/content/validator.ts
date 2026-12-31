@@ -59,7 +59,7 @@ export function checkHebrewNikud(text: string): string[] {
 
     const first = letters[0]!;
     const second = letters[1];
-    if ('בגדכפת'.includes(first[0]!) && !first.includes(DAGESH) && !SOFT_START.has(word)) {
+    if (letters.length > 1 && 'בגדכפת'.includes(first[0]!) && !first.includes(DAGESH) && !SOFT_START.has(word)) {
       issues.push(`חסר דגש בתחילת מילה: "${word}"`);
     }
     if (second && first.includes(SHEVA)) {

@@ -31,6 +31,7 @@ export const ACTIVITIES: Record<QuestionType, ActivityRules> = {
   rhyme: { mode: 'word_games', correctCount: one },
   opposite: { mode: 'word_games', correctCount: one },
   spotlight: { mode: 'word_games', correctCount: one },
+  missing_letter: { mode: 'word_games', correctCount: one },
 };
 
 export function modeOf(item: ContentItem): ActivityRules['mode'] {

@@ -18,7 +18,8 @@ export type QuestionType =
   | 'odd_one_out'
   | 'rhyme'
   | 'opposite'
-  | 'spotlight';
+  | 'spotlight'
+  | 'missing_letter';
 
 export type ReadingSkill =
   | 'comprehension'
@@ -34,7 +35,8 @@ export type ReadingSkill =
   | 'bare_word'
   | 'odd_one_out'
   | 'rhyme'
-  | 'opposite';
+  | 'opposite'
+  | 'missing_letter';
 
 export type EarStyle = 'upright' | 'lop' | 'half_lop';
 export type FurPattern = 'solid' | 'spotted' | 'belly' | 'ear_tips' | 'sparkles';
@@ -291,4 +293,6 @@ export interface ContentItem {
   starter?: string;
   /** The picture hidden in the dark in a spotlight game. */
   hiddenPicture?: ArtName;
+  /** Word with one voweled letter left out, for `missing_letter` items. */
+  missingWord?: { before: string; after: string; picture?: ArtName };
 }
