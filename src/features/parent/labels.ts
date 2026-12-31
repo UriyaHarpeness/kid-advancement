@@ -1,5 +1,5 @@
 import type { ActivityRules } from '../../domain/activities';
-import type { Difficulty, ReadingSkill } from '../../domain/types';
+import type { Difficulty, ReadingSkill, LetterPattern } from '../../domain/types';
 
 export const SKILL_LABELS: Record<ReadingSkill, string> = {
   comprehension: 'הבנת הנקרא',
@@ -26,3 +26,15 @@ export const MODE_LABELS: [ActivityRules['mode'], string][] = [
 ];
 
 export const DIFFICULTY_LABELS: Record<Difficulty, string> = { easy: 'קל', medium: 'בינוני', hard: 'מאתגר' };
+
+export const PATTERN_LABELS: Record<LetterPattern, string> = {
+  shva_start: 'שווא בתחילת מילה',
+  shva_middle: 'שווא באמצע מילה',
+  hataf: 'חטפים',
+  soft_letters: 'ב, כ, פ בלי דגש',
+  sin: 'ש שמאלית',
+  vav_vowel: 'חולם מלא ושורוק',
+  final_letter: 'אותיות סופיות',
+  stolen_patah: 'פתח גנובה (תפוח, גבוה)',
+  long_word: 'מילים ארוכות',
+};

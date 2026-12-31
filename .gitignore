@@ -18,6 +18,8 @@ npm-debug.log*
 .idea
 
 # Test coverage
+test-results/
+playwright-report/
 coverage/
 
 # TypeScript build cache

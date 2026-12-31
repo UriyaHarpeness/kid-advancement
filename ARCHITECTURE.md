@@ -7,24 +7,28 @@ Compact reference for future work on this repo (keeps context loading fast and c
 - `npm run typecheck` — TypeScript check (`tsc -b`).
 - `npx vitest run` — full test suite (also run `VITE_HOME_PACK=off npx vitest run` before release).
 - `npm run build` — production build.
+- `npm run e2e` — Playwright against the built game (iPhone WebKit, Android landscape Chromium). `SHOTS=/some/dir` also saves screenshots. First time: `npx playwright install chromium webkit`. Runs in CI and before every deploy.
 - GitHub Pages deploys automatically on push to `main`.
 
 ## Non-Negotiable Product Rules
 1. **Child UI**: 100% Hebrew with full nikud (except words intentionally shown bare by `wordProgress.ts`).
 2. **Parent UI**: plain Hebrew without nikud.
-3. **No punishment**: no coin deduction, no stat decay, no blocking. Child plays autonomously.
+3. **No punishment**: no coin deduction, no stat decay. The only wait is the short reading time and the short stop after a mistake; `readingDelaySeconds = 0` turns both off. Child plays autonomously.
 4. **No repeats**: finished items (`state.progress.done`) never return unless `settings.allowRepeats` is explicitly enabled.
 5. **Released IDs**: never rename/delete an ID in `src/content/releasedIds.json`; always append new content/adventure ending IDs there.
 6. **Commercial pack**: trademarked characters must have `commercialPack: true` so `VITE_HOME_PACK=off` excludes them.
-7. **Storage isolation**: all keys start with `rabbit_reading_game` (IndexedDB `rabbit_reading_game_db_v1`, localStorage `rabbit_reading_game_active_session_v1` / `rabbit_reading_game_active_adventure_v1`).
+7. **Storage isolation**: all keys start with `rabbit_reading_game` (IndexedDB `rabbit_reading_game_db_v1`, localStorage `rabbit_reading_game_active_session_v1` / `rabbit_reading_game_active_adventure_v1` / `rabbit_reading_game_cloud_v1`).
 
 ## Directory Map
-- `src/App.tsx` — top-level state, screen routing, round lifecycle, sheets.
+- `src/App.tsx` — top-level state, screen routing, sheets. Rules live in `src/domain/`. Every change of the save goes through `update()`, which also tells the cloud; `put()` is only for a save taken from the cloud.
 - `src/domain/`
   - `types.ts` — all TypeScript interfaces (`GameState`, `ContentItem`, `ParentSettings`, etc.).
   - `defaults.ts` — `createDefaultGameState`, `mergeWithDefaults` (fills missing fields automatically; new optional/defaulted fields need no DB migration), `switchCharacter`.
   - `activities.ts` — registry of `QuestionType` -> `ActivityMode` & rules.
-  - `progression.ts` — `selectNextItem`, `computeAdaptiveDifficulty`, `updateReviewQueue`, `computeLevel`.
+  - `progression.ts` — `selectNextItem`, `computeAdaptiveDifficulty`, `updateReviewQueue`, `computeLevel`, `growthStep` (a star per 200 XP after stage 8, derived from XP), `computeReward(mistakes)` (15/10/6/3 coins), `mistakePauseMs`.
+  - `rewards.ts` — pure state changes: `applyCompletedItem`, `applyEnding`, `applyFeeding`, `claimDaily`.
+  - `round.ts` — `openRound`, `advanceRound`. `daily.ts` — today's mission (3 **questions**, not rounds; a new adventure ending counts too).
+  - `letterPatterns.ts` — what makes a vowelled word hard (shva, hataf...). Derived from `attempts[].decodedWords`, nothing is saved. A weak pattern, or `settings.focusPattern`, makes `selectNextItem` prefer rich texts. New pattern: `LetterPattern`, `TESTS`, `PATTERN_LABELS`.
   - `hardWords.ts` — derives hard words from `attempts` + `progress.adventureHelp`.
   - `wordProgress.ts` — tracks bare-word (no-nikud) mastery.
   - `shop.ts` & `wallet.ts` — purchase, refund, parent bonus, ledger balance.
@@ -38,9 +42,11 @@ Compact reference for future work on this repo (keeps context loading fast and c
   - `stickers.ts` — `STICKERS` & `awardStickers()`.
   - `personalize.ts` — `{name}` and `{זכר|נקבה}` substitution (`inGender`, `personalizeItem`).
   - `validator.ts` — mechanical nikud & schema checks (tested in `validator.test.ts`).
-- `src/characters/` — `CHARACTERS` list (`rabbit.ts`, `puppy.ts`, `dragon.ts`), `characterOf()`, `Avatar.tsx`.
+- `src/characters/` — `CHARACTERS` list (`rabbit.ts`, `puppy.ts`, `dragon.ts`; each has its own `words`, `reactions` and `stageTitles`), `characterGender`/`setCharacterGender` (each companion keeps its own gender), `characterOf()`, `Avatar.tsx`.
 - `src/pet/` — SVG companions (`RabbitSvg.tsx`, `PuppySvg.tsx`, `DragonSvg.tsx`, shared `outfits.tsx`, `colorUtils.ts`).
 - `src/features/` — `room/`, `reading/` (`ReadingSessionView`, `boards.tsx`, `WordHelp.tsx`), `adventure/`, `library/`, `shop/`, `customize/`, `stickers/`, `parent/` (`ParentDashboard`, `QuestionsPanel`, `CustomQuestionForm`, `SettingsPanel`, `WalletPanel`, `BackupPanel`).
+- `src/storage/` — `storage.ts` (IndexedDB, backup), `cloud.ts` + `useCloud.ts` (optional sync to one file in a **private** GitHub repo).
+  - Never overwrites blindly: writes carry the file's `sha`, and when both sides moved on a parent chooses in `CloudPanel`. The token stays in localStorage, never in the save. A newer save is not taken in the middle of reading.
 - `src/ui/` — `Art.tsx` (SVG icons), `Notice.tsx`, `NikudBar.tsx`, `Confetti.tsx`, `useWakeLock.ts`, `widgets.tsx`.
 
 ## Text Gender And Species

@@ -1,6 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react';
 import type { GameState } from '../../domain/types';
 import { computeReadingDelayMs } from '../../domain/progression';
+import { ENDING_COINS } from '../../domain/rewards';
 import { formatPetText } from '../../content';
 import { endingKey, endingKeys, type Adventure } from '../../content/adventures';
 import { characterOf } from '../../characters';
@@ -14,8 +15,6 @@ import { saveActiveAdventure, type ActiveAdventure } from '../../storage/storage
 import { useScrollReset } from '../../ui/useScrollReset';
 import { useWakeLock } from '../../ui/useWakeLock';
 import { HelpText, WordSheet } from '../reading/WordHelp';
-
-export const ENDING_COINS = 20;
 
 interface AdventureViewProps {
   /** The element that scrolls. */
