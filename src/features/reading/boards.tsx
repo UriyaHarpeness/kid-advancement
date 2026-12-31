@@ -125,6 +125,13 @@ function StepsSoFar({ item, stepsDone }: BoardProps) {
  * moves a circle of light, like a flashlight beam; the child finds the
  * picture, reads it, and then taps the matching word below.
  */
+/** Where the picture hides, fixed per question so a re-render or a rotation never moves it. */
+function hidingPlace(id: string) {
+  const n = [...id].reduce((sum, c) => sum + c.charCodeAt(0), 0);
+  // Always at mid height, so a low screen does not cut it off.
+  return { x: n % 2 ? 24 : 76, y: 50 };
+}
+
 function SpotlightBoard(props: BoardProps) {
   const { item, onTouch } = props;
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -137,8 +144,10 @@ function SpotlightBoard(props: BoardProps) {
     });
   }
 
-  const x = pos?.x ?? 50;
-  const y = pos?.y ?? 50;
+  const hidden = hidingPlace(item.id);
+  // The beam starts on the other side, so the child has to search.
+  const x = pos?.x ?? 100 - hidden.x;
+  const y = pos?.y ?? 100 - hidden.y;
   return (
     <div className="spotlight">
       <div
@@ -151,7 +160,11 @@ function SpotlightBoard(props: BoardProps) {
         role="img"
         aria-label="סְצֵנָה חֲשֵׁכָה עִם פָּנָס"
       >
-        {item.hiddenPicture && <Art name={item.hiddenPicture} />}
+        {item.hiddenPicture && (
+          <span className="spotlight-find" style={{ left: `${hidden.x}%`, top: `${hidden.y}%` }}>
+            <Art name={item.hiddenPicture} />
+          </span>
+        )}
         <div
           className="spotlight-dark"
           style={{
@@ -213,6 +226,6 @@ export const BOARDS: Record<QuestionType, BoardDef> = {
   odd_one_out: { Board: OptionsBoard, retry: 'כִּמְעַט! אֵיזוֹ מִלָּה לֹא שַׁיֶּכֶת לַקְּבוּצָה?' },
   rhyme: { Board: OptionsBoard, retry: 'כִּמְעַט! אֵיזוֹ מִלָּה נִגְמֶרֶת בְּאוֹתוֹ צְלִיל?' },
   opposite: { Board: OptionsBoard, retry: 'כִּמְעַט! מָה הֲכִי שׁוֹנֶה?' },
-  spotlight: { Board: SpotlightBoard, retry: 'כִּמְעַט! הָאֵר עַל הַתְּמוּנָה שׁוּב.' },
-  missing_letter: { Board: MissingLetterBoard, retry: 'כִּמְעַט! שִׂים לֵב לַנִּקּוּד שֶׁל הָאוֹת.' },
+  spotlight: { Board: SpotlightBoard, retry: 'כִּמְעַט! מָה רוֹאִים בְּאוֹר הַפָּנָס?' },
+  missing_letter: { Board: MissingLetterBoard, retry: 'כִּמְעַט! אֵיזֶה נִקּוּד מַתְאִים לָאוֹת?' },
 };

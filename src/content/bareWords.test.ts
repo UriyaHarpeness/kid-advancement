@@ -9,6 +9,8 @@ import { chooseBareWords, knownWords, recordWords, type WordReading } from '../d
 
 /** Written with an extra letter when there is no nikud (אוכל, לדרוך, מיהר), so there is no clash. */
 const SPELLED_APART = ['אֹכֶל', 'לִדְרֹךְ', 'מִהֵר'];
+/** The same noun before another noun (בַּחֲדַר הַשֵּׁנָה, דַּג זָהָב): the vowels differ, the meaning does not. */
+const CONSTRUCT_FORMS = ['בַּחֲדַר', 'דַּג'];
 const allWords = new Set(ALL_CONTENT_ITEMS.flatMap((i) => i.text.match(HEBREW_WORD) ?? []));
 
 describe('words without nikud', () => {
@@ -32,7 +34,7 @@ describe('words without nikud', () => {
       const found = findBareWord(w);
       if (found) bareForms.set(found.bare, w);
     }
-    const clashes = [...allWords].filter((w) => !SPELLED_APART.includes(w) && !findBareWord(w) && bareForms.has(stripNikud(w)));
+    const clashes = [...allWords].filter((w) => !SPELLED_APART.includes(w) && !CONSTRUCT_FORMS.includes(w) && !findBareWord(w) && bareForms.has(stripNikud(w)));
     expect(clashes.map((w) => `${w} / ${bareForms.get(stripNikud(w))}`).join(' ; ')).toBe('');
   });
 

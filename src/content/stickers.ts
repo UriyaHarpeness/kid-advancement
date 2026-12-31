@@ -21,7 +21,7 @@ const words = (s: GameState) => knownWords(s.progress.words).length;
 const stories = (s: GameState) => s.inventory.unlockedStoryIds.length;
 
 export const STICKERS: StickerDef[] = [
-  { id: 'first_read', title: '{קוֹרֵא מַתְחִיל|קוֹרֵאת מַתְחִילָה}', art: 'star', description: 'מְשִׁימָה רִאשׁוֹנָה', goal: 1, count: all },
+  { id: 'first_read', title: '{קוֹרֵא מַתְחִיל|קוֹרֵאת מַתְחִילָה}', art: 'star', description: 'מְשִׂימָה רִאשׁוֹנָה', goal: 1, count: all },
   { id: 'streak_3', title: 'הַתְחָלָה טוֹבָה', art: 'fire', description: 'שָׁלוֹשׁ מְשִׂימוֹת', goal: 3, count: all },
   { id: 'fashion_star', title: '{מְעַצֵּב|מְעַצֶּבֶת} אַרְנָבִים', art: 'palette', description: 'קְנִיַּת פְּרִיט בַּחֲנוּת', goal: 1, count: (s) => s.inventory.ownedItems.filter((i) => i !== 'sunny_garden').length },
   { id: 'story_hero', title: '{אוֹהֵב|אוֹהֶבֶת} סִפּוּרִים', art: 'book', description: 'סִפּוּר שָׁלֵם', goal: 1, count: stories },
@@ -43,12 +43,11 @@ export const STICKERS: StickerDef[] = [
   { id: 'words_25', title: '{צַיַּד|צַיֶּדֶת} מִלִּים', art: 'telescope', description: 'עֶשְׂרִים וְחָמֵשׁ מִלִּים בְּלִי נִקּוּד', goal: 25, count: words },
   { id: 'read_75', title: '{שׁוֹמֵר|שׁוֹמֶרֶת} הַטִּירָה', art: 'castle', description: 'שִׁבְעִים וְחָמֵשׁ מְשִׂימוֹת', goal: 75, count: all },
   { id: 'words_80', title: '{קוֹסֵם|קוֹסֶמֶת} הַמִּלִּים', art: 'wizard_hat', description: 'שְׁמוֹנִים מִלִּים בְּלִי נִקּוּד', goal: 80, count: words },
-  { id: 'spot_games_5', title: '{חוֹקֵר|חוֹקֶרֶת} בַּפָּנָס', art: 'flashlight', description: 'חֲמִשָּׁה מִשְׂחַקֵי פָּנָס', goal: 5, count: attempts((a) => a.questionId.startsWith('g_spot')) },
+  { id: 'spot_games_5', title: '{חוֹקֵר|חוֹקֶרֶת} בַּפָּנָס', art: 'flashlight', description: 'חֲמִשָּׁה מִשְׂחֲקֵי פָּנָס', goal: 5, count: attempts((a) => a.questionId.startsWith('g_spot')) },
   { id: 'pic_games_5', title: '{אוֹהֵב|אוֹהֶבֶת} תְּמוּנוֹת', art: 'search', description: 'חָמֵשׁ שְׁאֵלוֹת עִם תְּמוּנוֹת', goal: 5, count: attempts((a) => a.questionId.includes('_pic_')) },
-  { id: 'racer_10', title: '{נֶהָג מֵרוֹץ|נֶהֶגֶת מֵרוֹץ}', art: 'race_car', description: 'עֶשֶׂר מְשִׂימוֹת בַּמֵּרוֹץ', goal: 10, count: attempts((a) => a.questionId.startsWith('rc_')) },
+  { id: 'racer_10', title: '{נֶהַג|נַהֶגֶת} מֵרוֹץ', art: 'race_car', description: 'עֶשֶׂר מְשִׂימוֹת בַּמֵּרוֹץ', goal: 10, count: attempts((a) => a.questionId.startsWith('rc_')) },
   { id: 'letters_5', title: '{אַלּוּף|אַלּוּפַת} הָאוֹתִיּוֹת', art: 'magic_book', description: 'חֲמִשָּׁה מִשְׂחֲקֵי אוֹת חֲסֵרָה', goal: 5, count: attempts((a) => a.skill === 'missing_letter') },
   { id: 'stories_5', title: '{מֶלֶךְ|מַלְכַּת} הַסִּפּוּרִים', art: 'treasure', description: 'חֲמִשָּׁה סִפּוּרִים שְׁלֵמִים', goal: 5, count: stories },
-  { id: 'read_150', title: '{גִּבּוֹר|גִּבּוֹרַת} הַקְּרִיאָה', art: 'planet', description: 'מֵאָה וַחֲמִשִּׁים מְשִׂימוֹת', goal: 150, count: all },
   { id: 'odd_5', title: '{מְזַהֶה|מְזַהָה} יוֹצֵא דֹּפֶן', art: 'search', description: 'חָמֵשׁ חִידוֹת יוֹצֵא דֹּפֶן', goal: 5, count: attempts((a) => a.skill === 'odd_one_out') },
   { id: 'rhymes_5', title: '{חַרְזָן|חַרְזָנִית}', art: 'guitar', description: 'חֲמִשָּׁה חֲרוּזִים', goal: 5, count: attempts((a) => a.skill === 'rhyme') },
   { id: 'friends_2', title: 'חֲבֵרִים טוֹבִים', art: 'puppy', description: 'מִשְׂחָק עִם שְׁנֵי חֲבֵרִים', goal: 1, count: (s) => Object.keys(s.parkedCharacters).length },

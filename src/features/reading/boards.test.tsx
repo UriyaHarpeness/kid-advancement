@@ -27,6 +27,10 @@ describe('spotlight board', () => {
     expect(scene.querySelector('svg')).not.toBeNull();
     expect(screen.getByText('פִּיצָה')).toBeTruthy();
 
+    const place = scene.querySelector('.spotlight-find') as HTMLElement;
+    const beam = (scene.querySelector('.spotlight-dark') as HTMLElement).style.background;
+    expect(beam).toContain(`${100 - parseInt(place.style.left)}% ${100 - parseInt(place.style.top)}%`);
+
     fireEvent.pointerDown(scene, { clientX: 10, clientY: 10 });
     expect(onTouch).toHaveBeenCalled();
     const dark = scene.querySelector('.spotlight-dark') as HTMLElement;

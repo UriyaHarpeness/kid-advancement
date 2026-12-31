@@ -57,7 +57,7 @@ export const STORIES: Record<string, { title: string; cover: ArtName }> = {
   story_lost_cloud: { title: 'הֶעָנָן שֶׁהָלַךְ לְאִבּוּד', cover: 'umbrella' },
   story_night_train: { title: 'רַכֶּבֶת הַלַּיְלָה', cover: 'star' },
   story_paw_storm: { title: 'סְעָרָה בַּמִּפְרָץ', cover: 'puppy' },
-  story_time_crystal: { title: 'קְרִיסְטַל הַזְּמַן', cover: 'crystal' },
+  story_time_crystal: { title: 'קְרִיסְטָל הַזְּמַן', cover: 'crystal' },
   story_last_banana: { title: 'הַבָּנָנָה הָאַחֲרוֹנָה', cover: 'banana' },
   story_pika_night: { title: 'הַלַּיְלָה שֶׁל פִּיקָאצ׳וּ', cover: 'flashlight' },
   story_dino_egg: { title: 'הַבֵּיצָה שֶׁל הַדִּינוֹזָאוּר', cover: 'tree' },
