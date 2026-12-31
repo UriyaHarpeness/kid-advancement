@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { openDB } from 'idb';
 import { CHARACTERS } from '../characters';
 import { createDefaultGameState, switchCharacter } from '../domain/defaults';
@@ -91,6 +91,26 @@ describe('storage', () => {
     db.close();
     // An old backup file goes through the same upgrade.
     expect(parseImportedGameState(JSON.stringify(old)).state?.progress.done.q_1?.times).toBe(2);
+  });
+
+  it('keeps a copy of a save it could not read, before writing over it', async () => {
+    const real = createDefaultGameState();
+    real.pet.name = 'שָׁמוּר';
+    await saveGameState(real);
+
+    const broken = vi.spyOn(IDBObjectStore.prototype, 'get').mockImplementation(() => {
+      throw new Error('read failed');
+    });
+    const { state, storageWarning } = await loadGameState();
+    expect(storageWarning).not.toBeNull();
+    broken.mockRestore();
+
+    await saveGameState({ ...state, pet: { ...state.pet, name: 'חָדָשׁ' } });
+    const db = await openDB('rabbit_reading_game_db_v1', 1);
+    const copies = (await db.getAllKeys('state')).filter((k) => String(k).startsWith('game_state_unread_'));
+    expect(copies).toHaveLength(1);
+    expect((await db.get('state', copies[0]!)).pet.name).toBe('שָׁמוּר');
+    db.close();
   });
 
   it('refuses a backup from a newer version, and keeps fields it does not know', () => {

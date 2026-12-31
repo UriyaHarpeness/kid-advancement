@@ -296,10 +296,12 @@ button:disabled { cursor: default; }
 .pet-wings { animation: wing-flap 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .rabbit-mood-happy .pet-wings { animation-duration: 0.45s; }
 .sun-glow { animation: sun-pulse 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.scene-decor { animation: sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 95%; }
+.scene-plant { animation: sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 95%; }
 .shooting-star { opacity: 0; animation: shoot 9s ease-in-out infinite; }
-.scene-bubble { animation: bubble-rise 6s ease-in infinite; }
+.scene-bubble { animation: bubble-rise 6s ease-in infinite backwards; transform-box: fill-box; transform-origin: center; }
 .scene-flutter { animation: flutter 12s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+.crash { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 20px; padding: 24px; text-align: center; font-size: 1.5rem; }
 
 /* Reading */
 .reading { min-height: 100%; display: flex; flex-direction: column; max-width: 1080px; margin: 0 auto; }
@@ -856,10 +858,11 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .spotlight-scene {
   position: relative; height: 230px; border-radius: 18px; overflow: hidden;
   background-color: #1b2140;
-  background-image: radial-gradient(2px 2px at 18% 24%, rgba(255,255,255,.75), transparent), radial-gradient(1.5px 1.5px at 68% 16%, rgba(255,255,255,.6), transparent), radial-gradient(2px 2px at 82% 58%, rgba(255,255,255,.7), transparent), radial-gradient(1.5px 1.5px at 38% 72%, rgba(255,255,255,.55), transparent), radial-gradient(2px 2px at 55% 84%, rgba(255,255,255,.65), transparent); display: grid; place-items: center;
+  background-image: radial-gradient(2px 2px at 18% 24%, rgba(255,255,255,.75), transparent), radial-gradient(1.5px 1.5px at 68% 16%, rgba(255,255,255,.6), transparent), radial-gradient(2px 2px at 82% 58%, rgba(255,255,255,.7), transparent), radial-gradient(1.5px 1.5px at 38% 72%, rgba(255,255,255,.55), transparent), radial-gradient(2px 2px at 55% 84%, rgba(255,255,255,.65), transparent);
   touch-action: none; cursor: pointer; margin-bottom: 12px;
 }
-.spotlight-scene .art { font-size: 8.5rem; }
+.spotlight-find { position: absolute; transform: translate(-50%, -50%); line-height: 0; }
+.spotlight-find .art { font-size: 7rem; }
 .spotlight-dark { position: absolute; inset: 0; pointer-events: none; }
 
 .missing-word-box {

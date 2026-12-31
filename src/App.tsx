@@ -27,6 +27,8 @@ import { Icon, type IconName } from './ui/Icon';
 import { Sheet } from './ui/widgets';
 import type { ArtName } from './ui/Art';
 import { useScrollReset } from './ui/useScrollReset';
+import { Notice, useNotice } from './ui/Notice';
+import { playSound, type SoundKind } from './audio/soundEngine';
 
 const AdventureView = lazy(() => import('./features/adventure/AdventureView').then((m) => ({ default: m.AdventureView })));
 const LibraryView = lazy(() => import('./features/library/LibraryView').then((m) => ({ default: m.LibraryView })));
@@ -39,8 +41,6 @@ const ParentDashboard = lazy(() => import('./features/parent/ParentDashboard').t
 function LazyView({ children }: { children: ReactNode }) {
   return <Suspense fallback={null}>{children}</Suspense>;
 }
-import { Notice, useNotice } from './ui/Notice';
-import { playSound, type SoundKind } from './audio/soundEngine';
 
 type Tab = 'room' | 'shop' | 'library' | 'stickers' | 'customize';
 type Screen = Tab | 'reading' | 'adventure' | 'round_done' | 'parent_gate' | 'parent_dashboard';
@@ -307,34 +307,34 @@ export function App() {
 
         {screen === 'adventure' && (
           <LazyView>
-          <AdventureView
-            scroller={screenRef}
-            state={state}
-            adventures={adventures}
-            initialAdventure={savedAdventure}
-            onStep={() => sound('click')}
-            onChoose={(adventure, from, to) => update((prev) => stepInAdventure(prev, adventure, from, to))}
-            onRestart={(id) => update((prev) => leaveAdventure(prev, id))}
-            onHelpWord={(word) =>
-              update((prev) => {
-                const { [word]: _old, ...others } = prev.progress.adventureHelp;
-                const adventureHelp = Object.fromEntries([...Object.entries(others).slice(-19), [word, new Date().toISOString()]]);
-                return { ...prev, progress: { ...prev.progress, adventureHelp } };
-              })
-            }
-            onEnding={(key) => {
-              const before = stateRef.current;
-              update((prev) => applyEnding(prev, key));
-              const grew = stateRef.current.pet.level > before.pet.level;
-              sound(grew ? 'levelUp' : 'success');
-              return { isNew: !before.inventory.foundEndings.includes(key), grew };
-            }}
-            onExit={() => {
-              setSavedAdventure(null);
-              saveActiveAdventure(null);
-              setScreen('room');
-            }}
-          />
+            <AdventureView
+              scroller={screenRef}
+              state={state}
+              adventures={adventures}
+              initialAdventure={savedAdventure}
+              onStep={() => sound('click')}
+              onChoose={(adventure, from, to) => update((prev) => stepInAdventure(prev, adventure, from, to))}
+              onRestart={(id) => update((prev) => leaveAdventure(prev, id))}
+              onHelpWord={(word) =>
+                update((prev) => {
+                  const { [word]: _old, ...others } = prev.progress.adventureHelp;
+                  const adventureHelp = Object.fromEntries([...Object.entries(others).slice(-19), [word, new Date().toISOString()]]);
+                  return { ...prev, progress: { ...prev.progress, adventureHelp } };
+                })
+              }
+              onEnding={(key) => {
+                const before = stateRef.current;
+                update((prev) => applyEnding(prev, key));
+                const grew = stateRef.current.pet.level > before.pet.level;
+                sound(grew ? 'levelUp' : 'success');
+                return { isNew: !before.inventory.foundEndings.includes(key), grew };
+              }}
+              onExit={() => {
+                setSavedAdventure(null);
+                saveActiveAdventure(null);
+                setScreen('room');
+              }}
+            />
           </LazyView>
         )}
 
@@ -344,19 +344,19 @@ export function App() {
 
         {screen === 'customize' && (
           <LazyView>
-          <CustomizeView
-            state={state}
-            onUpdateAppearance={(appearance) => update((prev) => ({ ...prev, appearance }))}
-            onSwitchCharacter={(next) => {
-              sound('click');
-              update((prev) => switchCharacter(prev, next));
-            }}
-            onPetGender={(petGender) => {
-              sound('click');
-              update((prev) => ({ ...prev, settings: { ...prev.settings, petGender } }));
-            }}
-            onOpenName={() => setSheet('name')}
-          />
+            <CustomizeView
+              state={state}
+              onUpdateAppearance={(appearance) => update((prev) => ({ ...prev, appearance }))}
+              onSwitchCharacter={(next) => {
+                sound('click');
+                update((prev) => switchCharacter(prev, next));
+              }}
+              onPetGender={(petGender) => {
+                sound('click');
+                update((prev) => ({ ...prev, settings: { ...prev.settings, petGender } }));
+              }}
+              onOpenName={() => setSheet('name')}
+            />
           </LazyView>
         )}
         {screen === 'shop' && (
@@ -379,66 +379,66 @@ export function App() {
         )}
         {screen === 'parent_dashboard' && (
           <LazyView>
-          <ParentDashboard
-            state={state}
-            allItems={allItems}
-            adventures={adventures}
-            onBonus={(amount) => {
-              const { state: next, txId } = giveBonus(stateRef.current, amount);
-              update(() => next);
-              notify(amount === 1 ? 'נוסף מטבע אחד' : `נוספו ${amount} מטבעות`, () => update((prev) => undoBonus(prev, txId)));
-            }}
-            onUndoBonus={(txId) => {
-              update((prev) => undoBonus(prev, txId));
-              notify('הבונוס בוטל');
-            }}
-            onBackedUp={(lastBackupAt) => update((prev) => ({ ...prev, lastBackupAt }))}
-            onAddCustom={(item) => {
-              update((prev) => ({
-                ...prev,
-                customQuestions: [...prev.customQuestions, item],
-                settings: { ...prev.settings, reviewedQuestionIds: withItem(prev.settings.reviewedQuestionIds, item.id) },
-              }));
-              notify('השאלה האישית נוספה');
-            }}
-            onDeleteCustom={(id) => {
-              update((prev) => ({
-                ...prev,
-                customQuestions: prev.customQuestions.filter((q) => q.id !== id),
-                settings: { ...prev.settings, reviewedQuestionIds: prev.settings.reviewedQuestionIds.filter((q) => q !== id) },
-              }));
-              notify('השאלה נמחקה');
-            }}
-            onRefund={(purchase) => {
-              update((prev) => refundPurchase(prev, purchase.tx.id));
-              notify(`הקנייה בוטלה, ${-purchase.tx.amount} מטבעות הוחזרו`);
-            }}
-            storageWarning={storageWarning}
-            notify={notify}
-            onUpdateSettings={(change) => update((prev) => ({ ...prev, settings: change(prev.settings) }))}
-            onCharacterGender={(c, g) => update((prev) => setCharacterGender(prev, c, g))}
-            onRename={rename}
-            onImportState={(next) => {
-              saveActiveSession(null);
-              saveActiveAdventure(null);
-              setSavedAdventure(null);
-              setRound(null);
-              const before = stateRef.current;
-              update(() => next);
-              setScreen('room');
-              notify('הגיבוי שוחזר', () => update(() => before));
-            }}
-            onReset={() => {
-              saveActiveSession(null);
-              saveActiveAdventure(null);
-              setSavedAdventure(null);
-              setRound(null);
-              update((prev) => ({ ...createDefaultGameState(), settings: prev.settings, customQuestions: prev.customQuestions }));
-              setScreen('room');
-            }}
-            onClose={() => setScreen('room')}
-            cloud={cloud}
-          />
+            <ParentDashboard
+              state={state}
+              allItems={allItems}
+              adventures={adventures}
+              onBonus={(amount) => {
+                const { state: next, txId } = giveBonus(stateRef.current, amount);
+                update(() => next);
+                notify(amount === 1 ? 'נוסף מטבע אחד' : `נוספו ${amount} מטבעות`, () => update((prev) => undoBonus(prev, txId)));
+              }}
+              onUndoBonus={(txId) => {
+                update((prev) => undoBonus(prev, txId));
+                notify('הבונוס בוטל');
+              }}
+              onBackedUp={(lastBackupAt) => update((prev) => ({ ...prev, lastBackupAt }))}
+              onAddCustom={(item) => {
+                update((prev) => ({
+                  ...prev,
+                  customQuestions: [...prev.customQuestions, item],
+                  settings: { ...prev.settings, reviewedQuestionIds: withItem(prev.settings.reviewedQuestionIds, item.id) },
+                }));
+                notify('השאלה האישית נוספה');
+              }}
+              onDeleteCustom={(id) => {
+                update((prev) => ({
+                  ...prev,
+                  customQuestions: prev.customQuestions.filter((q) => q.id !== id),
+                  settings: { ...prev.settings, reviewedQuestionIds: prev.settings.reviewedQuestionIds.filter((q) => q !== id) },
+                }));
+                notify('השאלה נמחקה');
+              }}
+              onRefund={(purchase) => {
+                update((prev) => refundPurchase(prev, purchase.tx.id));
+                notify(`הקנייה בוטלה, ${-purchase.tx.amount} מטבעות הוחזרו`);
+              }}
+              storageWarning={storageWarning}
+              notify={notify}
+              onUpdateSettings={(change) => update((prev) => ({ ...prev, settings: change(prev.settings) }))}
+              onCharacterGender={(c, g) => update((prev) => setCharacterGender(prev, c, g))}
+              onRename={rename}
+              onImportState={(next) => {
+                saveActiveSession(null);
+                saveActiveAdventure(null);
+                setSavedAdventure(null);
+                setRound(null);
+                const before = stateRef.current;
+                update(() => next);
+                setScreen('room');
+                notify('הגיבוי שוחזר', () => update(() => before));
+              }}
+              onReset={() => {
+                saveActiveSession(null);
+                saveActiveAdventure(null);
+                setSavedAdventure(null);
+                setRound(null);
+                update((prev) => ({ ...createDefaultGameState(), settings: prev.settings, customQuestions: prev.customQuestions }));
+                setScreen('room');
+              }}
+              onClose={() => setScreen('room')}
+              cloud={cloud}
+            />
           </LazyView>
         )}
       </div>

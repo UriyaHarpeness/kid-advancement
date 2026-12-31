@@ -19,6 +19,9 @@ let memoryStateFallback: GameState | null = null;
 let memorySessionFallback: ActiveSession | null = null;
 let memoryAdventureFallback: ActiveAdventure | null = null;
 
+/** The save on the device could not be read, so it must not be overwritten without a copy. */
+let unreadSave = false;
+
 let connection: Promise<IDBPDatabase> | null = null;
 
 /** One connection for the whole game, so saves reach the disk in order. A lost one is opened again. */
@@ -38,13 +41,24 @@ function forgetDb() {
   connection = null;
 }
 
+/** Browsers sometimes fail the first read after waking up, so it tries twice. */
+async function readStored(): Promise<unknown> {
+  try {
+    return await (await getDb()).get(STORE_NAME, STATE_KEY);
+  } catch {
+    forgetDb();
+    return (await getDb()).get(STORE_NAME, STATE_KEY);
+  }
+}
+
 export async function loadGameState(): Promise<{
   state: GameState;
   storageWarning: string | null;
 }> {
   try {
+    const stored = await readStored();
     const db = await getDb();
-    const stored = await db.get(STORE_NAME, STATE_KEY);
+    unreadSave = false;
     if (!stored) {
       return { state: createDefaultGameState(), storageWarning: null };
     }
@@ -58,6 +72,7 @@ export async function loadGameState(): Promise<{
     return { state: merged, storageWarning: null };
   } catch {
     forgetDb();
+    unreadSave = true;
     return {
       state: memoryStateFallback ?? createDefaultGameState(),
       storageWarning: 'לא ניתן לגשת לאחסון המקומי; הנתונים נשמרים בזיכרון זמני בלבד.',
@@ -80,6 +95,11 @@ export async function saveGameState(state: GameState): Promise<{
 
   try {
     const db = await getDb();
+    if (unreadSave) {
+      const old = await db.get(STORE_NAME, STATE_KEY);
+      if (old) await db.put(STORE_NAME, old, `${STATE_KEY}_unread_${Date.now()}`);
+      unreadSave = false;
+    }
     await db.put(STORE_NAME, normalized, STATE_KEY);
     return { ok: true, storageWarning: null };
   } catch {

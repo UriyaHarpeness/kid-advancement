@@ -21,7 +21,7 @@ export function missingLetter(
     type: 'missing_letter',
     skill: 'missing_letter',
     world: 'words',
-    text: extra.text ?? 'הִסְתַּכֵּל עַל הַתְּמוּנָה וְהַשְׁלֵם אֶת הַמִּלָּה.',
+    text: extra.text ?? 'בַּמִּלָּה שֶׁל הַתְּמוּנָה חֲסֵרָה אוֹת אַחַת.',
     question: 'אֵיזוֹ אוֹת עִם נִקּוּד חֲסֵרָה?',
     explanation,
     missingWord: { before, after, picture: extra.picture },

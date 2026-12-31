@@ -49,6 +49,11 @@ Compact reference for future work on this repo (keeps context loading fast and c
   - Never overwrites blindly: writes carry the file's `sha`, and when both sides moved on a parent chooses in `CloudPanel`. The token stays in localStorage, never in the save. A newer save is not taken in the middle of reading.
 - `src/ui/` — `Art.tsx` (SVG icons), `Notice.tsx`, `NikudBar.tsx`, `Confetti.tsx`, `useWakeLock.ts`, `widgets.tsx`.
 
+## Failure Handling
+- `src/ui/staleBuild.ts` reloads once when an open page asks for a chunk that a new release removed. `src/ui/ErrorBoundary.tsx` shows a reload button instead of a blank page.
+- `storage.ts` reads the save twice. If it still fails, the old save is copied to `game_state_unread_<time>` before anything is written over it.
+- `nikudRegressions.test.ts` lists nikud mistakes that shipped once. `validator.ts` only checks the shape of nikud, so passing it does not prove a word is right. Add every newly found mistake to the list.
+
 ## Text Gender And Species
 - `{male|female}` in texts follows the **companion** (`petGender`). Never use it to address the child in a question.
 - To address the child in `read_and_do`, `order_words`, `match_pairs`: write the male imperative and list its female form in `TO_A_GIRL` (`personalize.ts`).
