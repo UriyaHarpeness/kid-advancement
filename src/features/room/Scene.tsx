@@ -39,13 +39,16 @@ export function Scene({ id }: { id: string }) {
       <rect width="400" height="600" fill="url(#sceneSky)" />
       {p.night ? (
         <>
-          {STARS.map(([x, y]) => <circle key={x} cx={x} cy={y} r="2.5" fill="#fff" className="twinkle" />)}
+          {STARS.map(([x, y], i) => (
+            <circle key={x} cx={x} cy={y} r="2.5" fill="#fff" className="twinkle" style={{ animationDelay: `${(i * 0.45).toFixed(2)}s` }} />
+          ))}
+          <line x1="60" y1="80" x2="115" y2="110" stroke="#fff9d6" strokeWidth="2.5" strokeLinecap="round" className="shooting-star" />
           {isEvening && <Art name="moon" className="scene-moon" x="306" y="236" width="62" height="62" />}
         </>
       ) : (
         <>
           <circle cx="196" cy="128" r="34" fill="#ffd84d" />
-          <circle cx="196" cy="128" r="48" fill="#ffd84d" opacity="0.25" />
+          <circle cx="196" cy="128" r="48" fill="#ffd84d" opacity="0.25" className="sun-glow" />
         </>
       )}
       {!p.night && (
@@ -61,13 +64,25 @@ export function Scene({ id }: { id: string }) {
           </g>
         </g>
       )}
+      {!p.night && (id === 'sunny_garden' || id === 'magic_forest' || id === 'dino_valley') && (
+        <g className="scene-flutter">
+          <Art name="butterfly" x="72" y="290" width="28" height="28" />
+        </g>
+      )}
+      {id === 'ocean_world' && (
+        <g fill="none" stroke="#fff" strokeWidth="2" opacity="0.7">
+          <circle cx="75" cy="480" r="6" className="scene-bubble" />
+          <circle cx="325" cy="460" r="4.5" className="scene-bubble" style={{ animationDelay: '2.2s' }} />
+          <circle cx="260" cy="500" r="7" className="scene-bubble" style={{ animationDelay: '4.1s' }} />
+        </g>
+      )}
       <path d="M0 420 Q90 330 200 400 T400 370 V600 H0Z" fill={p.far} />
       <path d="M0 460 Q120 400 240 445 T400 430 V600 H0Z" fill={p.near} />
       <path d="M0 505 Q200 465 400 505 V600 H0Z" fill={p.ground} />
       {isEvening && <path d="M0 420 Q90 330 200 400 T400 370 V600 H0Z" fill="#1d2a5c" opacity="0.28" />}
-      <Art name={p.decor[0]} x="40" y="452" width="44" height="44" />
-      <Art name={p.decor[1]} x="306" y="434" width="50" height="50" />
-      <Art name={p.decor[2]} x="292" y="528" width="34" height="34" />
+      <g className="scene-decor"><Art name={p.decor[0]} x="40" y="452" width="44" height="44" /></g>
+      <g className="scene-decor" style={{ animationDelay: '1.1s' }}><Art name={p.decor[1]} x="306" y="434" width="50" height="50" /></g>
+      <g className="scene-decor" style={{ animationDelay: '2.2s' }}><Art name={p.decor[2]} x="292" y="528" width="34" height="34" /></g>
     </svg>
   );
 }

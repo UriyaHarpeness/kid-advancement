@@ -39,7 +39,7 @@ export function PuppySvg({
         <path d="M 80 140 Q 48 182 58 210 L 182 210 Q 192 182 160 140 Z" fill="#e53935" stroke={OUTLINE} strokeWidth="3" />
       )}
       {equipped.body === 'dragon_wings' && (
-        <g fill="#6d4aff" stroke={OUTLINE} strokeWidth="3">
+        <g className="pet-wings" fill="#6d4aff" stroke={OUTLINE} strokeWidth="3">
           <path d="M 82 145 C 32 108 16 144 46 164 C 34 176 58 188 84 172 Z" />
           <path d="M 158 145 C 208 108 224 144 194 164 C 206 176 182 188 156 172 Z" />
         </g>
@@ -47,6 +47,7 @@ export function PuppySvg({
 
       {/* Wagging tail */}
       <path
+        className="pet-tail"
         d="M 162 172 Q 196 154 188 130 Q 178 138 164 160"
         fill={`url(#${furId})`}
         stroke={OUTLINE}

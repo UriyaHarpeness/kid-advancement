@@ -46,6 +46,7 @@ export function RabbitSvg({
       {/* Level 6-8 aura */}
       {level >= 6 && (
         <circle
+          className="pet-aura"
           cx="120"
           cy="128"
           r="84"
@@ -59,7 +60,7 @@ export function RabbitSvg({
 
       {/* Back equipment: wings or cape */}
       {equipped.body === 'dragon_wings' && (
-        <g>
+        <g className="pet-wings">
           <path
             d="M72 130 Q30 95 42 152 Q62 156 78 148 Z"
             fill="#56b881"
