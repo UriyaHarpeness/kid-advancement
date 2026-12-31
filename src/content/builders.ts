@@ -69,6 +69,29 @@ export function picAsk(
   };
 }
 
+export function soundGame(
+  id: string,
+  difficulty: Difficulty,
+  type: 'rhyme' | 'opposite',
+  text: string,
+  question: string,
+  options: string[],
+  explanation: string,
+): ContentItem {
+  return {
+    id,
+    status: 'draft',
+    difficulty,
+    type,
+    skill: type,
+    world: 'words',
+    text,
+    question,
+    explanation,
+    options: options.map((label, i) => ({ id: OPTION_IDS[i]!, text: label, isCorrect: i === 0 })),
+  };
+}
+
 export function asHomePack(items: ContentItem[]): ContentItem[] {
   return items.map((item) => ({ ...item, commercialPack: true }));
 }

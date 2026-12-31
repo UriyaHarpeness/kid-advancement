@@ -510,6 +510,114 @@ const PICTURES = {
       <circle cx="20" cy="43" r="3" fill="#6b4226" stroke="none" />
     </>
   ),
+  fish: (
+    <>
+      <path d="M42 32l16-13v26z" fill="#ff8a3c" />
+      <path d="M6 32Q24 12 46 32Q24 52 6 32z" fill="#ff9a4a" />
+      <path d="M26 21q7 11 0 22" fill="none" stroke="#ffd23f" strokeWidth="4" />
+      <path d="M32 24q6 8 0 16" fill="none" stroke="#ffd23f" strokeWidth="4" />
+      <circle cx="17" cy="29" r="3" fill={OUTLINE} stroke="none" />
+    </>
+  ),
+  bird: (
+    <>
+      <path d="M14 42q-5-17 9-24 13-7 26 2l9 7-10 3q2 12-8 18-15 8-26-6z" fill="#69bdf0" />
+      <circle cx="46" cy="23" r="9" fill="#69bdf0" />
+      <path d="M54 21l9 3-9 4z" fill="#ffb347" />
+      <ellipse cx="29" cy="35" rx="10" ry="6" fill="#4c9be0" transform="rotate(-18 29 35)" />
+      <circle cx="48" cy="21" r="2.5" fill={OUTLINE} stroke="none" />
+      <path d="M24 49v7M40 47v7" fill="none" strokeWidth="3" />
+    </>
+  ),
+  cat: (
+    <>
+      <path d="M15 26l-3-13 13 6zM49 26l3-13-13 6z" fill="#f2c879" />
+      <path d="M17 22l-1-6 7 3zM47 22l1-6-7 3z" fill="#f7a8b8" stroke="none" />
+      <circle cx="32" cy="35" r="20" fill="#f2c879" />
+      <circle cx="25" cy="33" r="3" fill={OUTLINE} stroke="none" />
+      <circle cx="39" cy="33" r="3" fill={OUTLINE} stroke="none" />
+      <path d="M29 40h6l-3 4z" fill="#ec5f8f" stroke="none" />
+      <path d="M32 44v3M32 47q-4 4-8 1M32 47q4 4 8 1" fill="none" strokeWidth="2" />
+      <path d="M10 38H20M11 45l9-2M54 38H44M53 45l-9-2" fill="none" strokeWidth="1.8" />
+    </>
+  ),
+  butterfly: (
+    <>
+      <ellipse cx="19" cy="26" rx="13" ry="9" fill="#9b6ce0" transform="rotate(-30 19 26)" />
+      <ellipse cx="45" cy="26" rx="13" ry="9" fill="#9b6ce0" transform="rotate(30 45 26)" />
+      <ellipse cx="20" cy="42" rx="11" ry="8" fill="#ec5f8f" transform="rotate(25 20 42)" />
+      <ellipse cx="44" cy="42" rx="11" ry="8" fill="#ec5f8f" transform="rotate(-25 44 42)" />
+      <ellipse cx="32" cy="34" rx="4" ry="15" fill="#5b4636" stroke="none" />
+      <circle cx="32" cy="18" r="5" fill="#5b4636" stroke="none" />
+      <path d="M29 14Q22 6 15 8M35 14q7-8 14-6" fill="none" strokeWidth="2.5" />
+      <circle cx="19" cy="25" r="3" fill="#fff" stroke="none" />
+      <circle cx="45" cy="25" r="3" fill="#fff" stroke="none" />
+    </>
+  ),
+  bee: (
+    <>
+      <ellipse cx="26" cy="20" rx="10" ry="6" fill="#cfe9ff" transform="rotate(-25 26 20)" />
+      <ellipse cx="40" cy="20" rx="10" ry="6" fill="#cfe9ff" transform="rotate(25 40 20)" />
+      <ellipse cx="32" cy="38" rx="17" ry="13" fill="#ffd23f" />
+      <path d="M26 27q-2 11 0 22M36 26q2 12 0 24" fill="none" stroke="#5b4636" strokeWidth="5" />
+      <circle cx="20" cy="35" r="2.5" fill={OUTLINE} stroke="none" />
+      <path d="M49 38l8 2-8 3z" fill="#5b4636" stroke="none" />
+    </>
+  ),
+  rainbow: (
+    <>
+      <path d="M8 50a24 24 0 0 1 48 0" fill="none" stroke="#ec5f6f" strokeWidth="6" />
+      <path d="M14 50a18 18 0 0 1 36 0" fill="none" stroke="#ff9a4a" strokeWidth="6" />
+      <path d="M20 50a12 12 0 0 1 24 0" fill="none" stroke="#ffd23f" strokeWidth="6" />
+      <ellipse cx="10" cy="50" rx="10" ry="6" fill="#ffffff" />
+      <ellipse cx="54" cy="50" rx="10" ry="6" fill="#ffffff" />
+    </>
+  ),
+  train: (
+    <>
+      <circle cx="16" cy="12" r="4" fill="#eef2f7" />
+      <circle cx="22" cy="8" r="5" fill="#eef2f7" />
+      <rect x="12" y="16" width="8" height="12" fill="#374151" />
+      <rect x="7" y="27" width="37" height="18" rx="4" fill="#5fb85a" />
+      <rect x="34" y="15" width="17" height="18" rx="3" fill="#3f9e4d" />
+      <rect x="38" y="18" width="9" height="8" fill="#bfe9ff" stroke="none" />
+      <rect x="11" y="31" width="8" height="8" fill="#bfe9ff" stroke="none" />
+      <rect x="22" y="31" width="8" height="8" fill="#bfe9ff" stroke="none" />
+      <circle cx="16" cy="49" r="6" fill="#374151" />
+      <circle cx="32" cy="49" r="6" fill="#374151" />
+      <circle cx="46" cy="49" r="6" fill="#374151" />
+    </>
+  ),
+  boat: (
+    <>
+      <path d="M34 36V10l17 19z" fill="#fff4dd" />
+      <path d="M34 36V16l-13 15z" fill="#ffd9a0" />
+      <path d="M34 8v30" fill="none" strokeWidth="3" />
+      <path d="M34 8l10 3-10 4z" fill="#ec5f6f" stroke="none" />
+      <path d="M7 36h50l-7 15H15z" fill="#b8743a" />
+      <path d="M4 56q7-5 14 0t14 0 14 0 14 0" fill="none" stroke="#69bdf0" strokeWidth="3" />
+    </>
+  ),
+  plane: (
+    <>
+      <path d="M10 30l-3-13h9l9 12z" fill="#e2574c" />
+      <path d="M6 38q27-14 52-5l-2 9q-26 6-50-4z" fill="#eef2f7" />
+      <path d="M30 40l9 13h-9l-7-11z" fill="#69bdf0" />
+      <circle cx="22" cy="35" r="3" fill="#69bdf0" stroke="none" />
+      <circle cx="32" cy="34" r="3" fill="#69bdf0" stroke="none" />
+      <circle cx="42" cy="34" r="3" fill="#69bdf0" stroke="none" />
+    </>
+  ),
+  turtle: (
+    <>
+      <ellipse cx="44" cy="47" rx="7" ry="4" fill="#a5d68f" />
+      <ellipse cx="20" cy="47" rx="7" ry="4" fill="#a5d68f" />
+      <ellipse cx="30" cy="36" rx="20" ry="14" fill="#7cc576" />
+      <path d="M18 32q12-8 24 0M22 42q8-6 16 0" fill="none" stroke="#4f9f57" strokeWidth="2.5" />
+      <circle cx="52" cy="31" r="8" fill="#a5d68f" />
+      <circle cx="55" cy="29" r="2" fill={OUTLINE} stroke="none" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type ArtName = keyof typeof PICTURES;

@@ -41,6 +41,8 @@ const ITEMS: ShopItem[] = [
   { id: 'food_golden_carrot', name: 'גֶּזֶר זָהָב', category: 'food', price: 25, art: 'golden_carrot' },
   { id: 'food_apple', name: 'תַּפּוּחַ אָדֹם', category: 'food', price: 10, art: 'apple' },
   { id: 'food_pizza', name: 'פִּיצַת "אֵשׁ גָּלַקְטִית"', category: 'food', price: 35, art: 'pizza' },
+  { id: 'food_pancake', name: 'פַּנְקֵייקִים חַמִּים', category: 'food', price: 20, art: 'pancake' },
+  { id: 'food_cookie', name: 'עוּגִיָּה', category: 'food', price: 15, art: 'cookie' },
 
   // Hats
   { id: 'rescue_helmet', name: 'קַסְדַּת חִלּוּץ', category: 'hat', price: 45, art: 'rescue_helmet' },
@@ -77,6 +79,8 @@ const ITEMS: ShopItem[] = [
   { id: 'dino_valley', name: 'עֵמֶק הַדִּינוֹזָאוּרִים', category: 'background', price: 95, art: 'dinosaur' },
   { id: 'cloud_kingdom', name: 'מַמְלֶכֶת הָעֲנָנִים', category: 'background', price: 110, art: 'castle' },
   { id: 'crystal_planet', name: 'כּוֹכַב הַקְּרִיסְטָלִים', category: 'background', price: 180, art: 'crystal' },
+  { id: 'race_track', name: 'מִסְלוּל מֵרוֹץ', category: 'background', price: 120, art: 'flag' },
+  { id: 'bakery', name: 'מַאֲפִיָּה חַמָּה', category: 'background', price: 100, art: 'pancake' },
 
   { id: 'rescue_bay', name: 'מִפְרַץ הַהַרְפַּתְקָאוֹת', category: 'background', price: 90, art: 'puppy', commercialPack: true },
 
@@ -86,6 +90,8 @@ const ITEMS: ShopItem[] = [
   { id: 'toy_guitar', name: 'גִּיטָרָה קְטַנָּה', category: 'toy', price: 75, art: 'guitar' },
   { id: 'toy_drums', name: 'מַעֲרֶכֶת תֻּפִּים', category: 'toy', price: 95, art: 'drum' },
   { id: 'toy_rocket', name: 'טִיל קַרְטוֹן', category: 'toy', price: 140, art: 'rocket' },
+  { id: 'toy_racecar', name: 'מְכוֹנִית מֵרוֹץ קְטַנָּה', category: 'toy', price: 90, art: 'race_car' },
+  { id: 'toy_pan', name: 'מַחֲבַת פַּנְקֵייקִים', category: 'toy', price: 70, art: 'frying_pan' },
   { id: 'toy_pokeball', name: 'הַכַּדּוּר שֶׁל פִּיקָאצ׳וּ', category: 'toy', price: 70, art: 'pokeball', commercialPack: true },
 ];
 

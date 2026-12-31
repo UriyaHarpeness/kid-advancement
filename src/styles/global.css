@@ -830,7 +830,8 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 
 .spotlight-scene {
   position: relative; height: 230px; border-radius: 18px; overflow: hidden;
-  background: #1b2140; display: grid; place-items: center;
+  background-color: #1b2140;
+  background-image: radial-gradient(2px 2px at 18% 24%, rgba(255,255,255,.75), transparent), radial-gradient(1.5px 1.5px at 68% 16%, rgba(255,255,255,.6), transparent), radial-gradient(2px 2px at 82% 58%, rgba(255,255,255,.7), transparent), radial-gradient(1.5px 1.5px at 38% 72%, rgba(255,255,255,.55), transparent), radial-gradient(2px 2px at 55% 84%, rgba(255,255,255,.65), transparent); display: grid; place-items: center;
   touch-action: none; cursor: pointer; margin-bottom: 12px;
 }
 .spotlight-scene .art { font-size: 8.5rem; }

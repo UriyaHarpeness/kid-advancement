@@ -46,6 +46,8 @@ const TOY_SOUNDS: Record<string, SoundKind> = {
   toy_drums: 'drum',
   toy_guitar: 'guitar',
   toy_rocket: 'whoosh',
+  toy_racecar: 'whoosh',
+  toy_pan: 'bubble',
 };
 
 /** The rabbit visibly grows from stage to stage. */
