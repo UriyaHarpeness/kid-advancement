@@ -46,6 +46,7 @@ export const STICKERS: StickerDef[] = [
   { id: 'spot_games_5', title: '{חוֹקֵר|חוֹקֶרֶת} בַּפָּנָס', art: 'flashlight', description: 'חֲמִשָּׁה מִשְׂחַקֵי פָּנָס', goal: 5, count: attempts((a) => a.questionId.startsWith('g_spot')) },
   { id: 'pic_games_5', title: '{אוֹהֵב|אוֹהֶבֶת} תְּמוּנוֹת', art: 'search', description: 'חָמֵשׁ שְׁאֵלוֹת עִם תְּמוּנוֹת', goal: 5, count: attempts((a) => a.questionId.includes('_pic_')) },
   { id: 'racer_10', title: '{נֶהָג מֵרוֹץ|נֶהֶגֶת מֵרוֹץ}', art: 'race_car', description: 'עֶשֶׂר מְשִׂימוֹת בַּמֵּרוֹץ', goal: 10, count: attempts((a) => a.questionId.startsWith('rc_')) },
+  { id: 'letters_5', title: '{אַלּוּף|אַלּוּפַת} הָאוֹתִיּוֹת', art: 'magic_book', description: 'חֲמִשָּׁה מִשְׂחֲקֵי אוֹת חֲסֵרָה', goal: 5, count: attempts((a) => a.skill === 'missing_letter') },
   { id: 'odd_5', title: '{מְזַהֶה|מְזַהָה} יוֹצֵא דֹּפֶן', art: 'search', description: 'חָמֵשׁ חִידוֹת יוֹצֵא דֹּפֶן', goal: 5, count: attempts((a) => a.skill === 'odd_one_out') },
   { id: 'rhymes_5', title: '{חַרְזָן|חַרְזָנִית}', art: 'guitar', description: 'חֲמִשָּׁה חֲרוּזִים', goal: 5, count: attempts((a) => a.skill === 'rhyme') },
   { id: 'friends_2', title: 'חֲבֵרִים טוֹבִים', art: 'puppy', description: 'מִשְׂחָק עִם שְׁנֵי חֲבֵרִים', goal: 1, count: (s) => Object.keys(s.parkedCharacters).length },

@@ -164,6 +164,31 @@ function SpotlightBoard(props: BoardProps) {
   );
 }
 
+/**
+ * A big voweled word with one letter missing (and an optional picture beside
+ * it). When the child taps the right voweled letter, it pops into the slot.
+ */
+function MissingLetterBoard(props: BoardProps) {
+  const { item, solved } = props;
+  const mw = item.missingWord;
+  const answer = item.options.find((o) => o.isCorrect)?.text ?? '';
+  return (
+    <div className="missing-letter">
+      {mw && (
+        <div className="missing-word-box" aria-live="polite">
+          {mw.picture && <Art name={mw.picture} className="missing-word-pic" />}
+          <span className="missing-word-text">
+            {mw.before}
+            <span className={`missing-slot ${solved ? 'filled' : ''}`}>{solved ? answer : ''}</span>
+            {mw.after}
+          </span>
+        </div>
+      )}
+      <OptionsBoard {...props} />
+    </div>
+  );
+}
+
 interface BoardDef {
   Board: ComponentType<BoardProps>;
   /** Shown between the question and the board. */
@@ -189,4 +214,5 @@ export const BOARDS: Record<QuestionType, BoardDef> = {
   rhyme: { Board: OptionsBoard, retry: 'כִּמְעַט! אֵיזוֹ מִלָּה נִגְמֶרֶת בְּאוֹתוֹ צְלִיל?' },
   opposite: { Board: OptionsBoard, retry: 'כִּמְעַט! מָה הֲכִי שׁוֹנֶה?' },
   spotlight: { Board: SpotlightBoard, retry: 'כִּמְעַט! הָאֵר עַל הַתְּמוּנָה שׁוּב.' },
+  missing_letter: { Board: MissingLetterBoard, retry: 'כִּמְעַט! שִׂים לֵב לַנִּקּוּד שֶׁל הָאוֹת.' },
 };
