@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ActivityMode, GameState, RoundSoFar } from './domain/types';
 import { dailyOf, dailyReady } from './domain/daily';
 import { applyCompletedItem, applyEnding, applyFeeding, claimDaily, withItem, type CompletedItem } from './domain/rewards';
@@ -18,20 +18,27 @@ import type { CharacterMood } from './characters/types';
 import { characterOf } from './characters';
 import { ReadingSessionView } from './features/reading/ReadingSessionView';
 import { RoundDone } from './features/reading/RoundDone';
-import { AdventureView } from './features/adventure/AdventureView';
 import { RoomView } from './features/room/RoomView';
 import { DailySheet, GiftSheet } from './features/room/DailySheet';
 import { FoodSheet, GrowthSheet, NameSheet } from './features/room/sheets';
-import { LibraryView } from './features/library/LibraryView';
-import { CustomizeView } from './features/customize/CustomizeView';
-import { ShopView } from './features/shop/ShopView';
-import { StickersView, type CollectionTab } from './features/stickers/StickersView';
+import type { CollectionTab } from './features/stickers/StickersView';
 import { ParentGate } from './features/parent/ParentGate';
-import { ParentDashboard } from './features/parent/ParentDashboard';
 import { Icon, type IconName } from './ui/Icon';
 import { Sheet } from './ui/widgets';
 import type { ArtName } from './ui/Art';
 import { useScrollReset } from './ui/useScrollReset';
+
+const AdventureView = lazy(() => import('./features/adventure/AdventureView').then((m) => ({ default: m.AdventureView })));
+const LibraryView = lazy(() => import('./features/library/LibraryView').then((m) => ({ default: m.LibraryView })));
+const CustomizeView = lazy(() => import('./features/customize/CustomizeView').then((m) => ({ default: m.CustomizeView })));
+const ShopView = lazy(() => import('./features/shop/ShopView').then((m) => ({ default: m.ShopView })));
+const StickersView = lazy(() => import('./features/stickers/StickersView').then((m) => ({ default: m.StickersView })));
+const ParentDashboard = lazy(() => import('./features/parent/ParentDashboard').then((m) => ({ default: m.ParentDashboard })));
+
+/** Heavy secondary screens load on demand; the room and the reading loop stay eager. */
+function LazyView({ children }: { children: ReactNode }) {
+  return <Suspense fallback={null}>{children}</Suspense>;
+}
 import { Notice, useNotice } from './ui/Notice';
 import { playSound, type SoundKind } from './audio/soundEngine';
 
@@ -299,6 +306,7 @@ export function App() {
         )}
 
         {screen === 'adventure' && (
+          <LazyView>
           <AdventureView
             scroller={screenRef}
             state={state}
@@ -327,6 +335,7 @@ export function App() {
               setScreen('room');
             }}
           />
+          </LazyView>
         )}
 
         {screen === 'round_done' && round && (
@@ -334,6 +343,7 @@ export function App() {
         )}
 
         {screen === 'customize' && (
+          <LazyView>
           <CustomizeView
             state={state}
             onUpdateAppearance={(appearance) => update((prev) => ({ ...prev, appearance }))}
@@ -347,14 +357,28 @@ export function App() {
             }}
             onOpenName={() => setSheet('name')}
           />
+          </LazyView>
         )}
-        {screen === 'shop' && <ShopView state={state} onBuyOrEquip={handleShop} />}
-        {screen === 'library' && <LibraryView state={state} items={allItems} adventures={adventures} onPlayStory={(id) => startRound('story', id)} />}
-        {screen === 'stickers' && <StickersView state={state} tab={collectionTab} onTab={setCollectionTab} />}
+        {screen === 'shop' && (
+          <LazyView>
+            <ShopView state={state} onBuyOrEquip={handleShop} />
+          </LazyView>
+        )}
+        {screen === 'library' && (
+          <LazyView>
+            <LibraryView state={state} items={allItems} adventures={adventures} onPlayStory={(id) => startRound('story', id)} />
+          </LazyView>
+        )}
+        {screen === 'stickers' && (
+          <LazyView>
+            <StickersView state={state} tab={collectionTab} onTab={setCollectionTab} />
+          </LazyView>
+        )}
         {screen === 'parent_gate' && (
           <ParentGate onUnlock={() => setScreen('parent_dashboard')} onCancel={() => setScreen('room')} />
         )}
         {screen === 'parent_dashboard' && (
+          <LazyView>
           <ParentDashboard
             state={state}
             allItems={allItems}
@@ -415,6 +439,7 @@ export function App() {
             onClose={() => setScreen('room')}
             cloud={cloud}
           />
+          </LazyView>
         )}
       </div>
 

@@ -31,6 +31,8 @@ async function enterParentArea() {
   const [a, b] = document.querySelector('.gate-sum')!.textContent!.split('×').map(Number);
   fireEvent.change(document.querySelector('#gate-input')!, { target: { value: String(a! * b!) } });
   fireEvent.click(screen.getByRole('button', { name: 'כניסה' }));
+  // The dashboard loads lazily; wait until its tabs are on screen.
+  await screen.findByRole('button', { name: 'שאלות' });
 }
 
 describe('read-and-do round', () => {
@@ -164,7 +166,7 @@ describe('word games and the rabbit at home', () => {
     await saveGameState(state);
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'חֲנוּת' }));
-    const carrot = screen.getByRole('button', { name: /גֶּזֶר טָרִי/ });
+    const carrot = await screen.findByRole('button', { name: /גֶּזֶר טָרִי/ });
     expect(carrot).toBeDisabled();
     expect(carrot).toHaveTextContent('מָלֵא');
     fireEvent.click(carrot);
@@ -213,7 +215,7 @@ describe('word games and the rabbit at home', () => {
   it('rewards a new adventure ending once, and not when it is read again', async () => {
     await home();
     fireEvent.click(await screen.findByRole('button', { name: 'הַרְפַּתְקָה' }));
-    fireEvent.click(screen.getByRole('button', { name: /הַמְּעָרָה הַנּוֹצֶצֶת/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /הַמְּעָרָה הַנּוֹצֶצֶת/ }));
     const walk = async () => {
       for (const label of ['לְהִכָּנֵס אֶל הָאוֹר', 'לָתֵת לוֹ מַיִם']) {
         const choice = screen.getByRole('button', { name: label });
@@ -236,7 +238,7 @@ describe('word games and the rabbit at home', () => {
   it('plays the story that was chosen in the library, to its end', async () => {
     await home();
     fireEvent.click(await screen.findByRole('button', { name: 'סִפּוּרִים' }));
-    fireEvent.click(screen.getByRole('button', { name: /הֶעָנָן שֶׁהָלַךְ לְאִבּוּד/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /הֶעָנָן שֶׁהָלַךְ לְאִבּוּד/ }));
     for (const id of ['s_cloud_1', 's_cloud_2', 's_cloud_3', 's_cloud_4']) {
       const item = ALL_CONTENT_ITEMS.find((i) => i.id === id)!;
       expect(document.querySelector('.question-prompt')).toHaveTextContent(item.question);
@@ -279,7 +281,7 @@ describe('word games and the rabbit at home', () => {
     await saveGameState(state);
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'סִפּוּרִים' }));
-    fireEvent.click(screen.getByRole('button', { name: /הֶעָנָן שֶׁהָלַךְ לְאִבּוּד/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /הֶעָנָן שֶׁהָלַךְ לְאִבּוּד/ }));
     expect(screen.getByText(/בֶּלָּה מָצְאָה/)).toBeInTheDocument();
   });
 
@@ -448,7 +450,7 @@ it('resumes an unfinished adventure after a reload', async () => {
   await saveGameState(state);
   render(<App />);
   fireEvent.click(await screen.findByRole('button', { name: 'הַרְפַּתְקָה' }));
-  fireEvent.click(screen.getByRole('button', { name: /הַמְּעָרָה הַנּוֹצֶצֶת/ }));
+  fireEvent.click(await screen.findByRole('button', { name: /הַמְּעָרָה הַנּוֹצֶצֶת/ }));
   const choice = screen.getByRole('button', { name: 'לְהִכָּנֵס אֶל הָאוֹר' });
   await waitFor(() => expect(choice).toBeEnabled());
   fireEvent.click(choice);
@@ -470,7 +472,7 @@ it('keeps the place in an adventure after closing it', async () => {
   await saveGameState(state);
   render(<App />);
   fireEvent.click(await screen.findByRole('button', { name: 'הַרְפַּתְקָה' }));
-  fireEvent.click(screen.getByRole('button', { name: /הַמְּעָרָה הַנּוֹצֶצֶת/ }));
+  fireEvent.click(await screen.findByRole('button', { name: /הַמְּעָרָה הַנּוֹצֶצֶת/ }));
   const choice = screen.getByRole('button', { name: 'לְהִכָּנֵס אֶל הָאוֹר' });
   await waitFor(() => expect(choice).toBeEnabled());
   fireEvent.click(choice);
@@ -596,7 +598,7 @@ it('switches between companions and saves custom parent questions', async () => 
   await saveGameState(state);
   render(<App />);
   fireEvent.click(await screen.findByRole('button', { name: 'עִצּוּב' }));
-  fireEvent.click(screen.getByRole('button', { name: 'כְּלַבְלַב' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'כְּלַבְלַב' }));
   await waitFor(async () => expect((await loadGameState()).state.activeCharacter).toBe('puppy'));
 
   fireEvent.click(screen.getByRole('button', { name: 'הַבַּיִת' }));

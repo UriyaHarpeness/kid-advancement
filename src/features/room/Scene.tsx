@@ -15,6 +15,8 @@ const PALETTES: Record<string, Palette> = {
   cloud_kingdom: { sky: ['#9db8ff', '#fbe6ff'], far: '#ffffff', near: '#f1f3ff', ground: '#dfe6ff', decor: ['star', 'castle', 'star'] },
   rescue_bay: { sky: ['#7fd0ff', '#e6f8ff'], far: '#6cc3ec', near: '#3f9fd8', ground: '#f3d99b', decor: ['puppy', 'umbrella', 'star'] },
   crystal_planet: { sky: ['#1c1b4b', '#6a4bb8'], far: '#7d62cf', near: '#5f48ae', ground: '#46358c', night: true, decor: ['crystal', 'rocket', 'crystal'] },
+  race_track: { sky: ['#ffb973', '#ffe6c9'], far: '#9aa5b1', near: '#7d8894', ground: '#565d66', decor: ['flag', 'wheel', 'race_car'] },
+  bakery: { sky: ['#ffe3b3', '#fff6e0'], far: '#f2c879', near: '#e8a04c', ground: '#c97b3f', decor: ['pancake', 'pizza', 'frying_pan'] },
   ocean_world: { sky: ['#2689b8', '#7ed4ec'], far: '#1c729c', near: '#155c80', ground: '#e9cf96', decor: ['water', 'bubbles', 'star'] },
   dino_valley: { sky: ['#ffb973', '#fff0c2'], far: '#8eb868', near: '#6d9b4f', ground: '#567f3d', decor: ['tree', 'mushroom', 'sunflower'] },
 };
