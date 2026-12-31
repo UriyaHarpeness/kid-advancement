@@ -28,6 +28,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # A broken screen must not reach the child.
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run e2e
       # Well-known characters are included only while the repository variable
       # HOME_PACK is "on".
       - run: npm run build -- --base=/${{ github.event.repository.name }}/

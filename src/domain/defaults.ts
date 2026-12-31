@@ -58,6 +58,7 @@ export function createDefaultGameState(now: Date = new Date()): GameState {
       allowRepeats: false,
       nikud: 'auto',
       focusSkill: null,
+      focusPattern: null,
     },
     progress: {
       done: {},

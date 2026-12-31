@@ -807,3 +807,23 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .word-card { background: #fff3c9; border-radius: 16px; padding: 8px 18px; min-height: 48px; font-size: 1.25rem; font-weight: 700; box-shadow: 0 3px 0 #f0dc9a; }
 .word-card.started { background: var(--paper); box-shadow: 0 3px 0 var(--line); color: var(--ink-soft); }
 .word-card .bar { height: 6px; }
+
+/* After a mistake: back to the text */
+.look-again { animation: look-again 1.2s ease-in-out infinite alternate; }
+@keyframes look-again { to { box-shadow: 0 0 0 5px var(--sun); } }
+@media (prefers-reduced-motion: reduce) { .look-again { animation: none; box-shadow: 0 0 0 5px var(--sun); } }
+
+.toast { width: max-content; max-width: calc(100% - 32px); text-align: center; }
+.daily-steps-big { font-size: 2rem; gap: 8px; justify-content: center; }
+.hud-next { display: inline-flex; align-items: center; gap: 2px; }
+.hud-next b { font-size: 1rem; }
+.growth-stars { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.cloud-steps { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+.cloud-form { display: grid; gap: 10px; }
+.cloud-form .set-input { width: 100%; }
+
+/* Under the level, between the buttons and the gift, so it does not hide a grown companion's face */
+@media (orientation: portrait) {
+  .bubble, .toast { top: calc(74px + env(safe-area-inset-top)); inset-inline: 84px 100px; width: fit-content; max-width: none; margin-inline: auto; }
+  .toast { transform: none; left: 100px; }
+}

@@ -1,5 +1,6 @@
 import { modeOf } from './activities';
 import { hardWords, hasWord } from './hardWords';
+import { patternStats, richestIn } from './letterPatterns';
 import { isWordGameOpen } from './wordProgress';
 import type {
   ActivityMode,
@@ -52,6 +53,18 @@ export function computeLevel(xp: number): GrowthStage {
 
 export function getNextStage(level: number): GrowthStage | null {
   return GROWTH_STAGES.find((s) => s.level === level + 1) ?? null;
+}
+
+/** How much reading adds one more star after the last stage. */
+const XP_PER_STAR = 200;
+
+/** Growth never ends: after the last stage every bit of reading leads to another star. */
+export function growthStep(xp: number): { level: number; stars: number; share: number } {
+  const { level, minXp } = computeLevel(xp);
+  const next = getNextStage(level);
+  if (next) return { level, stars: 0, share: (xp - minXp) / (next.minXp - minXp) };
+  const extra = xp - minXp;
+  return { level, stars: Math.floor(extra / XP_PER_STAR), share: (extra % XP_PER_STAR) / XP_PER_STAR };
 }
 
 export function countWords(text: string): number {
@@ -164,8 +177,20 @@ export function updateReviewQueue(
   ];
 }
 
-export function computeReward(firstTryCorrect: boolean): { coins: number; xp: number } {
-  return firstTryCorrect ? { coins: 15, xp: 20 } : { coins: 12, xp: 15 };
+const REWARDS = [{ coins: 15, xp: 20 }, { coins: 10, xp: 15 }, { coins: 6, xp: 10 }, { coins: 3, xp: 6 }];
+
+/** Reading pays more than guessing, and finishing always pays something. */
+export function computeReward(mistakes: number): { coins: number; xp: number } {
+  return REWARDS[Math.min(mistakes, REWARDS.length - 1)]!;
+}
+
+/**
+ * A short stop after a mistake, to look at the text again. Longer when the taps
+ * come too fast for reading, short where trying is part of the game.
+ */
+export function mistakePauseMs(mistakes: number, quick: boolean, trying: boolean): number {
+  if (trying) return quick ? 2000 : 1000;
+  return Math.min(8000, 1500 + mistakes * 1500 + (quick ? 2000 : 0));
 }
 
 export function shuffleArray<T>(items: T[], rng: () => number = Math.random): T[] {
@@ -179,6 +204,7 @@ export function shuffleArray<T>(items: T[], rng: () => number = Math.random): T[
 
 const HARD_WORD_SHARE = 0.6;
 const FOCUS_SHARE = 0.7;
+const PATTERN_SHARE = 0.5;
 /** Ids of questions that parents wrote. */
 export const CUSTOM_PREFIX = 'custom_';
 
@@ -281,6 +307,12 @@ export function selectNextItem(
   // New texts with words that needed help come more often, but not always, so rounds stay varied.
   const hard = hardWords(attempts, allItems, state.progress.adventureHelp);
   const practice = base.filter((i) => hasWord(i, hard));
-  const candidates = practice.length > 0 && Math.random() < HARD_WORD_SHARE ? practice : base;
+  let candidates = base;
+  if (practice.length > 0 && Math.random() < HARD_WORD_SHARE) candidates = practice;
+  else {
+    const pattern = settings.focusPattern ?? patternStats(attempts, allItems).find((s) => s.weak)?.pattern;
+    const rich = pattern ? richestIn(base, pattern) : [];
+    if (rich.length > 0 && Math.random() < PATTERN_SHARE) candidates = rich;
+  }
   return candidates[Math.floor(Math.random() * candidates.length)] ?? null;
 }
