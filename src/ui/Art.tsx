@@ -677,6 +677,60 @@ const PICTURES = {
       <path d="M32 12v-5" fill="none" strokeWidth="3" />
     </>
   ),
+  octopus: (
+    <>
+      <circle cx="32" cy="24" r="16" fill="#9b6ce0" />
+      <circle cx="26" cy="23" r="2.5" fill={OUTLINE} stroke="none" />
+      <circle cx="38" cy="23" r="2.5" fill={OUTLINE} stroke="none" />
+      <path d="M28 29q4 3 8 0" fill="none" strokeWidth="2" />
+      <path d="M18 36q-8 10-4 18M24 38q-4 12 0 18M32 39v17M40 38q4 12 0 18M46 36q8 10 4 18" fill="none" stroke="#9b6ce0" strokeWidth="5" />
+    </>
+  ),
+  penguin: (
+    <>
+      <ellipse cx="32" cy="36" rx="17" ry="21" fill="#374151" />
+      <ellipse cx="32" cy="39" rx="11" ry="15" fill="#ffffff" stroke="none" />
+      <circle cx="27" cy="24" r="2.5" fill="#ffffff" stroke="none" />
+      <circle cx="37" cy="24" r="2.5" fill="#ffffff" stroke="none" />
+      <circle cx="27" cy="24" r="1.2" fill={OUTLINE} stroke="none" />
+      <circle cx="37" cy="24" r="1.2" fill={OUTLINE} stroke="none" />
+      <path d="M28 28h8l-4 5z" fill="#ff9a4a" />
+      <ellipse cx="24" cy="56" rx="6" ry="3" fill="#ff9a4a" />
+      <ellipse cx="40" cy="56" rx="6" ry="3" fill="#ff9a4a" />
+    </>
+  ),
+  volcano: (
+    <>
+      <path d="M6 56L24 22h16l18 34z" fill="#8a5a3b" />
+      <path d="M24 22q4 9 8 4t8-4q-3 10-16 0z" fill="#ff6b35" />
+      <path d="M32 20q-4-8-10-10M32 20q4-9 10-11M32 20V7" fill="none" stroke="#ff9a4a" strokeWidth="3.5" />
+      <circle cx="22" cy="9" r="3" fill="#ffd23f" stroke="none" />
+      <circle cx="42" cy="8" r="3" fill="#ffd23f" stroke="none" />
+    </>
+  ),
+  planet: (
+    <>
+      <circle cx="32" cy="32" r="16" fill="#f2b84b" />
+      <ellipse cx="32" cy="32" rx="27" ry="8" fill="none" stroke="#69bdf0" strokeWidth="4.5" transform="rotate(-20 32 32)" />
+      <path d="M20 26q12-4 24 0" fill="none" stroke="#d98b32" strokeWidth="3" />
+    </>
+  ),
+  treasure: (
+    <>
+      <rect x="8" y="28" width="48" height="26" rx="4" fill="#a86832" />
+      <path d="M8 28q0-14 24-14t24 14z" fill="#c97e3e" />
+      <rect x="8" y="26" width="48" height="5" fill="#ffd23f" />
+      <rect x="28" y="24" width="8" height="12" rx="2" fill="#ffd23f" />
+      <circle cx="32" cy="30" r="1.8" fill={OUTLINE} stroke="none" />
+    </>
+  ),
+  kite: (
+    <>
+      <path d="M32 6l18 20-18 20-18-20z" fill="#ec5f6f" />
+      <path d="M32 6v40M14 26h36" fill="none" stroke="#ffd23f" strokeWidth="2.5" />
+      <path d="M32 46q6 6-2 10t6 4" fill="none" strokeWidth="2.5" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type ArtName = keyof typeof PICTURES;
