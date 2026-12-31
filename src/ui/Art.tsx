@@ -618,6 +618,65 @@ const PICTURES = {
       <circle cx="55" cy="29" r="2" fill={OUTLINE} stroke="none" />
     </>
   ),
+  lion: (
+    <>
+      <circle cx="32" cy="33" r="24" fill="#d97a34" />
+      <circle cx="17" cy="17" r="6" fill="#f2b84b" />
+      <circle cx="47" cy="17" r="6" fill="#f2b84b" />
+      <circle cx="32" cy="34" r="16" fill="#f7c96b" />
+      <circle cx="26" cy="31" r="2.5" fill={OUTLINE} stroke="none" />
+      <circle cx="38" cy="31" r="2.5" fill={OUTLINE} stroke="none" />
+      <path d="M29 37h6l-3 4z" fill={OUTLINE} stroke="none" />
+      <path d="M32 41q-4 4-7 1M32 41q4 4 7 1" fill="none" strokeWidth="2" />
+    </>
+  ),
+  elephant: (
+    <>
+      <ellipse cx="14" cy="31" rx="10" ry="15" fill="#9fb0c2" />
+      <ellipse cx="50" cy="31" rx="10" ry="15" fill="#9fb0c2" />
+      <circle cx="32" cy="30" r="16" fill="#b4c4d4" />
+      <path d="M28 36q0 16 10 18 4 0 4-5-6 0-6-13" fill="#b4c4d4" />
+      <circle cx="26" cy="27" r="2.5" fill={OUTLINE} stroke="none" />
+      <circle cx="38" cy="27" r="2.5" fill={OUTLINE} stroke="none" />
+    </>
+  ),
+  whale: (
+    <>
+      <path d="M46 36l12-10v16z" fill="#4c9be0" />
+      <path d="M8 38q2-20 22-20t20 18q0 12-18 14H14q-6 0-6-12z" fill="#4c9be0" />
+      <path d="M12 42q14 6 28 2" fill="none" stroke="#dceeff" strokeWidth="5" />
+      <circle cx="19" cy="32" r="2.5" fill={OUTLINE} stroke="none" />
+      <path d="M28 18V9M28 9q-5-5-9-2M28 9q5-5 9-2" fill="none" stroke="#69bdf0" strokeWidth="2.5" />
+    </>
+  ),
+  robot: (
+    <>
+      <path d="M32 14V7" fill="none" strokeWidth="3" />
+      <circle cx="32" cy="6" r="3" fill="#ec5f6f" />
+      <rect x="16" y="14" width="32" height="22" rx="6" fill="#9fb0c2" />
+      <circle cx="25" cy="24" r="3.5" fill="#ffd23f" />
+      <circle cx="39" cy="24" r="3.5" fill="#ffd23f" />
+      <path d="M25 31h14" fill="none" strokeWidth="2.5" />
+      <rect x="18" y="38" width="28" height="18" rx="4" fill="#69bdf0" />
+      <rect x="26" y="43" width="12" height="8" rx="2" fill="#fff4dd" />
+    </>
+  ),
+  ice_cream: (
+    <>
+      <path d="M20 34h24L32 58z" fill="#e8b06b" />
+      <circle cx="24" cy="29" r="9" fill="#f7a8b8" />
+      <circle cx="40" cy="29" r="9" fill="#fff2b0" />
+      <circle cx="32" cy="19" r="9" fill="#9be0b8" />
+      <circle cx="32" cy="9" r="3.5" fill="#ec4b5d" />
+    </>
+  ),
+  tent: (
+    <>
+      <path d="M6 52L32 12l26 40z" fill="#ff9a4a" />
+      <path d="M24 52l8-18 8 18z" fill="#5b4636" />
+      <path d="M32 12v-5" fill="none" strokeWidth="3" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type ArtName = keyof typeof PICTURES;
