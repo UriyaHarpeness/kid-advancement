@@ -38,7 +38,7 @@ const ITEMS: ShopItem[] = [
   { id: 'food_carrot', name: 'גֶּזֶר טָרִי', category: 'food', price: 8, art: 'carrot' },
   { id: 'food_berry', name: 'תּוּת יַעַר', category: 'food', price: 12, art: 'berry' },
   { id: 'food_banana', name: 'בָּנָנָה', category: 'food', price: 14, art: 'banana' },
-  { id: 'food_golden_carrot', name: 'גֶּזֶר זָהֹב', category: 'food', price: 25, art: 'golden_carrot' },
+  { id: 'food_golden_carrot', name: 'גֶּזֶר זָהָב', category: 'food', price: 25, art: 'golden_carrot' },
   { id: 'food_apple', name: 'תַּפּוּחַ אָדֹם', category: 'food', price: 10, art: 'apple' },
   { id: 'food_pizza', name: 'פִּיצַת "אֵשׁ גָּלַקְטִית"', category: 'food', price: 35, art: 'pizza' },
 
@@ -68,7 +68,7 @@ const ITEMS: ShopItem[] = [
 
   // Hand
   { id: 'magic_book', name: 'סֵפֶר קְסָמִים', category: 'hand', price: 75, art: 'magic_book' },
-  { id: 'golden_carrot_wand', name: 'שַׁרְבִיט גֶּזֶר זָהֹב', category: 'hand', price: 110, art: 'golden_carrot_wand' },
+  { id: 'golden_carrot_wand', name: 'שַׁרְבִיט גֶּזֶר זָהָב', category: 'hand', price: 110, art: 'golden_carrot_wand' },
 
   // Backgrounds
   { id: 'sunny_garden', name: 'גִּנָּה שְׁטוּפַת שֶׁמֶשׁ', category: 'background', price: 0, art: 'sunflower' },

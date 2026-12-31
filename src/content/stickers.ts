@@ -21,7 +21,7 @@ const words = (s: GameState) => knownWords(s.progress.words).length;
 const stories = (s: GameState) => s.inventory.unlockedStoryIds.length;
 
 export const STICKERS: StickerDef[] = [
-  { id: 'first_read', title: '{קוֹרֵא מַתְחִיל|קוֹרֵאת מַתְחִילָה}', art: 'star', description: 'מְשִׂימָה רִאשׁוֹנָה', goal: 1, count: all },
+  { id: 'first_read', title: '{קוֹרֵא מַתְחִיל|קוֹרֵאת מַתְחִילָה}', art: 'star', description: 'מְשִׁימָה רִאשׁוֹנָה', goal: 1, count: all },
   { id: 'streak_3', title: 'הַתְחָלָה טוֹבָה', art: 'fire', description: 'שָׁלוֹשׁ מְשִׂימוֹת', goal: 3, count: all },
   { id: 'fashion_star', title: '{מְעַצֵּב|מְעַצֶּבֶת} אַרְנָבִים', art: 'palette', description: 'קְנִיַּת פְּרִיט בַּחֲנוּת', goal: 1, count: (s) => s.inventory.ownedItems.filter((i) => i !== 'sunny_garden').length },
   { id: 'story_hero', title: '{אוֹהֵב|אוֹהֶבֶת} סִפּוּרִים', art: 'book', description: 'סִפּוּר שָׁלֵם', goal: 1, count: stories },
