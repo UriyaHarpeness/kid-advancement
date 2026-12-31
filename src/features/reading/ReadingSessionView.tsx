@@ -2,19 +2,21 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import type {
   ActiveSession,
   ActivityMode,
-  AttemptRecord,
   ClickEvent,
   ContentItem,
-  GameState, RoundSoFar,
+  GameState,
+  RoundSoFar,
 } from '../../domain/types';
+import type { CompletedItem } from '../../domain/rewards';
 import {
   computeReadingDelayMs,
   computeReward,
   detectSuspectedGuess,
+  mistakePauseMs,
   shuffleArray,
 } from '../../domain/progression';
 import { ACTIVITIES } from '../../domain/activities';
-import { chooseBareWords, type WordReading } from '../../domain/wordProgress';
+import { chooseBareWords } from '../../domain/wordProgress';
 import { findBareWord } from '../../content/bareWords';
 import { formatPetText } from '../../content';
 import { loadActiveSession, saveActiveSession } from '../../storage/storage';
@@ -26,15 +28,6 @@ import { Art } from '../../ui/Art';
 import { useWakeLock } from '../../ui/useWakeLock';
 import { BOARDS, type BoardProps } from './boards';
 import { HelpText, WordSheet } from './WordHelp';
-
-export interface CompletedItem extends Omit<WordReading, 'day'> {
-  attempt: AttemptRecord;
-  coins: number;
-  xp: number;
-  stars: number;
-  storyGroupId?: string | null;
-  item: ContentItem;
-}
 
 interface ReadingSessionViewProps {
   state: GameState;
@@ -92,10 +85,18 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
   const [reward, setReward] = useState<{ coins: number; stars: number } | null>(null);
   const [openWord, setOpenWord] = useState<string | null>(null);
   const solved = reward !== null;
+  /** Length of the stop after the last mistake, or 0. */
+  const [pause, setPause] = useState(0);
   const solvedRef = useRef(false);
   const nextRef = useRef<HTMLButtonElement>(null);
 
   useWakeLock(true);
+
+  useEffect(() => {
+    if (pause === 0) return;
+    const timer = window.setTimeout(() => setPause(0), pause);
+    return () => window.clearTimeout(timer);
+  }, [pause]);
 
   useEffect(() => {
     if (!solvedRef.current) saveActiveSession(session);
@@ -159,11 +160,17 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
   }
 
   function answer(optionId: string, isCorrect: boolean, isLast: boolean) {
-    if (!session.delayCompleted || solvedRef.current || stepsDone.includes(optionId)) return;
+    if (!session.delayCompleted || pause > 0 || solvedRef.current || stepsDone.includes(optionId)) return;
     const clickSequence = [...session.clickSequence, clickEvent(optionId, isCorrect)];
 
     if (!isCorrect) {
       playSound('wrong', settings.soundEnabled);
+      // Parents who turned waiting off get none here either.
+      if (settings.readingDelaySeconds !== 0) {
+        const [before, now] = [clickSequence.at(-2), clickSequence.at(-1)!];
+        const quick = now.elapsedMsFromUnlock - (before?.elapsedMsFromUnlock ?? 0) < 1500;
+        setPause(mistakePauseMs(wrongCount + 1, quick, item.type === 'match_pairs' || item.type === 'order_words'));
+      }
       setSession((prev) => ({
         ...prev,
         wrongClicks: [...prev.wrongClicks, optionId],
@@ -185,7 +192,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
     solvedRef.current = true;
     playSound('success', settings.soundEnabled);
     const firstTryCorrect = wrongCount === 0;
-    const { coins, xp } = computeReward(firstTryCorrect);
+    const { coins, xp } = computeReward(wrongCount);
     setSession((prev) => ({ ...prev, stepsDone: nextSteps, clickSequence }));
     const stars = Math.max(1, 3 - wrongCount);
     setReward({ coins, stars });
@@ -252,7 +259,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
   const board: BoardProps = {
     item,
     options,
-    ready: session.delayCompleted,
+    ready: session.delayCompleted && pause === 0,
     solved,
     stepsDone,
     wrongClicks: session.wrongClicks,
@@ -280,7 +287,7 @@ export function ReadingSessionView(props: ReadingSessionViewProps) {
 
       <div className="reading-body">
         <section className="text-pane">
-          <div className="text-card">
+          <div className={`text-card ${pause > 0 ? 'look-again' : ''}`}>
             {item.clues ? (
               <ol className="clues" style={textStyle}>
                 {item.clues.map((clue, i) =>

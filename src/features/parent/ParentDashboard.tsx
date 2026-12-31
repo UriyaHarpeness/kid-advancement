@@ -25,7 +25,10 @@ import { Icon } from '../../ui/Icon';
 import { downloadFile } from '../../ui/files';
 import type { Notify } from '../../ui/Notice';
 import { exportGameStateJson } from '../../storage/storage';
+import type { Cloud } from '../../storage/useCloud';
 import { BackupPanel } from './BackupPanel';
+import { CloudPanel } from './CloudPanel';
+import { PatternPanel } from './PatternPanel';
 import { MODE_LABELS, SKILL_LABELS } from './labels';
 import { NO_FILTER, type QuestionFilter } from './questionFilter';
 import { WalletPanel } from './WalletPanel';
@@ -49,6 +52,7 @@ interface ParentDashboardProps {
   onImportState: (nextState: GameState) => void;
   onReset: () => void;
   onClose: () => void;
+  cloud: Cloud;
 }
 
 const LOG_PAGE = 50;
@@ -71,6 +75,7 @@ export function ParentDashboard({
   onImportState,
   onReset,
   onClose,
+  cloud,
 }: ParentDashboardProps) {
   const fill = (text: string) => formatPetText(text, state.pet.name);
   const [tab, setTab] = useState<'overview' | 'log' | 'settings' | 'questions' | 'wallet' | 'backup'>('overview');
@@ -127,6 +132,7 @@ export function ParentDashboard({
     });
   }, [allItems, state.settings, state.progress.done]);
 
+  const lastSafe = [state.lastBackupAt, cloud.syncedAt].filter((at) => at !== null).sort().at(-1) ?? null;
   const known = knownWords(state.progress.words);
   const practising = useMemo(() => hardWords(state.attempts, allItems, state.progress.adventureHelp), [state.attempts, allItems, state.progress.adventureHelp]);
 
@@ -231,7 +237,13 @@ export function ParentDashboard({
             <div className="kpi"><strong>{kpis.avgSec} שנ׳</strong>זמן ממוצע לשאלה</div>
             <div className="kpi"><strong>{kpis.guesses}</strong>חשד לניחוש</div>
           </div>
-          {needsBackup(state.attempts, state.lastBackupAt) && (
+          {(cloud.status === 'conflict' || cloud.status === 'denied') && (
+            <section className="panel">
+              <h2>הסנכרון ממתין לכם</h2>
+              <button type="button" className="soft-btn" onClick={() => setTab('backup')}>לפרטים</button>
+            </section>
+          )}
+          {needsBackup(state.attempts, lastSafe) && (
             <section className="panel">
               <h2>כדאי לשמור גיבוי</h2>
               <p className="muted-text">ההתקדמות נשמרת רק במכשיר הזה. קובץ גיבוי ישמור עליה גם אם המכשיר יוחלף או שהדפדפן ינוקה.</p>
@@ -291,6 +303,7 @@ export function ParentDashboard({
               <p className="muted-text">מילים שהתבקשה בהן עזרה. הן יופיעו יותר בשאלות חדשות, עד שייקראו פעמיים בלי עזרה.</p>
             </section>
           )}
+          <PatternPanel state={state} items={allItems} />
           {state.settings.nikud !== 'full' && (
             <section className="panel">
               <h2>קריאה בלי ניקוד</h2>
@@ -423,7 +436,12 @@ export function ParentDashboard({
 
       {tab === 'wallet' && <WalletPanel state={state} onBonus={onBonus} onUndoBonus={onUndoBonus} onRefund={onRefund} />}
 
-      {tab === 'backup' && <BackupPanel state={state} notify={notify} onBackedUp={onBackedUp} onDownload={downloadBackup} onImport={onImportState} />}
+      {tab === 'backup' && (
+        <>
+          <CloudPanel cloud={cloud} state={state} />
+          <BackupPanel state={state} notify={notify} onBackedUp={onBackedUp} onDownload={downloadBackup} onImport={onImportState} />
+        </>
+      )}
     </div>
   );
 }

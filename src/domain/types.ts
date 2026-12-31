@@ -95,6 +95,10 @@ export interface WalletState {
   ledger: WalletTransaction[];
 }
 
+/** Something in the vowelled spelling that can make a word hard to decode. */
+export type LetterPattern =
+  | 'shva_start' | 'shva_middle' | 'hataf' | 'soft_letters' | 'sin' | 'vav_vowel' | 'final_letter' | 'stolen_patah' | 'long_word';
+
 export interface ParentSettings {
   difficulty: DifficultySetting;
   activityMode: ActivityMode;
@@ -120,6 +124,8 @@ export interface ParentSettings {
   nikud: 'full' | 'auto' | 'advanced';
   /** Optional skill to practise more often in new questions. */
   focusSkill: ReadingSkill | null;
+  /** Chosen by a parent who heard the child read. Null lets the game find one. */
+  focusPattern: LetterPattern | null;
 }
 
 export interface ClickEvent {

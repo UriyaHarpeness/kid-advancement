@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { GameState } from '../../domain/types';
 import { dayOf } from '../../domain/day';
-import { computeLevel, GROWTH_STAGES, isHungry } from '../../domain/progression';
+import { computeLevel, GROWTH_STAGES, growthStep, isHungry } from '../../domain/progression';
 import { inGender } from '../../content/personalize';
 import { characterOf } from '../../characters';
 import { Avatar } from '../../characters/Avatar';
@@ -63,6 +63,7 @@ export function NameSheet({ state, onSave, onClose }: NameSheetProps) {
 
 export function GrowthSheet({ state, onClose }: { state: GameState; onClose: () => void }) {
   const current = computeLevel(state.pet.xp);
+  const { stars, share } = growthStep(state.pet.xp);
   const { words, stageTitles } = characterOf(state);
   const week = Array.from({ length: 7 }, (_, i) => {
     const date = new Date();
@@ -101,8 +102,9 @@ export function GrowthSheet({ state, onClose }: { state: GameState; onClose: () 
               </div>
               <div className="growth-text">
                 <strong>{stageTitles[i]}</strong>
-                {stage.level === current.level && next && (
-                  <Bar value={(state.pet.xp - stage.minXp) / (next.minXp - stage.minXp)} label="התקדמות לשלב הבא" />
+                {stage.level === current.level && <Bar value={share} label={next ? 'התקדמות לשלב הבא' : 'התקדמות לכוכב הבא'} />}
+                {stage.level === current.level && !next && (
+                  <span className="growth-stars"><Art name="star" /> {stars} כּוֹכְבֵי גְּדִילָה</span>
                 )}
               </div>
             </li>

@@ -1,12 +1,12 @@
 import { useRef, useState, type ReactNode } from 'react';
-import type { GameState, GenderAddressing, ParentSettings, ReadingSkill } from '../../domain/types';
+import type { GameState, GenderAddressing, ParentSettings, ReadingSkill, LetterPattern } from '../../domain/types';
 import { CHARACTERS } from '../../characters';
 import type { CharacterDef } from '../../characters/types';
 import { inGender } from '../../content/personalize';
 import { characterGender } from '../../domain/defaults';
 import { NikudBar } from '../../ui/NikudBar';
 import { Sheet } from '../../ui/widgets';
-import { SKILL_LABELS } from './labels';
+import { PATTERN_LABELS, SKILL_LABELS } from './labels';
 
 interface SettingsPanelProps {
   state: GameState;
@@ -144,6 +144,22 @@ export function SettingsPanel({ state, settings, petName, petKind, onChange, onC
             ))}
           </select>
         </label>
+        <label className="set-row">
+          <span>
+            חיזוק דפוס קריאה
+            <small>שמעתם קושי שחוזר בקריאה בקול? בחרו אותו, ויופיעו יותר טקסטים מתאימים.</small>
+          </span>
+          <select
+            aria-label="חיזוק דפוס קריאה"
+            value={settings.focusPattern ?? ''}
+            onChange={(e) => onChange({ focusPattern: (e.target.value || null) as LetterPattern | null })}
+          >
+            <option value="">אוטומטי</option>
+            {Object.entries(PATTERN_LABELS).map(([id, label]) => (
+              <option key={id} value={id}>{label}</option>
+            ))}
+          </select>
+        </label>
       </Group>
 
       <Group title="קריאה">
@@ -161,7 +177,7 @@ export function SettingsPanel({ state, settings, petName, petKind, onChange, onC
               : 'כל המילים שברשימה מופיעות בלי ניקוד מיד. מתאים למי שכבר קורא בביטחון.'}
           {settings.nikud !== 'full' && ' לחיצה על מילה מחזירה את הניקוד. השאלות והתשובות נשארות מנוקדות.'}
         </p>
-        <Toggle label="זמן קריאה לפי אורך הטקסט" note="התשובות נפתחות אחרי זמן קריאה קצר." checked={auto} onChange={(on) => onChange({ readingDelaySeconds: on ? 'auto' : 5 })} />
+        <Toggle label="זמן קריאה לפי אורך הטקסט" note="התשובות נפתחות אחרי זמן קריאה קצר, ואחרי טעות יש עצירה קצרה לחזור לטקסט. לביטול שניהם: כיבוי, וזמן קריאה 0." checked={auto} onChange={(on) => onChange({ readingDelaySeconds: on ? 'auto' : 5 })} />
         {!auto && (
           <Slider label="זמן קריאה" value={Number(settings.readingDelaySeconds)} text={`${settings.readingDelaySeconds} שנ׳`} min={0} max={10} step={1} onChange={(readingDelaySeconds) => onChange({ readingDelaySeconds })} />
         )}

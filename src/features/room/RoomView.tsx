@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import type { ActivityMode, GameState } from '../../domain/types';
-import { dayOf } from '../../domain/day';
+import { dailyDone, dailyOf, dailyReady } from '../../domain/daily';
 import { inGender } from '../../content/personalize';
-import { computeLevel, getNextStage, isHungry, shuffleArray } from '../../domain/progression';
+import { computeLevel, getNextStage, growthStep, isHungry, shuffleArray } from '../../domain/progression';
 import { SHOP_CATALOG } from '../../content/shopCatalog';
 import { characterOf } from '../../characters';
 import { Avatar } from '../../characters/Avatar';
@@ -29,6 +29,7 @@ interface RoomViewProps {
   onOpenParents: () => void;
   onToggleSound: () => void;
   onClaimDaily: () => void;
+  onToastRead: () => void;
 }
 
 const MODES: { mode: ActivityMode; label: string; picture: ArtName }[] = [
@@ -78,12 +79,10 @@ export function RoomView(props: RoomViewProps) {
   const nextHeart = useRef(0);
   const foodCount = Object.values(state.inventory.pantry).reduce((sum, n) => sum + n, 0);
   const stage = computeLevel(state.pet.xp);
-  const next = getNextStage(stage.level);
-  const progress = next ? (state.pet.xp - stage.minXp) / (next.minXp - stage.minXp) : 1;
-  const daily = state.progress.dailyMission;
-  const isToday = daily.date === dayOf();
-  const dailyDone = isToday ? Math.min(daily.completed, daily.target) : 0;
-  const chestReady = isToday && dailyDone >= daily.target && !daily.claimed;
+  const { stars, share } = growthStep(state.pet.xp);
+  const daily = dailyOf(state);
+  const done = dailyDone(daily);
+  const chestReady = dailyReady(daily);
 
   function pick(lines: string[]) {
     const others = lines.filter((l) => l !== toast);
@@ -109,9 +108,9 @@ export function RoomView(props: RoomViewProps) {
             <span className="level-badge">{stage.level}</span>
             <span className="hud-level-body">
               <span className="hud-stage-title">{character.stageTitles[stage.level - 1]}</span>
-              <Bar value={progress} label="התקדמות לשלב הבא" />
+              <Bar value={share} label={getNextStage(stage.level) ? 'התקדמות לשלב הבא' : 'התקדמות לכוכב הבא'} />
             </span>
-            <span className="hud-next" aria-hidden="true"><Art name={next ? 'carrot' : 'crown'} /></span>
+            <span className="hud-next" aria-hidden="true"><Art name={getNextStage(stage.level) ? 'carrot' : 'star'} />{stars > 0 && <b>{stars}</b>}</span>
           </button>
           <div className="hud-side">
             <Coin amount={state.wallet.balance} />
@@ -131,18 +130,18 @@ export function RoomView(props: RoomViewProps) {
             if (chestReady) setCelebrating(true);
             props.onClaimDaily();
           }}
-          aria-label={`משימה יומית: ${dailyDone} מתוך ${daily.target}`}
+          aria-label={`משימה יומית: ${done} מתוך ${daily.target}`}
         >
-          <span className="daily-chest"><Art name={isToday && daily.claimed ? 'done' : 'gift'} /></span>
+          <span className="daily-chest"><Art name={daily.claimed ? 'done' : 'gift'} /></span>
           <span className="daily-steps">
             {Array.from({ length: daily.target }, (_, i) => (
-              <span key={i} className={i < dailyDone ? 'on' : ''}><Art name="carrot" /></span>
+              <span key={i} className={i < done ? 'on' : ''}><Art name="carrot" /></span>
             ))}
           </span>
         </button>
 
         {toast ? (
-          <div className="toast" role="status">{toast}</div>
+          <div className="toast" role="status" onClick={props.onToastRead}>{toast}</div>
         ) : (
           <button
             key={line}
