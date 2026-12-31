@@ -1,4 +1,4 @@
-import { useState, type ComponentType, type CSSProperties } from 'react';
+import { useState, type ComponentType, type CSSProperties, type PointerEvent } from 'react';
 import type { ContentItem, ContentOption, QuestionType } from '../../domain/types';
 import { Art } from '../../ui/Art';
 
@@ -120,6 +120,50 @@ function StepsSoFar({ item, stepsDone }: BoardProps) {
   );
 }
 
+/**
+ * A dark scene with a picture hiding in it. Moving a finger (or the mouse)
+ * moves a circle of light, like a flashlight beam; the child finds the
+ * picture, reads it, and then taps the matching word below.
+ */
+function SpotlightBoard(props: BoardProps) {
+  const { item, onTouch } = props;
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+
+  function move(e: PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    setPos({
+      x: Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100)),
+      y: Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100)),
+    });
+  }
+
+  const x = pos?.x ?? 50;
+  const y = pos?.y ?? 50;
+  return (
+    <div className="spotlight">
+      <div
+        className="spotlight-scene"
+        onPointerMove={move}
+        onPointerDown={(e) => {
+          move(e);
+          onTouch();
+        }}
+        role="img"
+        aria-label="סְצֵנָה חֲשֵׁכָה עִם פָּנָס"
+      >
+        {item.hiddenPicture && <Art name={item.hiddenPicture} />}
+        <div
+          className="spotlight-dark"
+          style={{
+            background: `radial-gradient(circle at ${x}% ${y}%, transparent 0 58px, rgba(7, 8, 26, 0.95) 102px)`,
+          }}
+        />
+      </div>
+      <OptionsBoard {...props} />
+    </div>
+  );
+}
+
 interface BoardDef {
   Board: ComponentType<BoardProps>;
   /** Shown between the question and the board. */
@@ -144,4 +188,5 @@ export const BOARDS: Record<QuestionType, BoardDef> = {
   odd_one_out: { Board: OptionsBoard, retry: 'כִּמְעַט! אֵיזוֹ מִלָּה לֹא שַׁיֶּכֶת לַקְּבוּצָה?' },
   rhyme: { Board: OptionsBoard, retry: 'כִּמְעַט! אֵיזוֹ מִלָּה נִגְמֶרֶת בְּאוֹתוֹ צְלִיל?' },
   opposite: { Board: OptionsBoard, retry: 'כִּמְעַט! מָה הֲכִי שׁוֹנֶה?' },
+  spotlight: { Board: SpotlightBoard, retry: 'כִּמְעַט! הָאֵר עַל הַתְּמוּנָה שׁוּב.' },
 };
