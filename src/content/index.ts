@@ -11,6 +11,7 @@ import { knowledgePack } from './knowledgePack';
 import { morePack } from './morePack';
 import { missingLetterPack } from './missingLetterPack';
 import { megaPack } from './megaPack';
+import { challengePack } from './challengePack';
 import { rhymePack } from './rhymePack';
 import { tasksPack } from './tasksPack';
 import { moonStory, worldsPack } from './worldsPack';
@@ -30,6 +31,7 @@ export const ALL_CONTENT_ITEMS: ContentItem[] = [
   ...rhymePack,
   ...missingLetterPack,
   ...megaPack,
+  ...challengePack,
 ];
 
 /**
@@ -61,6 +63,7 @@ export const STORIES: Record<string, { title: string; cover: ArtName }> = {
   story_kite_wind: { title: 'הָעֲפִיפוֹן שֶׁעָף לָעֲנָנִים', cover: 'star' },
   story_lego_rocket: { title: 'טִיל הַלֶּגוֹ הַגָּדוֹל', cover: 'rocket' },
   story_pancake_party: { title: 'מְסִבַּת הַפַּנְקֵייקִים', cover: 'pancake' },
+  story_animal_circus: { title: 'הַקִּרְקָס שֶׁל הַחַיּוֹת', cover: 'lion' },
 };
 
 export function getStoryGroups(items: ContentItem[]): StoryGroup[] {
